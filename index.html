@@ -33,26 +33,47 @@
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
-    padding: clamp(20px, 4vh, 44px) 16px 60px;
-  }
-
-  /* ---------- Title ---------- */
-  h1 {
-    font-size: clamp(1.15rem, 3.2vw, 1.7rem);
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    color: var(--cream);
-    text-align: center;
-    max-width: 30ch;
-    line-height: 1.2;
-    margin-bottom: clamp(24px, 5vh, 52px);
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.1s forwards;
+    padding: clamp(18px, 3.5vh, 40px) 16px 80px;
   }
 
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Title ---------- */
+  h1 {
+    font-size: clamp(1.1rem, 3.2vw, 1.6rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-align: center;
+    max-width: 30ch;
+    line-height: 1.2;
+    margin-bottom: clamp(14px, 2.5vh, 26px);
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.1s forwards;
+  }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    width: min(92vw, 460px);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.25s forwards;
+  }
+  #hud strong {
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    letter-spacing: 0;
+    color: var(--warm);
+    font-weight: 700;
   }
 
   /* ---------- Stage ---------- */
@@ -62,13 +83,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin-top: clamp(12px, 2vh, 20px);
   }
 
   /* ---------- Bar ---------- */
   #bar {
     position: relative;
-    width: min(84vw, 380px);
-    aspect-ratio: 1 / 1;
+    width: min(78vw, 340px);
+    aspect-ratio: 5 / 2.4;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     grid-template-rows: repeat(2, 1fr);
@@ -80,7 +102,7 @@
       0 24px 50px -18px rgba(0,0,0,0.85),
       inset 0 1px 0 rgba(255,255,255,0.06);
     opacity: 0;
-    animation: fadeUp 0.9s ease 0.3s forwards;
+    animation: fadeUp 0.9s ease 0.35s forwards;
   }
 
   .segment {
@@ -95,7 +117,7 @@
       0 3px 6px rgba(0,0,0,0.35);
     transition: transform 0.45s cubic-bezier(0.5, -0.3, 0.7, 1.4),
                 opacity 0.45s ease,
-                filter 0.45s ease;
+                filter 0.3s ease;
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
   }
@@ -133,11 +155,11 @@
     100% { left: 140%; }
   }
 
-  .segment:hover:not(.eaten) {
+  .segment:hover:not(.eaten):not(.locked) {
     transform: scale(1.05);
     filter: brightness(1.15);
   }
-  .segment:active:not(.eaten) { transform: scale(0.94); }
+  .segment:active:not(.eaten):not(.locked) { transform: scale(0.94); }
 
   .segment.eaten {
     pointer-events: none;
@@ -145,88 +167,10 @@
     opacity: 0;
   }
 
-  /* bite mark crumb left behind */
-  .segment.eaten::after { display: none; }
-
-  /* ---------- Floating numbers layer ---------- */
-  #floatLayer {
-    position: absolute;
-    inset: -60px;
-    pointer-events: none;
-    z-index: 20;
-    overflow: visible;
-  }
-
-  .float-num {
-    position: absolute;
-    font-size: clamp(1.3rem, 5vw, 2rem);
-    font-weight: 700;
-    font-family: Georgia, serif;
-    transform: translate(-50%, -50%);
-    animation: floatUp 1.4s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
-    will-change: transform, opacity;
-  }
-
-  @keyframes floatUp {
-    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-    12%  { opacity: 1; transform: translate(-50%, -70%) scale(1.15); }
-    30%  { transform: translate(-50%, -85%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -190%) scale(0.9); }
-  }
-
-  /* ---------- Particles layer ---------- */
-  #particleLayer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 30;
-    overflow: hidden;
-  }
-
-  .particle {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    will-change: transform, opacity;
-  }
-
-  /* ---------- Warm overlay flash ---------- */
-  #warmFlash {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 40;
-    background: radial-gradient(ellipse at 50% 55%, rgba(255, 170, 80, 0.55), rgba(255, 120, 40, 0.25) 60%, transparent 100%);
-    opacity: 0;
-    transition: opacity 0.12s ease-in;
-  }
-  #warmFlash.flashing { opacity: var(--flash, 0); transition: opacity 0.06s ease-in; }
-  #warmFlash.fading { opacity: 0; transition: opacity 0.55s ease-out; }
-
-  /* ---------- Status line ---------- */
-  #status {
-    margin-top: clamp(20px, 3.5vh, 32px);
-    font-size: clamp(0.95rem, 2.6vw, 1.1rem);
-    font-style: italic;
-    color: var(--cream-dim);
-    text-align: center;
-    min-height: 1.5em;
-    transition: color 0.4s ease;
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.5s forwards;
-  }
-
-  #status.pulse { animation: statusPulse 0.5s ease; }
-  @keyframes statusPulse {
-    0%, 100% { transform: scale(1); }
-    40% { transform: scale(1.06); }
-  }
-
-  /* ---------- Reward meter (readout area near bar) ---------- */
+  /* ---------- Pleasure meter ---------- */
   #meterWrap {
-    margin-top: 14px;
-    width: min(84vw, 380px);
+    margin-top: 16px;
+    width: min(78vw, 340px);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -248,11 +192,11 @@
     background: linear-gradient(90deg, var(--accent), var(--warm));
     border-radius: 3px;
     transform-origin: left center;
-    transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.4, 1), background 0.5s ease;
+    transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.4, 1);
   }
 
   #meterLabel {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--cream-dim);
@@ -260,15 +204,117 @@
     font-family: Helvetica, Arial, sans-serif;
   }
 
+  /* ---------- Narration card (before / after the bite) ---------- */
+  #narration {
+    width: min(92vw, 460px);
+    min-height: 84px;
+    margin-top: clamp(14px, 2.5vh, 24px);
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.45s forwards;
+  }
+
+  #narrLabel {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.64rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    transition: color 0.3s ease;
+  }
+  #narrLabel.after { color: var(--warm); }
+
+  #narrText {
+    font-size: clamp(0.95rem, 2.6vw, 1.08rem);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--cream);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #narrText.swap { opacity: 0; transform: translateY(6px); }
+
+  /* ---------- Mouth ---------- */
+  #mouth {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 84px;
+    height: 78px;
+    z-index: 70;
+    pointer-events: none;
+    transform: translate(-200px, -200px);
+    transition: transform 0.55s cubic-bezier(0.45, 0, 0.25, 1);
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.55));
+  }
+
+  #mouth .lip {
+    position: absolute;
+    background: linear-gradient(#b06050, #8a4034);
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.3), 0 2px 4px rgba(0,0,0,0.4);
+  }
+  #mouth .lip.top {
+    top: 0; left: 6px; right: 6px; height: 24px;
+    border-radius: 26px 26px 14px 14px;
+    z-index: 3;
+  }
+
+  #mouth .cavity {
+    position: absolute;
+    top: 16px; left: 9px; right: 9px;
+    height: 0;
+    background: radial-gradient(ellipse at 50% 30%, #6b1620, #3d0b10);
+    border-radius: 0 0 30px 30px;
+    overflow: hidden;
+    transition: height 0.3s ease;
+    z-index: 1;
+  }
+  #mouth .tongue {
+    position: absolute;
+    bottom: -6px; left: 12%;
+    width: 76%; height: 74%;
+    background: linear-gradient(#e0707c, #bf4a58);
+    border-radius: 50%;
+  }
+
+  #mouth .lip.bottom {
+    top: 16px; left: 6px; right: 6px; height: 24px;
+    border-radius: 14px 14px 26px 26px;
+    transform: translateY(6px);
+    transition: transform 0.3s ease;
+    z-index: 2;
+  }
+
+  #mouth.open .lip.bottom { transform: translateY(40px); }
+  #mouth.open .cavity { height: 40px; }
+
+  #mouth.chew .lip.bottom { animation: chewJaw 0.32s ease-in-out 3; }
+  #mouth.chew .cavity { animation: chewCav 0.32s ease-in-out 3; }
+
+  @keyframes chewJaw {
+    0%, 100% { transform: translateY(28px); }
+    50%      { transform: translateY(14px); }
+  }
+  @keyframes chewCav {
+    0%, 100% { height: 24px; }
+    50%      { height: 8px; }
+  }
+
   /* ---------- Replay panel ---------- */
   #replayPanel {
     width: min(92vw, 460px);
-    margin-top: clamp(28px, 5vh, 48px);
-    padding: clamp(20px, 4vw, 32px);
+    margin-top: clamp(20px, 4vh, 36px);
+    padding: clamp(20px, 4vw, 30px);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
-    backdrop-filter: blur(6px);
     opacity: 0;
     transform: translateY(16px);
     pointer-events: none;
@@ -286,13 +332,11 @@
   }
 
   #replayLine {
-    font-size: clamp(1rem, 2.8vw, 1.2rem);
+    font-size: clamp(1rem, 2.8vw, 1.15rem);
     font-style: italic;
     line-height: 1.5;
-    color: var(--cream);
   }
 
-  /* Toggle */
   .toggle {
     display: flex;
     border: 1px solid rgba(255,255,255,0.15);
@@ -310,19 +354,10 @@
     transition: background 0.3s ease, color 0.3s ease;
     letter-spacing: 0.03em;
   }
-  .toggle button.active {
-    background: var(--cream);
-    color: var(--bg);
-  }
+  .toggle button.active { background: var(--cream); color: var(--bg); }
   .toggle button:not(.active):hover { color: var(--cream); }
 
-  /* Slider */
-  .sliderRow {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+  .sliderRow { width: 100%; display: flex; flex-direction: column; gap: 10px; }
   .sliderHead {
     display: flex;
     justify-content: space-between;
@@ -337,7 +372,6 @@
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--warm);
-    transition: color 0.3s ease;
   }
 
   input[type="range"] {
@@ -352,19 +386,15 @@
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 20px; height: 20px;
     border-radius: 50%;
     background: var(--warm);
     border: 3px solid var(--bg);
     box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 2px 8px rgba(0,0,0,0.5);
     cursor: grab;
-    transition: transform 0.15s ease;
   }
-  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
   input[type="range"]::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
+    width: 20px; height: 20px;
     border-radius: 50%;
     background: var(--warm);
     border: 3px solid var(--bg);
@@ -380,7 +410,6 @@
     color: rgba(185,168,143,0.7);
   }
 
-  /* Replay button */
   #replayBtn {
     padding: 12px 34px;
     border: none;
@@ -404,8 +433,8 @@
 
   /* ---------- Final line ---------- */
   #finalLine {
-    margin-top: clamp(24px, 4vh, 40px);
-    font-size: clamp(1rem, 2.8vw, 1.2rem);
+    margin-top: clamp(20px, 3.5vh, 32px);
+    font-size: clamp(1rem, 2.8vw, 1.15rem);
     font-style: italic;
     color: var(--warm);
     text-align: center;
@@ -414,29 +443,72 @@
     transition: opacity 1.2s ease, transform 1.2s ease;
     pointer-events: none;
   }
-  #finalLine.visible {
-    opacity: 1;
-    transform: translateY(0);
+  #finalLine.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---------- Effects layers ---------- */
+  #floatLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+  }
+  .float-num {
+    position: fixed;
+    font-weight: 700;
+    transform: translate(-50%, -50%);
+    animation: floatUp 1.4s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+    will-change: transform, opacity;
+    z-index: 60;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+    12%  { opacity: 1; transform: translate(-50%, -70%) scale(1.15); }
+    30%  { transform: translate(-50%, -85%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -190%) scale(0.9); }
   }
 
-  .hidden { display: none !important; }
+  .particle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+    z-index: 65;
+  }
+
+  #warmFlash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    background: radial-gradient(ellipse at 50% 55%, rgba(255, 170, 80, 0.55), rgba(255, 120, 40, 0.25) 60%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.12s ease-in;
+  }
+  #warmFlash.flashing { opacity: var(--flash, 0); transition: opacity 0.06s ease-in; }
+  #warmFlash.fading { opacity: 0; transition: opacity 0.55s ease-out; }
 </style>
-  <meta property="og:image" content="https://bolt.new/static/og_default.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
 </head>
 <body>
 
   <h1>Why does the first bite taste better?</h1>
 
+  <div id="hud">
+    <span>Pleasure <strong id="scoreVal">0</strong></span>
+    <span>Bites left <strong id="bitesVal">10</strong></span>
+  </div>
+
   <div id="stage">
-    <div id="bar" aria-label="Chocolate bar. Click a square to take a bite."></div>
-    <div id="floatLayer"></div>
-    <div id="status">Take a bite.</div>
+    <div id="bar" aria-label="Chocolate bar. Click a square and the mouth will eat it."></div>
     <div id="meterWrap">
-      <span id="meterLabel">Pleasure</span>
+      <span id="meterLabel">Last bite</span>
       <div id="meterTrack"><div id="meterFill"></div></div>
     </div>
+  </div>
+
+  <div id="narration">
+    <div id="narrLabel">Ready</div>
+    <div id="narrText">Take a bite. The mouth is waiting.</div>
   </div>
 
   <div id="replayPanel">
@@ -465,7 +537,12 @@
 
   <div id="finalLine">The chocolate didn't change. Your brain's response did.</div>
 
-  <div id="particleLayer"></div>
+  <div id="mouth" aria-hidden="true">
+    <div class="cavity"><div class="tongue"></div></div>
+    <div class="lip top"></div>
+    <div class="lip bottom"></div>
+  </div>
+
   <div id="warmFlash"></div>
 
 <script>
@@ -477,45 +554,44 @@
      ============================================================ */
 
   // Decay rate of pleasure per bite.
-  // reward(n) = 100 * exp(-k * (n - 1)), n = 1..10
-  // k = 0.51 makes bite 10 worth ~1 point.
+  // reward(n) = firstBite * exp(-k * (n - 1)), n = 1..10
+  // k = 0.51 makes bite 10 worth ~1 point from a 100 start.
   var DECAY_K = 0.51;
 
   // Brain recovery time constant, in HOURS.
-  // firstBite(t) = 100 * (1 - exp(-t / tau)) when replaying
-  // after a "time since last bar" of t hours.
+  // firstBite(t) = ceiling * (1 - exp(-t / tau))
   // tau = 4h -> 0 min ~ 0, 24h ~ 100.
   var RECOVERY_TAU_HOURS = 4;
 
   // Starting reward in "Same bar, new you" mode (brain still adapted).
   var ADAPTED_FIRST_BITE = 15;
 
-  // How much of the brain recovers the "adapted" brain regains
-  // across the slider (0 = never recovers, 1 = fully recovers).
+  // How much the adapted brain can recover across the slider (0..1).
   var ADAPTED_RECOVERY_FRACTION = 0.85;
 
-  // Particle scaling. PARTICLES_MAX caps every burst.
-  // count = PARTICLES_MIN + (PARTICLES_MAX - PARTICLES_MIN) * (reward/100)
+  // Particle scaling. Count/size/radius scale with reward/100.
   var PARTICLES_MIN = 3;
   var PARTICLES_MAX = 40;
-
-  // Burst geometry: particle size and scatter radius scale with reward.
-  var BURST_SIZE_MIN = 2;    // px, at reward ~0
-  var BURST_SIZE_MAX = 9;    // px, at reward 100
-  var BURST_RADIUS_MIN = 30; // px scatter, at reward ~0
+  var BURST_SIZE_MIN = 2;
+  var BURST_SIZE_MAX = 9;
+  var BURST_RADIUS_MIN = 30;
   var BURST_RADIUS_MAX = 170;
+
+  // Mouth animation timings (ms).
+  var TRAVEL_MS = 550;   // mouth glide to the square
+  var OPEN_MS = 350;     // mouth opens
+  var CHEW_MS = 1000;    // chewing before the "after" note
 
   /* ============================================================
      STATE
      ============================================================ */
 
   var barEl = document.getElementById("bar");
-  var floatLayer = document.getElementById("floatLayer");
-  var particleLayer = document.getElementById("particleLayer");
   var warmFlash = document.getElementById("warmFlash");
-  var statusEl = document.getElementById("status");
   var meterWrap = document.getElementById("meterWrap");
   var meterFill = document.getElementById("meterFill");
+  var narrLabel = document.getElementById("narrLabel");
+  var narrText = document.getElementById("narrText");
   var replayPanel = document.getElementById("replayPanel");
   var modeFreshBtn = document.getElementById("modeFresh");
   var modeAdaptedBtn = document.getElementById("modeAdapted");
@@ -523,39 +599,65 @@
   var firstBiteValue = document.getElementById("firstBiteValue");
   var replayBtn = document.getElementById("replayBtn");
   var finalLine = document.getElementById("finalLine");
+  var mouth = document.getElementById("mouth");
+  var scoreVal = document.getElementById("scoreVal");
+  var bitesVal = document.getElementById("bitesVal");
 
   var TOTAL = 10;
   var segments = [];
   var bitesTaken = 0;
+  var score = 0;
+  var animating = false;
   var usedTimeSlider = false;
-
-  // Replay config
   var replayMode = "fresh"; // "fresh" | "adapted"
+
+  /* ============================================================
+     NARRATION BEATS — before / after each bite
+     ============================================================ */
+
+  var BEATS = [
+    { pre: "Bite 1. Your mouth waters before it even touches the chocolate.",
+      post: "+100. Full dopamine. This is the peak — and it only goes down from here." },
+    { pre: "The mouth opens again. Anticipation is high... but your brain already knows what's coming.",
+      post: "+62. Still nice. Slightly dimmer than the first." },
+    { pre: "You chew. Your tongue reports: 'chocolate.' Your brain shrugs: 'chocolate. Heard it.'",
+      post: "+36. Same bar. Half the spark." },
+    { pre: "Your taste buds send the exact same signal as before...",
+      post: "+22. ...but the brain answers a little quieter every time." },
+    { pre: "Halfway. The bar has not changed one bit.",
+      post: "+13. You're chewing more than tasting now." },
+    { pre: "You reach for the next square out of habit, not craving.",
+      post: "+8. Pleasure is now a rumor." },
+    { pre: "Somewhere, a dopamine neuron yawns.",
+      post: "+5. It's chocolate. Allegedly." },
+    { pre: "Your brain has fully predicted this flavor. No surprise left to give.",
+      post: "+3. Surprise was the secret ingredient — and it's gone." },
+    { pre: "One square left. You mostly feel obligation.",
+      post: "+2. A polite nod of sweetness." },
+    { pre: "The final square. It is chemically identical to bite one.",
+      post: "+1. Barely felt. THAT is sensory-specific satiety." }
+  ];
 
   /* ============================================================
      CURVES
      ============================================================ */
 
   function rewardForBite(n, firstBite) {
-    // Exponential decay from the first-bite value down toward ~0.
     var start = (firstBite !== undefined) ? firstBite : 100;
     return start * Math.exp(-DECAY_K * (n - 1));
   }
 
   function firstBiteFromSlider() {
     var t = parseFloat(timeSlider.value); // hours
-    var base = (replayMode === "adapted")
-      ? ADAPTED_FIRST_BITE
-      : 0;
+    var base = (replayMode === "adapted") ? ADAPTED_FIRST_BITE : 0;
     var ceiling = (replayMode === "adapted")
       ? ADAPTED_FIRST_BITE + (100 - ADAPTED_FIRST_BITE) * ADAPTED_RECOVERY_FRACTION
       : 100;
-    var span = ceiling - base;
-    return base + span * (1 - Math.exp(-t / RECOVERY_TAU_HOURS));
+    return base + (ceiling - base) * (1 - Math.exp(-t / RECOVERY_TAU_HOURS));
   }
 
   /* ============================================================
-     BAR BUILD / RESET
+     BAR
      ============================================================ */
 
   function buildBar() {
@@ -573,31 +675,7 @@
     }
   }
 
-  function restoreBar(firstBite) {
-    segments.forEach(function (seg) {
-      seg.classList.remove("eaten");
-      // Re-enable transition so restore animates in gently
-      seg.style.transition = "transform 0.5s ease, opacity 0.5s ease, filter 0.3s ease";
-      seg.style.transform = "";
-      seg.style.opacity = "";
-      // force reflow then hand transitions back to CSS
-      void seg.offsetWidth;
-      setTimeout(function () { seg.style.transition = ""; }, 550);
-    });
-    bitesTaken = 0;
-    barEl.style.setProperty("--shine", 1);
-    updateGloss();
-    setMeter(1);
-    setStatus("Take a bite.");
-    barEl.dataset.firstBite = firstBite;
-  }
-
-  /* ============================================================
-     GLOSS / SHINE
-     ============================================================ */
-
   function updateGloss() {
-    // Shine dulls as bites are taken: 1 -> 0.25
     var t = bitesTaken / TOTAL;
     var shine = 1 - 0.75 * t;
     segments.forEach(function (seg) {
@@ -606,106 +684,76 @@
     });
   }
 
-  /* ============================================================
-     METER
-     ============================================================ */
-
   function setMeter(fraction) {
     meterFill.style.transform = "scaleX(" + Math.max(0, Math.min(1, fraction)) + ")";
     meterWrap.classList.add("visible");
   }
 
-  /* ============================================================
-     STATUS
-     ============================================================ */
-
-  function setStatus(text) {
-    statusEl.textContent = text;
-    statusEl.classList.remove("pulse");
-    void statusEl.offsetWidth;
-    statusEl.classList.add("pulse");
+  function updateHUD() {
+    scoreVal.textContent = Math.round(score);
+    bitesVal.textContent = TOTAL - bitesTaken;
   }
 
   /* ============================================================
-     BITE
+     NARRATION
      ============================================================ */
 
-  function onBite(e) {
-    var seg = e.currentTarget;
-    if (seg.classList.contains("eaten")) return;
-
-    bitesTaken++;
-    var firstBite = parseFloat(barEl.dataset.firstBite || 100);
-    var reward = rewardForBite(bitesTaken, firstBite);
-    var norm = reward / 100;
-
-    // Eat the segment
-    seg.classList.add("eaten");
-
-    // Geometry: center of the eaten segment
-    var rect = seg.getBoundingClientRect();
-    var cx = rect.left + rect.width / 2;
-    var cy = rect.top + rect.height / 2;
-
-    spawnFloatNumber(cx, cy, reward, norm);
-    spawnBurst(cx, cy, norm);
-    flashWarm(norm);
-
-    updateGloss();
-    setMeter(Math.max(norm, 0.02));
-
-    // Status flavor
-    if (bitesTaken === 1) {
-      setStatus("Mmm. " + Math.round(reward) + " points of pure joy.");
-    } else if (bitesTaken < TOTAL) {
-      var lines = [
-        "Still chocolate. Less magic.",
-        "Same square. Softer spark.",
-        "Your tongue is catching on.",
-        "The bar endures. The thrill doesn't.",
-        "It's fine. It's just... fine.",
-        "Chocolate by appointment only.",
-        "You're chewing, not tasting.",
-        "Politeness, not pleasure.",
-        "One more. For form."
-      ];
-      setStatus(lines[bitesTaken - 2] || "Less than before.");
-    }
-
-    if (bitesTaken >= TOTAL) {
-      setTimeout(function () {
-        setStatus("The bar is gone. The last bite barely registered.");
-        replayPanel.classList.add("visible");
-      }, 700);
-    }
+  function narrate(label, text, isAfter) {
+    narrText.classList.add("swap");
+    setTimeout(function () {
+      narrLabel.textContent = label;
+      narrLabel.classList.toggle("after", !!isAfter);
+      narrText.textContent = text;
+      narrText.classList.remove("swap");
+    }, 250);
   }
 
   /* ============================================================
-     FLOATING NUMBERS
+     MOUTH
      ============================================================ */
+
+  function restPosition() {
+    var r = barEl.getBoundingClientRect();
+    if (window.innerWidth < 620) {
+      return { x: r.left + r.width / 2 - 42, y: Math.min(window.innerHeight - 90, r.bottom + 14) };
+    }
+    return { x: Math.min(window.innerWidth - 96, r.right + 20), y: r.top + r.height / 2 - 44 };
+  }
+
+  function mouthTo(x, y) {
+    mouth.style.transform = "translate(" + x + "px, " + y + "px)";
+  }
+
+  function mouthToRest() {
+    var p = restPosition();
+    mouthTo(p.x, p.y);
+  }
+
+  window.addEventListener("resize", function () {
+    if (!animating) mouthToRest();
+  });
+
+  /* ============================================================
+     EFFECTS
+     ============================================================ */
+
+  var particleColors = ["#c98a4b", "#e8b26a", "#8a5a2e", "#f3d9a4", "#a06a38"];
+  var flashTimer = null;
 
   function spawnFloatNumber(x, y, reward, norm) {
     var el = document.createElement("div");
     el.className = "float-num";
     el.textContent = "+" + Math.round(reward);
-    // Color from lush warm gold (high) to pale gray (low)
     var hue = 20 + 20 * norm;
     var sat = 30 + 50 * norm;
     var light = 55 + 15 * norm;
     el.style.color = "hsl(" + hue + ", " + sat + "%, " + light + "%)";
     el.style.fontSize = (1.1 + 1.1 * norm) + "rem";
-    // small random horizontal jitter
     el.style.left = (x + (Math.random() * 24 - 12)) + "px";
     el.style.top = y + "px";
-    floatLayer.appendChild(el);
+    document.body.appendChild(el);
     setTimeout(function () { el.remove(); }, 1500);
   }
-
-  /* ============================================================
-     WARM FLASH
-     ============================================================ */
-
-  var flashTimer = null;
 
   function flashWarm(norm) {
     warmFlash.style.setProperty("--flash", (0.75 * norm).toFixed(3));
@@ -717,12 +765,6 @@
       warmFlash.classList.add("fading");
     }, 90);
   }
-
-  /* ============================================================
-     PARTICLES
-     ============================================================ */
-
-  var particleColors = ["#c98a4b", "#e8b26a", "#8a5a2e", "#f3d9a4", "#a06a38"];
 
   function spawnBurst(x, y, norm) {
     var count = Math.round(PARTICLES_MIN + (PARTICLES_MAX - PARTICLES_MIN) * norm);
@@ -739,25 +781,91 @@
       p.style.left = x + "px";
       p.style.top = y + "px";
       p.style.opacity = (0.6 + Math.random() * 0.4).toFixed(2);
-      particleLayer.appendChild(p);
+      document.body.appendChild(p);
 
       var angle = Math.random() * Math.PI * 2;
       var dist = radius * (0.25 + Math.random() * 0.75);
       var dx = Math.cos(angle) * dist;
-      var dy = Math.sin(angle) * dist - radius * 0.35; // slight upward bias
-      var duration = 500 + Math.random() * 500;
+      var dy = Math.sin(angle) * dist - radius * 0.35;
 
       p.animate([
         { transform: "translate(0, 0) scale(1)", opacity: 1 },
         { transform: "translate(" + dx + "px, " + dy + "px) scale(0.2)", opacity: 0 }
       ], {
-        duration: duration,
+        duration: 500 + Math.random() * 500,
         easing: "cubic-bezier(0.1, 0.7, 0.4, 1)",
         fill: "forwards"
-      }).onfinish = (function (el) {
-        return function () { el.remove(); };
-      })(p);
+      }).onfinish = (function (el) { return function () { el.remove(); }; })(p);
     }
+  }
+
+  /* ============================================================
+     BITE SEQUENCE (the game loop)
+     travel -> narration "before" -> open -> BITE -> chew -> narration "after"
+     ============================================================ */
+
+  function onBite(e) {
+    if (animating) return;
+    var seg = e.currentTarget;
+    if (seg.classList.contains("eaten")) return;
+
+    animating = true;
+    segments.forEach(function (s) { s.classList.add("locked"); });
+
+    bitesTaken++;
+    var firstBite = parseFloat(barEl.dataset.firstBite || 100);
+    var reward = rewardForBite(bitesTaken, firstBite);
+    var norm = reward / 100;
+    var beat = BEATS[bitesTaken - 1];
+
+    var rect = seg.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+
+    // 1) "Before" beat + mouth travels to the square
+    narrate("Before the bite", beat.pre, false);
+    mouthTo(cx - 42, cy - 44);
+
+    // 2) Mouth opens
+    setTimeout(function () {
+      mouth.classList.add("open");
+    }, TRAVEL_MS);
+
+    // 3) The bite itself
+    setTimeout(function () {
+      seg.classList.add("eaten");
+      spawnFloatNumber(cx, cy, reward, norm);
+      spawnBurst(cx, cy, norm);
+      flashWarm(norm);
+      updateGloss();
+      setMeter(norm);
+      mouth.classList.remove("open");
+      mouth.classList.add("chew");
+    }, TRAVEL_MS + OPEN_MS);
+
+    // 4) "After" beat, score, mouth returns
+    setTimeout(function () {
+      mouth.classList.remove("chew");
+      narrate("After the bite", beat.post, true);
+      score += reward;
+      updateHUD();
+    }, TRAVEL_MS + OPEN_MS + CHEW_MS);
+
+    setTimeout(function () {
+      segments.forEach(function (s) { s.classList.remove("locked"); });
+      mouthToRest();
+      if (bitesTaken >= TOTAL) {
+        setTimeout(endGame, 700);
+      } else {
+        animating = false;
+      }
+    }, TRAVEL_MS + OPEN_MS + CHEW_MS + 350);
+  }
+
+  function endGame() {
+    animating = false;
+    narrate("Bar finished", "Ten bites of the same chocolate. The last one barely registered.", true);
+    replayPanel.classList.add("visible");
   }
 
   /* ============================================================
@@ -783,14 +891,27 @@
   timeSlider.addEventListener("input", function () {
     usedTimeSlider = true;
     updateFirstBiteReadout();
-    // Live visual feedback: reveal the final line once the slider is used
-    if (usedTimeSlider) finalLine.classList.add("visible");
+    finalLine.classList.add("visible");
   });
 
   replayBtn.addEventListener("click", function () {
     var fb = firstBiteFromSlider();
     replayPanel.classList.remove("visible");
-    restoreBar(fb);
+    segments.forEach(function (seg) {
+      seg.classList.remove("eaten");
+      seg.style.transition = "transform 0.5s ease, opacity 0.5s ease";
+      void seg.offsetWidth;
+      setTimeout(function () { seg.style.transition = ""; }, 550);
+    });
+    bitesTaken = 0;
+    score = 0;
+    animating = false;
+    updateGloss();
+    updateHUD();
+    setMeter(1);
+    barEl.dataset.firstBite = fb;
+    narrate("Ready", "Take a bite. First one is worth about " + Math.round(fb) + ".", false);
+    mouthToRest();
   });
 
   /* ============================================================
@@ -800,6 +921,9 @@
   buildBar();
   barEl.dataset.firstBite = 100;
   updateFirstBiteReadout();
+  updateHUD();
+  setMeter(1);
+  mouthToRest();
 })();
 </script>
 </body>
