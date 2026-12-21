@@ -33,7 +33,7 @@
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
-    padding: clamp(18px, 3.5vh, 40px) 16px 80px;
+    padding: clamp(18px, 3.5vh, 40px) 16px 90px;
   }
 
   @keyframes fadeUp {
@@ -182,12 +182,63 @@
     font-family: Helvetica, Arial, sans-serif;
   }
 
+  /* ---------- Pleasure timeline ---------- */
+  #timeline {
+    width: min(78vw, 340px);
+    height: 44px;
+    margin-top: 12px;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  #timeline.visible { opacity: 1; }
+  .tl-bar {
+    flex: 1;
+    background: linear-gradient(180deg, var(--warm), var(--accent));
+    border-radius: 3px 3px 0 0;
+    height: 0;
+    transition: height 0.6s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.4s ease;
+    position: relative;
+  }
+  .tl-bar::after {
+    content: attr(data-v);
+    position: absolute;
+    top: -16px; left: 50%;
+    transform: translateX(-50%);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.56rem;
+    color: var(--cream-dim);
+  }
+  .tl-bar.dim { opacity: 0.35; filter: saturate(0.4); }
+
+  /* ---------- Auto-taste button ---------- */
+  #autoBtn {
+    margin-top: 12px;
+    padding: 8px 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cream);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.55s forwards;
+  }
+  #autoBtn:hover:not(:disabled) { background: var(--cream); color: var(--bg); }
+  #autoBtn:disabled { opacity: 0.3; cursor: default; }
+
   /* ---------- Narration card ---------- */
   #narration {
     width: min(92vw, 460px);
-    min-height: 84px;
+    min-height: 96px;
     margin-top: clamp(14px, 2.5vh, 24px);
-    padding: 14px 18px;
+    padding: 16px 18px;
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 14px;
@@ -195,7 +246,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 6px;
+    gap: 7px;
     opacity: 0;
     animation: fadeUp 0.9s ease 0.45s forwards;
   }
@@ -208,10 +259,10 @@
   }
   #narrLabel.after { color: var(--warm); }
   #narrText {
-    font-size: clamp(0.95rem, 2.6vw, 1.08rem);
+    font-size: clamp(1rem, 2.8vw, 1.14rem);
     font-style: italic;
-    line-height: 1.45;
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    line-height: 1.5;
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
   #narrText.swap { opacity: 0; transform: translateY(6px); }
 
@@ -251,7 +302,6 @@
     box-shadow: inset -8px -10px 24px rgba(140, 90, 40, 0.25), inset 6px 8px 14px rgba(255,255,255,0.35);
   }
 
-  /* hair tuft */
   .hair {
     position: absolute;
     top: -7px; left: 50%;
@@ -270,7 +320,6 @@
   .hair span:nth-child(3) { left: 25px; height: 20px; transform: rotate(5deg); }
   .hair span:nth-child(4) { left: 35px; height: 15px; transform: rotate(16deg); }
 
-  /* ears */
   .ear {
     position: absolute;
     top: 52%;
@@ -282,7 +331,6 @@
   .ear.left  { left: -8px; transform: rotate(-8deg); }
   .ear.right { right: -8px; transform: rotate(8deg); }
 
-  /* blush */
   .blush {
     position: absolute;
     top: 56%;
@@ -297,7 +345,6 @@
   #face.delight .blush { opacity: 1; transform: scale(1.35); }
   #face.bored .blush { opacity: 0.15; transform: scale(0.8); }
 
-  /* eyes */
   .eye {
     position: absolute;
     top: 33%;
@@ -338,7 +385,6 @@
   }
   #face.blink .eyelid { transform: translateY(0); }
 
-  /* closed happy eyes */
   .eye-happy {
     position: absolute;
     top: 42%;
@@ -353,9 +399,7 @@
   .eye-happy.r { right: 24px; }
   #face.delight .eye-happy { opacity: 1; }
   #face.delight .eye .pupil { opacity: 0; }
-  #face.delight .eye .eyelid { transform: translateY(-105%); }
 
-  /* eyebrows */
   .brow {
     position: absolute;
     top: 24%;
@@ -371,7 +415,6 @@
   #face.anticipating .brow.l { transform: rotate(-14deg) translateY(-4px); }
   #face.anticipating .brow.r { transform: rotate(14deg) translateY(-4px); }
 
-  /* mouth */
   .mouth-area {
     position: absolute;
     left: 50%;
@@ -388,11 +431,7 @@
     background: linear-gradient(#c96a58, #9c4438);
     box-shadow: inset 0 2px 3px rgba(255,255,255,0.3), 0 2px 4px rgba(0,0,0,0.35);
   }
-  .lip.top {
-    top: 0;
-    border-radius: 22px 22px 12px 12px;
-    z-index: 3;
-  }
+  .lip.top { top: 0; border-radius: 22px 22px 12px 12px; z-index: 3; }
   .lip.bottom {
     top: 12px;
     border-radius: 12px 12px 22px 22px;
@@ -418,6 +457,20 @@
     background: linear-gradient(#e0707c, #bf4a58);
     border-radius: 50%;
   }
+
+  /* the chocolate chunk being chewed */
+  .choc-chunk {
+    position: absolute;
+    top: 18%; left: 50%;
+    width: 30px; height: 20px;
+    background: radial-gradient(circle at 35% 30%, var(--choc-light), var(--choc) 60%, var(--choc-dark));
+    border-radius: 5px;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.25);
+    transform: translateX(-50%) scale(0) rotate(8deg);
+    transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+    z-index: 1;
+  }
+  #face.eating .choc-chunk { transform: translateX(-50%) scale(1) rotate(0deg); }
 
   #face.open .lip.bottom { transform: translateY(30px); }
   #face.open .cavity { height: 32px; }
@@ -446,7 +499,6 @@
   .cheek.l { left: 12px; }
   .cheek.r { right: 12px; }
 
-  /* crumb puff while chewing */
   .crumb {
     position: fixed;
     border-radius: 50%;
@@ -455,7 +507,6 @@
     will-change: transform, opacity;
   }
 
-  /* thought bubble: "!!" anticipation */
   #thought {
     position: fixed;
     z-index: 72;
@@ -606,6 +657,234 @@
   }
   #finalLine.visible { opacity: 1; transform: translateY(0); }
 
+  /* ============================================================
+     SCIENCE SECTION
+     ============================================================ */
+  #scienceBtn {
+    margin-top: clamp(24px, 4vh, 40px);
+    padding: 12px 26px;
+    border: 1px solid rgba(217, 145, 91, 0.5);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.7s forwards;
+  }
+  #scienceBtn:hover { background: var(--accent); color: var(--bg); transform: translateY(-2px); }
+
+  #sciencePanel {
+    width: min(94vw, 560px);
+    margin-top: 20px;
+    padding: clamp(18px, 4vw, 30px);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    transition: max-height 0.7s ease, opacity 0.7s ease, padding 0.7s ease, margin 0.7s ease;
+  }
+  #sciencePanel.expanded {
+    max-height: 900px;
+    opacity: 1;
+    padding-top: clamp(18px, 4vw, 30px);
+    padding-bottom: clamp(18px, 4vw, 30px);
+  }
+
+  #sciencePanel h2 {
+    font-size: clamp(1rem, 2.8vw, 1.2rem);
+    font-weight: 400;
+    text-align: center;
+    margin-bottom: 18px;
+    color: var(--cream);
+  }
+
+  /* Scene: tongue -> signal -> brain -> dopamine bar */
+  #sciScene {
+    position: relative;
+    height: 190px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+  }
+
+  .sci-tongue {
+    position: absolute;
+    left: 6%; top: 50%;
+    transform: translateY(-50%);
+    width: 78px; height: 78px;
+    background: radial-gradient(circle at 40% 35%, #e88a90, #bf4a58 70%);
+    border-radius: 50%;
+    box-shadow: inset 0 -6px 12px rgba(0,0,0,0.3);
+  }
+  .sci-tongue .bud {
+    position: absolute;
+    width: 9px; height: 9px;
+    background: #f6d3ae;
+    border-radius: 50%;
+    animation: budPulse 1.6s ease-in-out infinite;
+  }
+  .sci-tongue .bud:nth-child(1) { top: 22%; left: 30%; }
+  .sci-tongue .bud:nth-child(2) { top: 55%; left: 20%; animation-delay: 0.3s; }
+  .sci-tongue .bud:nth-child(3) { top: 40%; left: 55%; animation-delay: 0.6s; }
+  .sci-tongue .bud:nth-child(4) { top: 68%; left: 48%; animation-delay: 0.9s; }
+  @keyframes budPulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50%      { transform: scale(1.4); opacity: 1; }
+  }
+
+  .sci-path {
+    position: absolute;
+    left: 24%; right: 34%; top: 50%;
+    height: 2px;
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-50%);
+  }
+
+  .sig {
+    position: absolute;
+    top: 50%;
+    width: 10px; height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--warm);
+    box-shadow: 0 0 8px rgba(255, 180, 94, 0.8);
+    animation: sigTravel 1.3s linear infinite;
+  }
+  @keyframes sigTravel {
+    0%   { left: 24%; opacity: 0; }
+    12%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { left: 66%; opacity: 0; }
+  }
+
+  .sci-brain {
+    position: absolute;
+    right: 5%; top: 50%;
+    transform: translateY(-50%);
+    width: 96px; height: 84px;
+    background: radial-gradient(ellipse at 45% 40%, #f0a8b8, #d4728a 70%);
+    border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
+  }
+  .sci-brain::before, .sci-brain::after {
+    content: "";
+    position: absolute;
+    border: 3px solid rgba(90, 40, 60, 0.45);
+    border-radius: 50%;
+  }
+  .sci-brain::before { top: 18%; left: 20%; width: 34%; height: 30%; border-bottom: none; }
+  .sci-brain::after  { top: 42%; left: 38%; width: 40%; height: 34%; border-top: none; }
+  .sci-brain .glow {
+    position: absolute;
+    inset: -14px;
+    background: radial-gradient(ellipse, rgba(255, 200, 120, 0.65), transparent 70%);
+    border-radius: 50%;
+    opacity: var(--glow, 0);
+    transition: opacity 0.6s ease;
+  }
+
+  /* dopamine response bar */
+  .sci-response {
+    position: absolute;
+    right: 4%; bottom: 8px;
+    width: 14px; height: 84px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+  #sciBarFill {
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(180deg, var(--warm), var(--accent));
+    border-radius: 7px;
+    transition: height 0.9s cubic-bezier(0.3, 1.2, 0.4, 1);
+  }
+  .sci-response-label {
+    position: absolute;
+    right: calc(4% + 20px); bottom: 8px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  #sciBarVal {
+    position: absolute;
+    right: calc(4% - 6px); bottom: 98px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--warm);
+  }
+
+  .sci-tags {
+    position: absolute;
+    top: 8px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+  }
+  .sci-tags.t { left: 6%; }
+  .sci-tags.b { right: 5%; }
+
+  #sciLine {
+    margin: 18px auto 0;
+    min-height: 3.2em;
+    max-width: 42ch;
+    text-align: center;
+    font-size: clamp(0.95rem, 2.6vw, 1.08rem);
+    font-style: italic;
+    line-height: 1.5;
+    transition: opacity 0.3s ease;
+  }
+  #sciLine.swap { opacity: 0; }
+
+  .sci-nav {
+    margin-top: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+  }
+  .sci-nav button {
+    padding: 9px 22px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cream);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+  }
+  .sci-nav button:hover:not(:disabled) { background: var(--cream); color: var(--bg); }
+  .sci-nav button:disabled { opacity: 0.3; cursor: default; }
+
+  #sciDots { display: flex; gap: 7px; }
+  #sciDots span {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  #sciDots span.on { background: var(--warm); transform: scale(1.25); }
+
   /* ---------- Effects ---------- */
   .float-num {
     position: fixed;
@@ -659,6 +938,8 @@
       <span id="meterLabel">Last bite</span>
       <div id="meterTrack"><div id="meterFill"></div></div>
     </div>
+    <div id="timeline" aria-hidden="true"></div>
+    <button id="autoBtn">Auto-taste all</button>
   </div>
 
   <div id="narration">
@@ -692,6 +973,28 @@
 
   <div id="finalLine">The chocolate didn't change. Your brain's response did.</div>
 
+  <button id="scienceBtn">See the science behind it</button>
+
+  <section id="sciencePanel">
+    <h2>Inside your head, one bite at a time</h2>
+    <div id="sciScene">
+      <span class="sci-tags t">Tongue</span>
+      <span class="sci-tags b">Brain</span>
+      <div class="sci-tongue"><div class="bud"></div><div class="bud"></div><div class="bud"></div><div class="bud"></div></div>
+      <div class="sci-path"></div>
+      <div class="sci-brain" id="sciBrain"><div class="glow"></div></div>
+      <div class="sci-response-label">Dopamine</div>
+      <div class="sci-response"><div id="sciBarFill"></div></div>
+      <div id="sciBarVal"></div>
+    </div>
+    <p id="sciLine"></p>
+    <div class="sci-nav">
+      <button id="sciPrev">Back</button>
+      <div id="sciDots"></div>
+      <button id="sciNext">Next</button>
+    </div>
+  </section>
+
   <!-- Face -->
   <div id="face" aria-hidden="true">
     <div class="face-inner">
@@ -710,7 +1013,10 @@
       <div class="cheek l"></div>
       <div class="cheek r"></div>
       <div class="mouth-area">
-        <div class="cavity"><div class="tongue"></div></div>
+        <div class="cavity">
+          <div class="choc-chunk"></div>
+          <div class="tongue"></div>
+        </div>
         <div class="lip top"></div>
         <div class="lip bottom"></div>
       </div>
@@ -751,6 +1057,7 @@
   var TRAVEL_MS = 550;
   var OPEN_MS = 350;
   var CHEW_MS = 1000;
+  var SEQ_TOTAL_MS = TRAVEL_MS + OPEN_MS + CHEW_MS + 350;
 
   // Sound volume (0..1). Set to 0 to mute everything.
   var MASTER_VOLUME = 0.5;
@@ -776,12 +1083,26 @@
   var thought = document.getElementById("thought");
   var scoreVal = document.getElementById("scoreVal");
   var bitesVal = document.getElementById("bitesVal");
+  var timelineEl = document.getElementById("timeline");
+  var autoBtn = document.getElementById("autoBtn");
+  var scienceBtn = document.getElementById("scienceBtn");
+  var sciencePanel = document.getElementById("sciencePanel");
+  var sciBrain = document.getElementById("sciBrain");
+  var sciBarFill = document.getElementById("sciBarFill");
+  var sciBarVal = document.getElementById("sciBarVal");
+  var sciLine = document.getElementById("sciLine");
+  var sciPrev = document.getElementById("sciPrev");
+  var sciNext = document.getElementById("sciNext");
+  var sciDots = document.getElementById("sciDots");
+  var sciScene = document.getElementById("sciScene");
 
   var TOTAL = 10;
   var segments = [];
+  var tlBars = [];
   var bitesTaken = 0;
   var score = 0;
   var animating = false;
+  var autoPlaying = false;
   var usedTimeSlider = false;
   var replayMode = "fresh";
 
@@ -813,6 +1134,34 @@
   ];
 
   /* ============================================================
+     SCIENCE STEPS
+     ============================================================ */
+
+  var SCI_STEPS = [
+    {
+      line: "Your tongue is covered in sensors for sweetness. Every square of chocolate fires the exact same \"chocolate!\" signal.",
+      response: 0, dots: 2, glow: 0.05, label: "signal"
+    },
+    {
+      line: "First bite: the signal is a surprise. The brain's reward center erupts with dopamine — that flood IS the deliciousness.",
+      response: 100, dots: 7, glow: 1, label: "100"
+    },
+    {
+      line: "Second bite: identical signal, but the brain predicted it. The dopamine response is cut nearly in half.",
+      response: 62, dots: 4, glow: 0.55, label: "62"
+    },
+    {
+      line: "By the last square the signal is fully predicted. Almost no dopamine. \"It's just... chocolate.\" That is sensory-specific satiety.",
+      response: 4, dots: 1, glow: 0.06, label: "~0"
+    },
+    {
+      line: "But time reverses it. Wait a few hours and the prediction fades — so the NEXT bar's first bite tastes amazing again.",
+      response: 100, dots: 6, glow: 0.9, label: "recovered", recover: true
+    }
+  ];
+  var sciStep = -1;
+
+  /* ============================================================
      CURVES
      ============================================================ */
 
@@ -831,7 +1180,7 @@
   }
 
   /* ============================================================
-     BAR
+     BAR + TIMELINE
      ============================================================ */
 
   function buildBar() {
@@ -847,6 +1196,33 @@
       barEl.appendChild(seg);
       segments.push(seg);
     }
+  }
+
+  function buildTimeline() {
+    timelineEl.innerHTML = "";
+    tlBars = [];
+    for (var i = 0; i < TOTAL; i++) {
+      var b = document.createElement("div");
+      b.className = "tl-bar";
+      timelineEl.appendChild(b);
+      tlBars.push(b);
+    }
+  }
+
+  function recordTimeline(n, reward) {
+    var bar = tlBars[n - 1];
+    bar.style.height = Math.max(4, reward) + "%";
+    bar.setAttribute("data-v", "+" + Math.round(reward));
+    if (reward < 30) bar.classList.add("dim");
+  }
+
+  function resetTimeline() {
+    tlBars.forEach(function (b) {
+      b.style.height = "0%";
+      b.removeAttribute("data-v");
+      b.classList.remove("dim");
+    });
+    timelineEl.classList.remove("visible");
   }
 
   function updateGloss() {
@@ -869,7 +1245,7 @@
   }
 
   /* ============================================================
-     NARRATION
+     NARRATION — stays on screen until the next beat replaces it
      ============================================================ */
 
   function narrate(label, text, isAfter) {
@@ -879,7 +1255,7 @@
       narrLabel.classList.toggle("after", !!isAfter);
       narrText.textContent = text;
       narrText.classList.remove("swap");
-    }, 250);
+    }, 400);
   }
 
   /* ============================================================
@@ -887,7 +1263,6 @@
      ============================================================ */
 
   var audioCtx = null;
-  var lastClickWasTouch = false;
 
   function getCtx() {
     if (!audioCtx) {
@@ -906,7 +1281,6 @@
     return g;
   }
 
-  // Crunch: filtered noise burst
   function playCrunch(intensity) {
     var ctx = getCtx();
     if (!ctx) return;
@@ -928,7 +1302,6 @@
     src.start();
   }
 
-  // Chomp: low thump of the jaw closing
   function playChomp(intensity) {
     var ctx = getCtx();
     if (!ctx) return;
@@ -943,7 +1316,6 @@
     osc.stop(t + 0.2);
   }
 
-  // Sparkle: rising chime for high-reward bites
   function playSparkle(intensity) {
     var ctx = getCtx();
     if (!ctx) return;
@@ -960,7 +1332,6 @@
     });
   }
 
-  // Sad little downward blip for weak bites
   function playMeh(intensity) {
     var ctx = getCtx();
     if (!ctx) return;
@@ -976,7 +1347,6 @@
     osc.stop(t + 0.3);
   }
 
-  // Victory arpeggio at the end of the bar
   function playFinish() {
     var ctx = getCtx();
     if (!ctx) return;
@@ -992,7 +1362,6 @@
     });
   }
 
-  // Soft "pop" when the mouth opens
   function playOpen() {
     var ctx = getCtx();
     if (!ctx) return;
@@ -1005,6 +1374,20 @@
     osc.connect(g); g.connect(ctx.destination);
     osc.start(t);
     osc.stop(t + 0.15);
+  }
+
+  function playSci() {
+    var ctx = getCtx();
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(420, t);
+    osc.frequency.exponentialRampToValueAtTime(840, t + 0.18);
+    var g = envGain(ctx, t, 0.01, 0.22, 0.08 * MASTER_VOLUME);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.3);
   }
 
   /* ============================================================
@@ -1026,7 +1409,6 @@
   function faceToRest() {
     var p = restPosition();
     faceTo(p.x, p.y);
-    // pupils drift back to center
     document.querySelectorAll(".pupil").forEach(function (p) {
       p.style.transform = "translate(-50%, -50%)";
     });
@@ -1035,15 +1417,12 @@
   function lookAt(x, y) {
     document.querySelectorAll(".pupil").forEach(function (p) {
       var r = p.getBoundingClientRect();
-      var pr = r.left + r.width / 2 - x;
-      var pr2 = r.top + r.height / 2 - y;
-      var d = Math.max(-4, Math.min(4, -pr / 40));
-      var d2 = Math.max(-4, Math.min(4, -pr2 / 40));
-      p.style.transform = "translate(calc(-50% + " + d + "px), calc(-50% + " + d2 + "px))";
+      var dx = Math.max(-4, Math.min(4, -(r.left + r.width / 2 - x) / 40));
+      var dy = Math.max(-4, Math.min(4, -(r.top + r.height / 2 - y) / 40));
+      p.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
     });
   }
 
-  // Idle blinking
   function scheduleBlink() {
     setTimeout(function () {
       face.classList.add("blink");
@@ -1054,7 +1433,6 @@
     }, 2200 + Math.random() * 2800);
   }
 
-  // Set expression
   function setExpression(mode) {
     face.classList.remove("delight", "bored", "anticipating");
     if (mode) face.classList.add(mode);
@@ -1130,7 +1508,6 @@
     }
   }
 
-  // Small crumbs puff out of the mouth while chewing
   function spawnCrumbs(x, y, norm) {
     var count = 2 + Math.round(5 * norm);
     for (var i = 0; i < count; i++) {
@@ -1153,7 +1530,6 @@
     }
   }
 
-  // "!" thought bubble near the face
   function showThought(x, y) {
     thought.style.left = (x + 108) + "px";
     thought.style.top = (y - 6) + "px";
@@ -1163,13 +1539,10 @@
 
   /* ============================================================
      BITE SEQUENCE
-     look -> travel -> "!" + "before" note -> open -> BITE -> chew -> "after" note
      ============================================================ */
 
-  function onBite(e) {
-    if (animating) return;
-    var seg = e.currentTarget;
-    if (seg.classList.contains("eaten")) return;
+  function biteSegment(seg) {
+    if (animating || seg.classList.contains("eaten")) return false;
 
     animating = true;
     segments.forEach(function (s) { s.classList.add("locked"); });
@@ -1184,7 +1557,6 @@
     var cx = rect.left + rect.width / 2;
     var cy = rect.top + rect.height / 2;
 
-    // Eyes track the chosen square, brows lift in anticipation
     lookAt(cx, cy);
     setExpression(bitesTaken <= 3 ? "anticipating" : null);
 
@@ -1200,7 +1572,7 @@
       playOpen();
     }, TRAVEL_MS);
 
-    // 3) The bite itself
+    // 3) The bite: chocolate chunk appears in the mouth and gets chewed
     setTimeout(function () {
       seg.classList.add("eaten");
       spawnFloatNumber(cx, cy, reward, norm);
@@ -1208,10 +1580,19 @@
       flashWarm(norm);
       updateGloss();
       setMeter(norm);
+      recordTimeline(bitesTaken, reward);
       playChomp(norm);
       playCrunch(norm);
       face.classList.remove("open");
-      face.classList.add("chew", "munching");
+      face.classList.add("chew", "munching", "eating");
+      var chunk = face.querySelector(".choc-chunk");
+      chunk.style.transform = "translateX(-50%) scale(1) rotate(0deg)";
+      // chunk shrinks away over the chew cycles
+      chunk.animate([
+        { transform: "translateX(-50%) scale(1)" },
+        { transform: "translateX(-50%) scale(0.55) rotate(-14deg)", offset: 0.5 },
+        { transform: "translateX(-50%) scale(0.1) rotate(10deg)" }
+      ], { duration: CHEW_MS, easing: "ease-in", fill: "forwards" });
       spawnCrumbs(cx, cy + 30, norm);
       if (norm > 0.35) setExpression("delight");
       else setExpression("bored");
@@ -1219,7 +1600,7 @@
 
     // 4) "After" beat, score, face returns
     setTimeout(function () {
-      face.classList.remove("chew", "munching");
+      face.classList.remove("chew", "munching", "eating");
       narrate("After the bite", beat.post, true);
       if (norm > 0.35) playSparkle(norm); else playMeh(norm);
       score += reward;
@@ -1231,11 +1612,20 @@
       faceToRest();
       if (norm < 0.35) setExpression("bored");
       if (bitesTaken >= TOTAL) {
+        autoPlaying = false;
+        autoBtn.disabled = true;
         setTimeout(endGame, 700);
       } else {
         animating = false;
       }
-    }, TRAVEL_MS + OPEN_MS + CHEW_MS + 350);
+    }, SEQ_TOTAL_MS);
+
+    return true;
+  }
+
+  function onBite(e) {
+    if (autoPlaying) return;
+    biteSegment(e.currentTarget);
   }
 
   function endGame() {
@@ -1245,6 +1635,90 @@
     playFinish();
     replayPanel.classList.add("visible");
   }
+
+  /* ============================================================
+     AUTO-TASTE
+     ============================================================ */
+
+  autoBtn.addEventListener("click", function () {
+    if (autoPlaying || animating) return;
+    autoPlaying = true;
+    autoBtn.disabled = true;
+    (function step() {
+      if (!autoPlaying || bitesTaken >= TOTAL) return;
+      var next = null;
+      for (var i = 0; i < segments.length; i++) {
+        if (!segments[i].classList.contains("eaten")) { next = segments[i]; break; }
+      }
+      if (!next) return;
+      biteSegment(next);
+      setTimeout(step, SEQ_TOTAL_MS + 250);
+    })();
+  });
+
+  /* ============================================================
+     SCIENCE PANEL
+     ============================================================ */
+
+  // build dots
+  SCI_STEPS.forEach(function () {
+    var d = document.createElement("span");
+    sciDots.appendChild(d);
+  });
+
+  function clearSignals() {
+    sciScene.querySelectorAll(".sig").forEach(function (s) { s.remove(); });
+  }
+
+  function showSciStep(i) {
+    sciStep = Math.max(0, Math.min(SCI_STEPS.length - 1, i));
+    var st = SCI_STEPS[sciStep];
+
+    sciLine.classList.add("swap");
+    setTimeout(function () {
+      sciLine.textContent = st.line;
+      sciLine.classList.remove("swap");
+    }, 300);
+
+    sciBrain.style.setProperty("--glow", st.glow);
+    sciBarVal.textContent = st.label;
+
+    if (st.recover) {
+      // animate the bar rising from near-zero to full
+      sciBarFill.style.height = "4%";
+      setTimeout(function () { sciBarFill.style.height = st.response + "%"; }, 500);
+    } else {
+      sciBarFill.style.height = st.response + "%";
+    }
+
+    clearSignals();
+    for (var d = 0; d < st.dots; d++) {
+      var sig = document.createElement("div");
+      sig.className = "sig";
+      sig.style.animationDelay = (d * (1.3 / st.dots)) + "s";
+      if (st.response < 20) sig.style.background = "#9c8a72";
+      sciScene.appendChild(sig);
+    }
+
+    Array.prototype.forEach.call(sciDots.children, function (dot, di) {
+      dot.classList.toggle("on", di === sciStep);
+    });
+    sciPrev.disabled = sciStep === 0;
+    sciNext.disabled = sciStep === SCI_STEPS.length - 1;
+  }
+
+  scienceBtn.addEventListener("click", function () {
+    var opening = !sciencePanel.classList.contains("expanded");
+    sciencePanel.classList.toggle("expanded", opening);
+    scienceBtn.textContent = opening ? "Hide the science" : "See the science behind it";
+    if (opening) {
+      playSci();
+      if (sciStep === -1) showSciStep(0); else showSciStep(sciStep);
+    }
+  });
+
+  sciPrev.addEventListener("click", function () { showSciStep(sciStep - 1); playSci(); });
+  sciNext.addEventListener("click", function () { showSciStep(sciStep + 1); playSci(); });
 
   /* ============================================================
      REPLAY CONTROLS
@@ -1284,9 +1758,12 @@
     bitesTaken = 0;
     score = 0;
     animating = false;
+    autoPlaying = false;
+    autoBtn.disabled = false;
     updateGloss();
     updateHUD();
     setMeter(1);
+    resetTimeline();
     setExpression(null);
     barEl.dataset.firstBite = fb;
     narrate("Ready", "Take a bite. First one is worth about " + Math.round(fb) + ".", false);
@@ -1298,6 +1775,7 @@
      ============================================================ */
 
   buildBar();
+  buildTimeline();
   barEl.dataset.firstBite = 100;
   updateFirstBiteReadout();
   updateHUD();
