@@ -5,1783 +5,875 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Why does the first bite taste better?</title>
 <style>
-  :root {
-    --bg: #17110d;
-    --bg-soft: #221912;
-    --choc: #5a3a22;
-    --choc-dark: #3d2414;
-    --choc-light: #7a5433;
-    --cream: #f3e7d7;
-    --cream-dim: #b9a88f;
-    --warm: #ffb45e;
-    --accent: #d9915b;
+  :root{
+    --bg:#17110d; --bg-soft:#221912;
+    --choc:#5a3a22; --choc-dark:#3d2414; --choc-light:#7a5433;
+    --cream:#f3e7d7; --cream-dim:#b9a88f;
+    --warm:#ffb45e; --accent:#d9915b;
   }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html, body {
-    min-height: 100%;
-    background: radial-gradient(ellipse at 50% 20%, var(--bg-soft), var(--bg) 75%);
-    color: var(--cream);
-    font-family: Georgia, 'Times New Roman', serif;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at 50% 18%,var(--bg-soft),var(--bg) 75%);
+    color:var(--cream);
+    font-family:Georgia,'Times New Roman',serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
   }
-
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-    padding: clamp(18px, 3.5vh, 40px) 16px 90px;
+  body{
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;padding:clamp(18px,3.5vh,40px) 16px 90px;
   }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  h1 {
-    font-size: clamp(1.1rem, 3.2vw, 1.6rem);
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    text-align: center;
-    max-width: 30ch;
-    line-height: 1.2;
-    margin-bottom: clamp(14px, 2.5vh, 26px);
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.1s forwards;
+  h1{
+    font-size:clamp(1.1rem,3.2vw,1.6rem);font-weight:400;
+    letter-spacing:.02em;text-align:center;max-width:30ch;line-height:1.2;
+    margin-bottom:clamp(10px,2vh,20px);
+    opacity:0;animation:fadeUp .9s ease .1s forwards;
   }
 
   /* ---------- HUD ---------- */
-  #hud {
-    width: min(92vw, 460px);
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.74rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--cream-dim);
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.25s forwards;
+  #hud{
+    width:min(94vw,620px);display:flex;justify-content:space-between;
+    align-items:baseline;font-family:Helvetica,Arial,sans-serif;
+    font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--cream-dim);opacity:0;animation:fadeUp .9s ease .25s forwards;
   }
-  #hud strong {
-    font-family: Georgia, serif;
-    font-size: 1.15rem;
-    letter-spacing: 0;
-    color: var(--warm);
-    font-weight: 700;
+  #hud strong{
+    font-family:Georgia,serif;font-size:1.1rem;letter-spacing:0;
+    color:var(--warm);font-weight:700;
   }
 
   /* ---------- Stage ---------- */
-  #stage {
-    position: relative;
-    width: min(92vw, 460px);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: clamp(12px, 2vh, 20px);
+  #stage{
+    position:relative;width:min(94vw,620px);
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:clamp(10px,2vh,18px);
+    min-height:290px;
+    opacity:0;animation:fadeUp .9s ease .35s forwards;
   }
 
-  /* ---------- Bar ---------- */
-  #bar {
-    position: relative;
-    width: min(78vw, 340px);
-    aspect-ratio: 5 / 2.4;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: 7px;
-    padding: 12px;
-    background: linear-gradient(145deg, #2b1a0e, #1f1108);
-    border-radius: 18px;
-    box-shadow: 0 24px 50px -18px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.06);
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.35s forwards;
+  /* ---------- FACE (left) ---------- */
+  #face{
+    position:relative;width:150px;height:160px;flex:0 0 auto;
+    filter:drop-shadow(0 14px 22px rgba(0,0,0,.55));
+    z-index:5;
   }
+  .face-inner{position:relative;width:100%;height:100%;animation:idleBob 3.4s ease-in-out infinite}
+  @keyframes idleBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-.6deg)}}
+  #face.munching .face-inner{animation:none}
 
-  .segment {
-    position: relative;
-    border-radius: 8px;
-    background: radial-gradient(circle at 30% 25%, var(--choc-light), var(--choc) 55%, var(--choc-dark) 100%);
-    cursor: pointer;
-    box-shadow:
-      inset 0 2px 3px rgba(255,255,255,0.14),
-      inset 0 -3px 6px rgba(0,0,0,0.45),
-      0 3px 6px rgba(0,0,0,0.35);
-    transition: transform 0.45s cubic-bezier(0.5, -0.3, 0.7, 1.4),
-                opacity 0.45s ease, filter 0.3s ease;
-    -webkit-tap-highlight-color: transparent;
-    overflow: hidden;
+  .head{
+    position:absolute;inset:0;
+    background:radial-gradient(ellipse at 42% 34%,#f6d3ae,#e8b98a 62%,#d3a271 100%);
+    border-radius:46% 46% 48% 48% / 52% 52% 44% 44%;
+    box-shadow:inset -8px -10px 24px rgba(140,90,40,.25),inset 6px 8px 14px rgba(255,255,255,.35);
   }
-  .segment::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 32% 28%, rgba(255,255,255,0.35), transparent 40%),
-      radial-gradient(circle at 70% 75%, rgba(0,0,0,0.35), transparent 55%);
-    opacity: var(--gloss, 1);
-    transition: opacity 0.6s ease;
-    pointer-events: none;
-  }
-  .segment::after {
-    content: "";
-    position: absolute;
-    top: -60%; left: -80%;
-    width: 55%; height: 220%;
-    background: linear-gradient(105deg, transparent, rgba(255,255,255,0.28), transparent);
-    transform: rotate(20deg);
-    animation: sweep 4.2s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.6s);
-    opacity: var(--shine, 1);
-    pointer-events: none;
-  }
-  @keyframes sweep {
-    0% { left: -80%; } 55% { left: 140%; } 100% { left: 140%; }
-  }
+  .hair{position:absolute;top:-7px;left:50%;width:46px;height:20px;transform:translateX(-50%)}
+  .hair span{position:absolute;bottom:0;width:7px;background:#5a3a22;border-radius:4px}
+  .hair span:nth-child(1){left:4px;height:15px;transform:rotate(-16deg)}
+  .hair span:nth-child(2){left:14px;height:20px;transform:rotate(-5deg)}
+  .hair span:nth-child(3){left:25px;height:20px;transform:rotate(5deg)}
+  .hair span:nth-child(4){left:35px;height:15px;transform:rotate(16deg)}
+  .ear{position:absolute;top:52%;width:20px;height:30px;
+    background:radial-gradient(circle at 50% 40%,#f0c69c,#d8a374);
+    border-radius:50%;z-index:-1}
+  .ear.left{left:-8px;transform:rotate(-8deg)}
+  .ear.right{right:-8px;transform:rotate(8deg)}
+  .blush{position:absolute;top:56%;width:26px;height:12px;
+    background:radial-gradient(ellipse,rgba(233,112,96,.55),transparent 70%);
+    border-radius:50%;transition:opacity .5s ease,transform .5s ease;opacity:.55}
+  .blush.l{left:7px}.blush.r{right:7px}
+  #face.delight .blush{opacity:1;transform:scale(1.35)}
+  #face.bored .blush{opacity:.15;transform:scale(.8)}
 
-  .segment:hover:not(.eaten):not(.locked) { transform: scale(1.05); filter: brightness(1.15); }
-  .segment:active:not(.eaten):not(.locked) { transform: scale(0.94); }
-  .segment.eaten { pointer-events: none; transform: scale(0.1) rotate(12deg); opacity: 0; }
+  .eye{position:absolute;top:33%;width:22px;height:26px;background:#fff;
+    border-radius:50%;overflow:hidden;box-shadow:inset 0 -2px 4px rgba(0,0,0,.1)}
+  .eye.l{left:24px}.eye.r{right:24px}
+  .pupil{position:absolute;top:50%;left:50%;width:11px;height:11px;
+    background:#2b1a0e;border-radius:50%;transform:translate(-50%,-50%);
+    transition:transform .25s ease}
+  .eye-sparkle{position:absolute;top:26%;left:28%;width:4px;height:4px;
+    background:#fff;border-radius:50%;transition:opacity .4s ease}
+  #face.bored .eye-sparkle{opacity:.15}
+  .eyelid{position:absolute;inset:0;background:#e8b98a;
+    transform:translateY(-105%);transition:transform .12s ease}
+  #face.blink .eyelid{transform:translateY(0)}
+  .eye-happy{position:absolute;top:42%;width:22px;height:10px;
+    border:3px solid #2b1a0e;border-top:none;border-radius:0 0 20px 20px;
+    opacity:0;transition:opacity .15s ease}
+  .eye-happy.l{left:24px}.eye-happy.r{right:24px}
+  #face.delight .eye-happy{opacity:1}
+  #face.delight .eye .pupil{opacity:0}
+  .brow{position:absolute;top:24%;width:24px;height:5px;background:#5a3a22;
+    border-radius:3px;transition:transform .3s ease}
+  .brow.l{left:23px;transform:rotate(-4deg)}
+  .brow.r{right:23px;transform:rotate(4deg)}
+  #face.bored .brow.l{transform:rotate(8deg) translateY(3px)}
+  #face.bored .brow.r{transform:rotate(-8deg) translateY(3px)}
+  #face.anticipating .brow.l{transform:rotate(-14deg) translateY(-4px)}
+  #face.anticipating .brow.r{transform:rotate(14deg) translateY(-4px)}
 
-  /* ---------- Meter ---------- */
-  #meterWrap {
-    margin-top: 16px;
-    width: min(78vw, 340px);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-  #meterWrap.visible { opacity: 1; }
-  #meterTrack {
-    flex: 1;
-    height: 6px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  #meterFill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--warm));
-    border-radius: 3px;
-    transform-origin: left center;
-    transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.4, 1);
-  }
-  #meterLabel {
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--cream-dim);
-    white-space: nowrap;
-    font-family: Helvetica, Arial, sans-serif;
-  }
+  .mouth-area{position:absolute;left:50%;top:60%;width:60px;height:44px;
+    transform:translateX(-50%)}
+  .lip{position:absolute;left:6px;right:6px;height:20px;
+    background:linear-gradient(#c96a58,#9c4438);
+    box-shadow:inset 0 2px 3px rgba(255,255,255,.3),0 2px 4px rgba(0,0,0,.35)}
+  .lip.top{top:0;border-radius:22px 22px 12px 12px;z-index:3}
+  .lip.bottom{top:12px;border-radius:12px 12px 22px 22px;
+    transform:translateY(4px);transition:transform .3s ease;z-index:2}
+  .cavity{position:absolute;top:12px;left:9px;right:9px;height:0;
+    background:radial-gradient(ellipse at 50% 30%,#6b1620,#3d0b10);
+    border-radius:0 0 26px 26px;overflow:hidden;transition:height .3s ease;z-index:1}
+  .tongue{position:absolute;bottom:-8px;left:14%;width:72%;height:78%;
+    background:linear-gradient(#e0707c,#bf4a58);border-radius:50%}
+  .choc-chunk{position:absolute;top:18%;left:50%;width:30px;height:20px;
+    background:radial-gradient(circle at 35% 30%,var(--choc-light),var(--choc) 60%,var(--choc-dark));
+    border-radius:5px;box-shadow:inset 0 1px 2px rgba(255,255,255,.25);
+    transform:translateX(-50%) scale(0) rotate(8deg);
+    transition:transform .25s cubic-bezier(.3,1.4,.5,1);z-index:1}
+  #face.eating .choc-chunk{transform:translateX(-50%) scale(1) rotate(0)}
+  #face.open .lip.bottom{transform:translateY(30px)}
+  #face.open .cavity{height:32px}
+  #face.chew .lip.bottom{animation:chewJaw .3s ease-in-out 3}
+  #face.chew .cavity{animation:chewCav .3s ease-in-out 3}
+  @keyframes chewJaw{0%,100%{transform:translateY(20px)}50%{transform:translateY(9px)}}
+  @keyframes chewCav{0%,100%{height:18px}50%{height:5px}}
+  .cheek{position:absolute;top:66%;width:16px;height:12px;
+    background:radial-gradient(ellipse,rgba(210,130,90,.4),transparent 70%);
+    border-radius:50%;transition:transform .3s ease}
+  .cheek.l{left:12px}.cheek.r{right:12px}
+  #face.chew .cheek{transform:scale(1.12)}
 
-  /* ---------- Pleasure timeline ---------- */
-  #timeline {
-    width: min(78vw, 340px);
-    height: 44px;
-    margin-top: 12px;
-    display: flex;
-    align-items: flex-end;
-    gap: 5px;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-  #timeline.visible { opacity: 1; }
-  .tl-bar {
-    flex: 1;
-    background: linear-gradient(180deg, var(--warm), var(--accent));
-    border-radius: 3px 3px 0 0;
-    height: 0;
-    transition: height 0.6s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.4s ease;
-    position: relative;
-  }
-  .tl-bar::after {
-    content: attr(data-v);
-    position: absolute;
-    top: -16px; left: 50%;
-    transform: translateX(-50%);
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.56rem;
-    color: var(--cream-dim);
-  }
-  .tl-bar.dim { opacity: 0.35; filter: saturate(0.4); }
+  /* mouth hit target (invisible) */
+  #mouthTarget{position:absolute;left:50%;top:64%;width:96px;height:96px;
+    transform:translate(-50%,-50%);border-radius:50%;z-index:6;pointer-events:none}
 
-  /* ---------- Auto-taste button ---------- */
-  #autoBtn {
-    margin-top: 12px;
-    padding: 8px 20px;
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--cream);
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.74rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.55s forwards;
+  /* ---------- BAR (center/right) ---------- */
+  #barWrap{position:relative;flex:0 0 auto}
+  #bar{
+    position:relative;width:min(46vw,300px);aspect-ratio:5/2.6;
+    display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);
+    gap:7px;padding:12px;
+    background:linear-gradient(145deg,#2b1a0e,#1f1108);
+    border-radius:18px;
+    box-shadow:0 24px 50px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);
   }
-  #autoBtn:hover:not(:disabled) { background: var(--cream); color: var(--bg); }
-  #autoBtn:disabled { opacity: 0.3; cursor: default; }
+  .segment{
+    position:relative;border-radius:8px;
+    background:radial-gradient(circle at 30% 25%,var(--choc-light),var(--choc) 55%,var(--choc-dark) 100%);
+    cursor:grab;
+    box-shadow:inset 0 2px 3px rgba(255,255,255,.14),inset 0 -3px 6px rgba(0,0,0,.45),0 3px 6px rgba(0,0,0,.35);
+    transition:transform .18s ease,filter .2s ease,box-shadow .2s ease;
+    -webkit-tap-highlight-color:transparent;
+    overflow:hidden;touch-action:none;user-select:none;
+  }
+  .segment::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 40%),
+               radial-gradient(circle at 70% 75%,rgba(0,0,0,.35),transparent 55%);
+    opacity:var(--gloss,1);transition:opacity .6s ease;pointer-events:none}
+  .segment::after{content:"";position:absolute;top:-60%;left:-80%;width:55%;height:220%;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);
+    transform:rotate(20deg);animation:sweep 4.2s ease-in-out infinite;
+    animation-delay:calc(var(--i,0) * -.6s);opacity:var(--shine,1);pointer-events:none}
+  @keyframes sweep{0%{left:-80%}55%{left:140%}100%{left:140%}}
+  .segment:hover:not(.eaten){filter:brightness(1.15);transform:scale(1.05) rotate(-1deg)}
+  .segment.wiggle{animation:wiggle 1.6s ease-in-out infinite}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+  .segment.dragging{
+    position:fixed !important;z-index:80;cursor:grabbing;
+    pointer-events:none;transform:scale(1.18) rotate(-3deg);
+    box-shadow:0 18px 30px -8px rgba(0,0,0,.7),inset 0 2px 3px rgba(255,255,255,.2);
+  }
+  .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0;transition:all .35s ease}
 
-  /* ---------- Narration card ---------- */
-  #narration {
-    width: min(92vw, 460px);
-    min-height: 96px;
-    margin-top: clamp(14px, 2.5vh, 24px);
-    padding: 16px 18px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 7px;
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.45s forwards;
+  /* ---------- BRAIN (right) ---------- */
+  #brain{
+    position:relative;width:130px;height:130px;flex:0 0 auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:4;margin-left:6px;
   }
-  #narrLabel {
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.64rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--accent);
+  .brain-blob{
+    position:relative;width:96px;height:84px;
+    background:radial-gradient(ellipse at 45% 40%,#f0a8b8,#d4728a 70%);
+    border-radius:58% 42% 55% 45% / 50% 55% 45% 50%;
+    animation:idleBob 3.8s ease-in-out infinite;
+    box-shadow:inset -6px -8px 16px rgba(120,40,60,.35),inset 5px 6px 10px rgba(255,255,255,.25);
   }
-  #narrLabel.after { color: var(--warm); }
-  #narrText {
-    font-size: clamp(1rem, 2.8vw, 1.14rem);
-    font-style: italic;
-    line-height: 1.5;
-    transition: opacity 0.4s ease, transform 0.4s ease;
+  .brain-blob::before,.brain-blob::after{content:"";position:absolute;
+    border:3px solid rgba(90,40,60,.45);border-radius:50%}
+  .brain-blob::before{top:18%;left:20%;width:34%;height:30%;border-bottom:none}
+  .brain-blob::after{top:42%;left:38%;width:40%;height:34%;border-top:none}
+  .brain-glow{
+    position:absolute;inset:-18px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse,rgba(255,200,120,.75),transparent 68%);
+    opacity:var(--glow,1);transition:opacity .9s cubic-bezier(.3,1.2,.4,1);
+    filter:blur(2px);
   }
-  #narrText.swap { opacity: 0; transform: translateY(6px); }
+  .brain-eyes{position:absolute;top:34%;left:50%;transform:translateX(-50%);
+    display:flex;gap:14px;z-index:2}
+  .brain-eye{width:6px;height:6px;background:#5a2a3a;border-radius:50%;
+    transition:opacity .4s ease}
+  #brain.dim .brain-eye{opacity:.25}
+  .brain-mouth{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);
+    width:14px;height:7px;border:2px solid #5a2a3a;border-top:none;
+    border-radius:0 0 12px 12px;z-index:2;transition:height .3s ease,width .3s ease}
+  #brain.happy .brain-mouth{width:22px;height:11px}
+  #brain.sad .brain-mouth{width:10px;height:4px;border-radius:12px 12px 0 0;border-top:2px solid #5a2a3a;border-bottom:none}
+  #brainLabel{
+    margin-top:8px;font-family:Helvetica,Arial,sans-serif;font-size:.58rem;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);
+    text-align:center;line-height:1.3;
+  }
+  #brainLabel b{color:var(--warm);display:block;font-size:.72rem;margin-top:2px}
 
-  /* ============================================================
-     FACE
-     ============================================================ */
-  #face {
-    position: fixed;
-    left: 0; top: 0;
-    width: 150px;
-    height: 160px;
-    z-index: 70;
-    pointer-events: none;
-    transform: translate(-300px, -300px);
-    transition: transform 0.55s cubic-bezier(0.45, 0, 0.25, 1);
-    filter: drop-shadow(0 14px 22px rgba(0,0,0,0.55));
-    will-change: transform;
+  /* ---------- Particles & floating numbers ---------- */
+  .burst-particle{position:fixed;border-radius:50%;pointer-events:none;z-index:75;will-change:transform,opacity}
+  .float-num{
+    position:fixed;z-index:78;pointer-events:none;
+    font-family:Georgia,serif;font-weight:700;color:var(--warm);
+    text-shadow:0 2px 8px rgba(0,0,0,.6);will-change:transform,opacity;
   }
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:60;background:var(--warm);opacity:0}
 
-  .face-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    animation: idleBob 3.4s ease-in-out infinite;
+  /* ---------- Narration ---------- */
+  #narration{
+    width:min(94vw,620px);min-height:84px;margin-top:clamp(12px,2.2vh,20px);
+    padding:14px 18px;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.08);border-radius:14px;
+    text-align:center;display:flex;flex-direction:column;justify-content:center;
+    gap:6px;opacity:0;animation:fadeUp .9s ease .45s forwards;
   }
-  @keyframes idleBob {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50%      { transform: translateY(-4px) rotate(-0.6deg); }
-  }
-  #face.munching .face-inner { animation: none; }
-
-  .head {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 42% 34%, #f6d3ae, #e8b98a 62%, #d3a271 100%);
-    border-radius: 46% 46% 48% 48% / 52% 52% 44% 44%;
-    box-shadow: inset -8px -10px 24px rgba(140, 90, 40, 0.25), inset 6px 8px 14px rgba(255,255,255,0.35);
-  }
-
-  .hair {
-    position: absolute;
-    top: -7px; left: 50%;
-    width: 46px; height: 20px;
-    transform: translateX(-50%);
-  }
-  .hair span {
-    position: absolute;
-    bottom: 0;
-    width: 7px;
-    background: #5a3a22;
-    border-radius: 4px;
-  }
-  .hair span:nth-child(1) { left: 4px;  height: 15px; transform: rotate(-16deg); }
-  .hair span:nth-child(2) { left: 14px; height: 20px; transform: rotate(-5deg); }
-  .hair span:nth-child(3) { left: 25px; height: 20px; transform: rotate(5deg); }
-  .hair span:nth-child(4) { left: 35px; height: 15px; transform: rotate(16deg); }
-
-  .ear {
-    position: absolute;
-    top: 52%;
-    width: 20px; height: 30px;
-    background: radial-gradient(circle at 50% 40%, #f0c69c, #d8a374);
-    border-radius: 50%;
-    z-index: -1;
-  }
-  .ear.left  { left: -8px; transform: rotate(-8deg); }
-  .ear.right { right: -8px; transform: rotate(8deg); }
-
-  .blush {
-    position: absolute;
-    top: 56%;
-    width: 26px; height: 12px;
-    background: radial-gradient(ellipse, rgba(233, 112, 96, 0.55), transparent 70%);
-    border-radius: 50%;
-    transition: opacity 0.5s ease, transform 0.5s ease;
-    opacity: 0.55;
-  }
-  .blush.l { left: 7px; }
-  .blush.r { right: 7px; }
-  #face.delight .blush { opacity: 1; transform: scale(1.35); }
-  #face.bored .blush { opacity: 0.15; transform: scale(0.8); }
-
-  .eye {
-    position: absolute;
-    top: 33%;
-    width: 22px; height: 26px;
-    background: #fff;
-    border-radius: 50%;
-    overflow: hidden;
-    box-shadow: inset 0 -2px 4px rgba(0,0,0,0.1);
-  }
-  .eye.l { left: 24px; }
-  .eye.r { right: 24px; }
-
-  .pupil {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 11px; height: 11px;
-    background: #2b1a0e;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    transition: transform 0.25s ease;
-  }
-  .eye-sparkle {
-    position: absolute;
-    top: 26%; left: 28%;
-    width: 4px; height: 4px;
-    background: #fff;
-    border-radius: 50%;
-    transition: opacity 0.4s ease;
-  }
-  #face.bored .eye-sparkle { opacity: 0.15; }
-
-  .eyelid {
-    position: absolute;
-    inset: 0;
-    background: #e8b98a;
-    transform: translateY(-105%);
-    transition: transform 0.12s ease;
-  }
-  #face.blink .eyelid { transform: translateY(0); }
-
-  .eye-happy {
-    position: absolute;
-    top: 42%;
-    width: 22px; height: 10px;
-    border: 3px solid #2b1a0e;
-    border-top: none;
-    border-radius: 0 0 20px 20px;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-  }
-  .eye-happy.l { left: 24px; }
-  .eye-happy.r { right: 24px; }
-  #face.delight .eye-happy { opacity: 1; }
-  #face.delight .eye .pupil { opacity: 0; }
-
-  .brow {
-    position: absolute;
-    top: 24%;
-    width: 24px; height: 5px;
-    background: #5a3a22;
-    border-radius: 3px;
-    transition: transform 0.3s ease;
-  }
-  .brow.l { left: 23px; transform: rotate(-4deg); }
-  .brow.r { right: 23px; transform: rotate(4deg); }
-  #face.bored .brow.l { transform: rotate(8deg) translateY(3px); }
-  #face.bored .brow.r { transform: rotate(-8deg) translateY(3px); }
-  #face.anticipating .brow.l { transform: rotate(-14deg) translateY(-4px); }
-  #face.anticipating .brow.r { transform: rotate(14deg) translateY(-4px); }
-
-  .mouth-area {
-    position: absolute;
-    left: 50%;
-    top: 60%;
-    width: 60px;
-    height: 44px;
-    transform: translateX(-50%);
-  }
-
-  .lip {
-    position: absolute;
-    left: 6px; right: 6px;
-    height: 20px;
-    background: linear-gradient(#c96a58, #9c4438);
-    box-shadow: inset 0 2px 3px rgba(255,255,255,0.3), 0 2px 4px rgba(0,0,0,0.35);
-  }
-  .lip.top { top: 0; border-radius: 22px 22px 12px 12px; z-index: 3; }
-  .lip.bottom {
-    top: 12px;
-    border-radius: 12px 12px 22px 22px;
-    transform: translateY(4px);
-    transition: transform 0.3s ease;
-    z-index: 2;
-  }
-
-  .cavity {
-    position: absolute;
-    top: 12px; left: 9px; right: 9px;
-    height: 0;
-    background: radial-gradient(ellipse at 50% 30%, #6b1620, #3d0b10);
-    border-radius: 0 0 26px 26px;
-    overflow: hidden;
-    transition: height 0.3s ease;
-    z-index: 1;
-  }
-  .tongue {
-    position: absolute;
-    bottom: -8px; left: 14%;
-    width: 72%; height: 78%;
-    background: linear-gradient(#e0707c, #bf4a58);
-    border-radius: 50%;
-  }
-
-  /* the chocolate chunk being chewed */
-  .choc-chunk {
-    position: absolute;
-    top: 18%; left: 50%;
-    width: 30px; height: 20px;
-    background: radial-gradient(circle at 35% 30%, var(--choc-light), var(--choc) 60%, var(--choc-dark));
-    border-radius: 5px;
-    box-shadow: inset 0 1px 2px rgba(255,255,255,0.25);
-    transform: translateX(-50%) scale(0) rotate(8deg);
-    transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
-    z-index: 1;
-  }
-  #face.eating .choc-chunk { transform: translateX(-50%) scale(1) rotate(0deg); }
-
-  #face.open .lip.bottom { transform: translateY(30px); }
-  #face.open .cavity { height: 32px; }
-
-  #face.chew .lip.bottom { animation: chewJaw 0.3s ease-in-out 3; }
-  #face.chew .cavity { animation: chewCav 0.3s ease-in-out 3; }
-  #face.chew .cheek { transform: scale(1.12); }
-
-  @keyframes chewJaw {
-    0%, 100% { transform: translateY(20px); }
-    50%      { transform: translateY(9px); }
-  }
-  @keyframes chewCav {
-    0%, 100% { height: 18px; }
-    50%      { height: 5px; }
-  }
-
-  .cheek {
-    position: absolute;
-    top: 66%;
-    width: 16px; height: 12px;
-    background: radial-gradient(ellipse, rgba(210, 130, 90, 0.4), transparent 70%);
-    border-radius: 50%;
-    transition: transform 0.3s ease;
-  }
-  .cheek.l { left: 12px; }
-  .cheek.r { right: 12px; }
-
-  .crumb {
-    position: fixed;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 68;
-    will-change: transform, opacity;
-  }
-
-  #thought {
-    position: fixed;
-    z-index: 72;
-    font-family: Helvetica, Arial, sans-serif;
-    font-weight: 700;
-    font-size: 1rem;
-    color: #2b1a0e;
-    background: #fff;
-    padding: 4px 10px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.3s ease;
-    transform: translateY(4px);
-  }
-  #thought.show { opacity: 1; transform: translateY(0); }
+  #narrLabel{font-family:Helvetica,Arial,sans-serif;font-size:.62rem;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  #narrLabel.after{color:var(--warm)}
+  #narrText{font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;line-height:1.5;
+    transition:opacity .4s ease,transform .4s ease}
+  #narrText.swap{opacity:0;transform:translateY(6px)}
 
   /* ---------- Replay panel ---------- */
-  #replayPanel {
-    width: min(92vw, 460px);
-    margin-top: clamp(20px, 4vh, 36px);
-    padding: clamp(20px, 4vw, 30px);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-    opacity: 0;
-    transform: translateY(16px);
-    pointer-events: none;
-    transition: opacity 0.8s ease, transform 0.8s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    text-align: center;
+  #replayPanel{
+    width:min(94vw,560px);margin-top:clamp(18px,3.5vh,32px);
+    padding:clamp(18px,4vw,28px);background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);border-radius:16px;
+    opacity:0;transform:translateY(16px);pointer-events:none;
+    transition:opacity .8s ease,transform .8s ease;
+    display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;
   }
-  #replayPanel.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  #replayPanel.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+  #replayLine{font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;line-height:1.5}
+  .toggle{display:flex;border:1px solid rgba(255,255,255,.15);border-radius:999px;
+    overflow:hidden;font-family:Helvetica,Arial,sans-serif;font-size:.76rem}
+  .toggle button{padding:9px 16px;background:transparent;border:none;
+    color:var(--cream-dim);cursor:pointer;transition:background .3s ease,color .3s ease}
+  .toggle button.active{background:var(--cream);color:var(--bg)}
+  .toggle button:not(.active):hover{color:var(--cream)}
+  .sliderRow{width:100%;display:flex;flex-direction:column;gap:10px}
+  .sliderHead{display:flex;justify-content:space-between;align-items:baseline;
+    font-family:Helvetica,Arial,sans-serif;font-size:.76rem;
+    letter-spacing:.06em;color:var(--cream-dim)}
+  #firstBiteValue{font-family:Georgia,serif;font-size:1.1rem;font-weight:700;color:var(--warm)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;
+    background:rgba(255,255,255,.15);border-radius:2px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;
+    border-radius:50%;background:var(--warm);border:3px solid var(--bg);
+    box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);cursor:grab}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
+    background:var(--warm);border:3px solid var(--bg);
+    box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);cursor:grab}
+  .rangeLabels{display:flex;justify-content:space-between;
+    font-family:Helvetica,Arial,sans-serif;font-size:.66rem;color:rgba(185,168,143,.7)}
+  #replayBtn{padding:12px 34px;border:none;border-radius:999px;background:var(--warm);
+    color:#2b1a0e;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;
+    font-weight:700;letter-spacing:.05em;cursor:pointer;
+    transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+    box-shadow:0 6px 18px -6px rgba(255,180,94,.5)}
+  #replayBtn:hover{background:#ffc57e;transform:translateY(-2px);
+    box-shadow:0 10px 24px -6px rgba(255,180,94,.6)}
+  #replayBtn:active{transform:translateY(0)}
 
-  #replayLine {
-    font-size: clamp(1rem, 2.8vw, 1.15rem);
-    font-style: italic;
-    line-height: 1.5;
-  }
+  #finalLine{margin-top:clamp(18px,3.5vh,30px);font-size:clamp(.95rem,2.6vw,1.1rem);
+    font-style:italic;color:var(--warm);text-align:center;opacity:0;transform:translateY(8px);
+    transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none}
+  #finalLine.visible{opacity:1;transform:translateY(0)}
 
-  .toggle {
-    display: flex;
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 999px;
-    overflow: hidden;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.78rem;
-  }
-  .toggle button {
-    padding: 9px 16px;
-    background: transparent;
-    border: none;
-    color: var(--cream-dim);
-    cursor: pointer;
-    transition: background 0.3s ease, color 0.3s ease;
-  }
-  .toggle button.active { background: var(--cream); color: var(--bg); }
-  .toggle button:not(.active):hover { color: var(--cream); }
+  /* ---------- Science ---------- */
+  #scienceBtn{margin-top:clamp(22px,4vh,38px);padding:12px 26px;
+    border:1px solid rgba(217,145,91,.5);border-radius:999px;background:transparent;
+    color:var(--accent);font-family:Helvetica,Arial,sans-serif;font-size:.8rem;
+    letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+    transition:background .3s ease,color .3s ease,transform .2s ease;
+    opacity:0;animation:fadeUp .9s ease .7s forwards}
+  #scienceBtn:hover{background:var(--accent);color:var(--bg);transform:translateY(-2px)}
+  #sciencePanel{width:min(94vw,560px);margin-top:18px;padding:0 24px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .7s ease,opacity .7s ease,padding .7s ease,margin .7s ease}
+  #sciencePanel.expanded{max-height:900px;opacity:1;padding:24px}
+  #sciencePanel h2{font-size:clamp(1rem,2.8vw,1.15rem);font-weight:400;
+    text-align:center;margin-bottom:16px;color:var(--cream)}
+  #sciScene{position:relative;height:180px;border-radius:14px;
+    background:rgba(0,0,0,.25);overflow:hidden}
+  .sci-tongue{position:absolute;left:6%;top:50%;transform:translateY(-50%);
+    width:70px;height:70px;background:radial-gradient(circle at 40% 35%,#e88a90,#bf4a58 70%);
+    border-radius:50%;box-shadow:inset 0 -6px 12px rgba(0,0,0,.3)}
+  .sci-tongue .bud{position:absolute;width:8px;height:8px;background:#f6d3ae;border-radius:50%;
+    animation:budPulse 1.6s ease-in-out infinite}
+  .sci-tongue .bud:nth-child(1){top:22%;left:30%}
+  .sci-tongue .bud:nth-child(2){top:55%;left:20%;animation-delay:.3s}
+  .sci-tongue .bud:nth-child(3){top:40%;left:55%;animation-delay:.6s}
+  .sci-tongue .bud:nth-child(4){top:68%;left:48%;animation-delay:.9s}
+  @keyframes budPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.4);opacity:1}}
+  .sci-path{position:absolute;left:24%;right:36%;top:50%;height:2px;
+    background:rgba(255,255,255,.12);transform:translateY(-50%)}
+  .sig{position:absolute;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;
+    background:var(--warm);box-shadow:0 0 8px rgba(255,180,94,.8);
+    animation:sigTravel 1.3s linear infinite}
+  @keyframes sigTravel{0%{left:24%;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:64%;opacity:0}}
+  .sci-brain{position:absolute;right:6%;top:50%;transform:translateY(-50%);
+    width:88px;height:78px;background:radial-gradient(ellipse at 45% 40%,#f0a8b8,#d4728a 70%);
+    border-radius:58% 42% 55% 45% / 50% 55% 45% 50%}
+  .sci-brain::before,.sci-brain::after{content:"";position:absolute;
+    border:3px solid rgba(90,40,60,.45);border-radius:50%}
+  .sci-brain::before{top:18%;left:20%;width:34%;height:30%;border-bottom:none}
+  .sci-brain::after{top:42%;left:38%;width:40%;height:34%;border-top:none}
+  .sci-brain .glow{position:absolute;inset:-12px;
+    background:radial-gradient(ellipse,rgba(255,200,120,.65),transparent 70%);
+    border-radius:50%;opacity:var(--glow,0);transition:opacity .6s ease}
+  .sci-response{position:absolute;right:4%;bottom:8px;width:12px;height:74px;
+    background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;
+    display:flex;align-items:flex-end}
+  #sciBarFill{width:100%;height:0%;background:linear-gradient(180deg,var(--warm),var(--accent));
+    border-radius:6px;transition:height .9s cubic-bezier(.3,1.2,.4,1)}
+  .sci-tags{position:absolute;top:8px;font-family:Helvetica,Arial,sans-serif;
+    font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cream-dim)}
+  .sci-tags.t{left:6%}.sci-tags.b{right:5%}
+  #sciLine{margin:16px auto 0;min-height:3.2em;max-width:42ch;text-align:center;
+    font-size:clamp(.9rem,2.4vw,1.05rem);font-style:italic;line-height:1.5;
+    transition:opacity .3s ease}
+  #sciLine.swap{opacity:0}
+  .sci-nav{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:18px}
+  .sci-nav button{padding:8px 18px;border:1px solid rgba(255,255,255,.2);
+    border-radius:999px;background:transparent;color:var(--cream);
+    font-family:Helvetica,Arial,sans-serif;font-size:.74rem;letter-spacing:.06em;
+    cursor:pointer;transition:background .25s ease,color .25s ease}
+  .sci-nav button:hover{background:var(--cream);color:var(--bg)}
+  #sciStep{font-family:Helvetica,Arial,sans-serif;font-size:.7rem;
+    letter-spacing:.12em;color:var(--cream-dim)}
 
-  .sliderRow { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-  .sliderHead {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    color: var(--cream-dim);
+  /* ---------- Hint ---------- */
+  #hint{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    padding:10px 22px;border-radius:999px;background:rgba(255,180,94,.14);
+    border:1px solid rgba(255,180,94,.4);color:var(--warm);
+    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.05em;
+    z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease;
+    animation:hintPulse 2s ease-in-out infinite;
   }
-  #firstBiteValue {
-    font-family: Georgia, serif;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--warm);
-  }
+  #hint.show{opacity:1}
+  @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,94,.3)}
+    50%{box-shadow:0 0 0 8px rgba(255,180,94,0)}}
 
-  input[type="range"] {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 4px;
-    background: rgba(255,255,255,0.15);
-    border-radius: 2px;
-    outline: none;
-    cursor: pointer;
+  @media (max-width:560px){
+    #stage{min-height:230px}
+    #face{width:110px;height:118px}
+    .head{border-radius:46% 46% 48% 48% / 52% 52% 44% 44%}
+    .eye{width:17px;height:20px;top:32%}.eye.l{left:18px}.eye.r{right:18px}
+    .eye-happy{width:17px}.eye-happy.l{left:18px}.eye-happy.r{right:18px}
+    .pupil{width:8px;height:8px}
+    .brow{width:18px}.brow.l{left:17px}.brow.r{right:17px}
+    .mouth-area{width:48px;height:38px}
+    #brain{width:96px;height:96px}
+    .brain-blob{width:70px;height:62px}
+    #brainLabel{font-size:.5rem}
+    #bar{width:min(42vw,190px);gap:5px;padding:9px}
   }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: var(--warm);
-    border: 3px solid var(--bg);
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 2px 8px rgba(0,0,0,0.5);
-    cursor: grab;
-  }
-  input[type="range"]::-moz-range-thumb {
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: var(--warm);
-    border: 3px solid var(--bg);
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 2px 8px rgba(0,0,0,0.5);
-    cursor: grab;
-  }
-
-  .rangeLabels {
-    display: flex;
-    justify-content: space-between;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.68rem;
-    color: rgba(185,168,143,0.7);
-  }
-
-  #replayBtn {
-    padding: 12px 34px;
-    border: none;
-    border-radius: 999px;
-    background: var(--warm);
-    color: #2b1a0e;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.88rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    box-shadow: 0 6px 18px -6px rgba(255, 180, 94, 0.5);
-  }
-  #replayBtn:hover {
-    background: #ffc57e;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px -6px rgba(255, 180, 94, 0.6);
-  }
-  #replayBtn:active { transform: translateY(0); }
-
-  #finalLine {
-    margin-top: clamp(20px, 3.5vh, 32px);
-    font-size: clamp(1rem, 2.8vw, 1.15rem);
-    font-style: italic;
-    color: var(--warm);
-    text-align: center;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 1.2s ease, transform 1.2s ease;
-    pointer-events: none;
-  }
-  #finalLine.visible { opacity: 1; transform: translateY(0); }
-
-  /* ============================================================
-     SCIENCE SECTION
-     ============================================================ */
-  #scienceBtn {
-    margin-top: clamp(24px, 4vh, 40px);
-    padding: 12px 26px;
-    border: 1px solid rgba(217, 145, 91, 0.5);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--accent);
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.82rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease;
-    opacity: 0;
-    animation: fadeUp 0.9s ease 0.7s forwards;
-  }
-  #scienceBtn:hover { background: var(--accent); color: var(--bg); transform: translateY(-2px); }
-
-  #sciencePanel {
-    width: min(94vw, 560px);
-    margin-top: 20px;
-    padding: clamp(18px, 4vw, 30px);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
-    overflow: hidden;
-    max-height: 0;
-    opacity: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    transition: max-height 0.7s ease, opacity 0.7s ease, padding 0.7s ease, margin 0.7s ease;
-  }
-  #sciencePanel.expanded {
-    max-height: 900px;
-    opacity: 1;
-    padding-top: clamp(18px, 4vw, 30px);
-    padding-bottom: clamp(18px, 4vw, 30px);
-  }
-
-  #sciencePanel h2 {
-    font-size: clamp(1rem, 2.8vw, 1.2rem);
-    font-weight: 400;
-    text-align: center;
-    margin-bottom: 18px;
-    color: var(--cream);
-  }
-
-  /* Scene: tongue -> signal -> brain -> dopamine bar */
-  #sciScene {
-    position: relative;
-    height: 190px;
-    border-radius: 14px;
-    background: rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-  }
-
-  .sci-tongue {
-    position: absolute;
-    left: 6%; top: 50%;
-    transform: translateY(-50%);
-    width: 78px; height: 78px;
-    background: radial-gradient(circle at 40% 35%, #e88a90, #bf4a58 70%);
-    border-radius: 50%;
-    box-shadow: inset 0 -6px 12px rgba(0,0,0,0.3);
-  }
-  .sci-tongue .bud {
-    position: absolute;
-    width: 9px; height: 9px;
-    background: #f6d3ae;
-    border-radius: 50%;
-    animation: budPulse 1.6s ease-in-out infinite;
-  }
-  .sci-tongue .bud:nth-child(1) { top: 22%; left: 30%; }
-  .sci-tongue .bud:nth-child(2) { top: 55%; left: 20%; animation-delay: 0.3s; }
-  .sci-tongue .bud:nth-child(3) { top: 40%; left: 55%; animation-delay: 0.6s; }
-  .sci-tongue .bud:nth-child(4) { top: 68%; left: 48%; animation-delay: 0.9s; }
-  @keyframes budPulse {
-    0%, 100% { transform: scale(1); opacity: 0.7; }
-    50%      { transform: scale(1.4); opacity: 1; }
-  }
-
-  .sci-path {
-    position: absolute;
-    left: 24%; right: 34%; top: 50%;
-    height: 2px;
-    background: rgba(255,255,255,0.12);
-    transform: translateY(-50%);
-  }
-
-  .sig {
-    position: absolute;
-    top: 50%;
-    width: 10px; height: 10px;
-    margin-top: -5px;
-    border-radius: 50%;
-    background: var(--warm);
-    box-shadow: 0 0 8px rgba(255, 180, 94, 0.8);
-    animation: sigTravel 1.3s linear infinite;
-  }
-  @keyframes sigTravel {
-    0%   { left: 24%; opacity: 0; }
-    12%  { opacity: 1; }
-    85%  { opacity: 1; }
-    100% { left: 66%; opacity: 0; }
-  }
-
-  .sci-brain {
-    position: absolute;
-    right: 5%; top: 50%;
-    transform: translateY(-50%);
-    width: 96px; height: 84px;
-    background: radial-gradient(ellipse at 45% 40%, #f0a8b8, #d4728a 70%);
-    border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
-  }
-  .sci-brain::before, .sci-brain::after {
-    content: "";
-    position: absolute;
-    border: 3px solid rgba(90, 40, 60, 0.45);
-    border-radius: 50%;
-  }
-  .sci-brain::before { top: 18%; left: 20%; width: 34%; height: 30%; border-bottom: none; }
-  .sci-brain::after  { top: 42%; left: 38%; width: 40%; height: 34%; border-top: none; }
-  .sci-brain .glow {
-    position: absolute;
-    inset: -14px;
-    background: radial-gradient(ellipse, rgba(255, 200, 120, 0.65), transparent 70%);
-    border-radius: 50%;
-    opacity: var(--glow, 0);
-    transition: opacity 0.6s ease;
-  }
-
-  /* dopamine response bar */
-  .sci-response {
-    position: absolute;
-    right: 4%; bottom: 8px;
-    width: 14px; height: 84px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 7px;
-    overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-  }
-  #sciBarFill {
-    width: 100%;
-    height: 0%;
-    background: linear-gradient(180deg, var(--warm), var(--accent));
-    border-radius: 7px;
-    transition: height 0.9s cubic-bezier(0.3, 1.2, 0.4, 1);
-  }
-  .sci-response-label {
-    position: absolute;
-    right: calc(4% + 20px); bottom: 8px;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.56rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--cream-dim);
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-  }
-  #sciBarVal {
-    position: absolute;
-    right: calc(4% - 6px); bottom: 98px;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--warm);
-  }
-
-  .sci-tags {
-    position: absolute;
-    top: 8px;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.6rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--cream-dim);
-  }
-  .sci-tags.t { left: 6%; }
-  .sci-tags.b { right: 5%; }
-
-  #sciLine {
-    margin: 18px auto 0;
-    min-height: 3.2em;
-    max-width: 42ch;
-    text-align: center;
-    font-size: clamp(0.95rem, 2.6vw, 1.08rem);
-    font-style: italic;
-    line-height: 1.5;
-    transition: opacity 0.3s ease;
-  }
-  #sciLine.swap { opacity: 0; }
-
-  .sci-nav {
-    margin-top: 14px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 18px;
-  }
-  .sci-nav button {
-    padding: 9px 22px;
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--cream);
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 0.76rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
-  }
-  .sci-nav button:hover:not(:disabled) { background: var(--cream); color: var(--bg); }
-  .sci-nav button:disabled { opacity: 0.3; cursor: default; }
-
-  #sciDots { display: flex; gap: 7px; }
-  #sciDots span {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.15);
-    transition: background 0.3s ease, transform 0.3s ease;
-  }
-  #sciDots span.on { background: var(--warm); transform: scale(1.25); }
-
-  /* ---------- Effects ---------- */
-  .float-num {
-    position: fixed;
-    font-weight: 700;
-    transform: translate(-50%, -50%);
-    animation: floatUp 1.4s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
-    will-change: transform, opacity;
-    z-index: 60;
-  }
-  @keyframes floatUp {
-    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-    12%  { opacity: 1; transform: translate(-50%, -70%) scale(1.15); }
-    30%  { transform: translate(-50%, -85%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -190%) scale(0.9); }
-  }
-
-  .particle {
-    position: fixed;
-    border-radius: 50%;
-    pointer-events: none;
-    will-change: transform, opacity;
-    z-index: 65;
-  }
-
-  #warmFlash {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 40;
-    background: radial-gradient(ellipse at 50% 55%, rgba(255, 170, 80, 0.55), rgba(255, 120, 40, 0.25) 60%, transparent 100%);
-    opacity: 0;
-    transition: opacity 0.12s ease-in;
-  }
-  #warmFlash.flashing { opacity: var(--flash, 0); transition: opacity 0.06s ease-in; }
-  #warmFlash.fading { opacity: 0; transition: opacity 0.55s ease-out; }
 </style>
 </head>
 <body>
 
-  <h1>Why does the first bite taste better?</h1>
+<h1>Why does the first bite taste better?</h1>
 
-  <div id="hud">
-    <span>Pleasure <strong id="scoreVal">0</strong></span>
-    <span>Bites left <strong id="bitesVal">10</strong></span>
-  </div>
+<div id="hud">
+  <span>Bite <strong id="biteCount">0</strong> / 10</span>
+  <span>Pleasure <strong id="pleasureNow">—</strong></span>
+</div>
 
-  <div id="stage">
-    <div id="bar" aria-label="Chocolate bar. Click a square and the face will eat it."></div>
-    <div id="meterWrap">
-      <span id="meterLabel">Last bite</span>
-      <div id="meterTrack"><div id="meterFill"></div></div>
-    </div>
-    <div id="timeline" aria-hidden="true"></div>
-    <button id="autoBtn">Auto-taste all</button>
-  </div>
-
-  <div id="narration">
-    <div id="narrLabel">Ready</div>
-    <div id="narrText">Take a bite. They're waiting.</div>
-  </div>
-
-  <div id="replayPanel">
-    <div id="replayLine">The chocolate was the same every time. What changed?</div>
-
-    <div class="toggle" role="group" aria-label="Replay mode">
-      <button id="modeFresh" class="active">Fresh bar</button>
-      <button id="modeAdapted">Same bar, new you</button>
-    </div>
-
-    <div class="sliderRow">
-      <div class="sliderHead">
-        <span>Time since last bar</span>
-        <span id="firstBiteValue">0</span>
-      </div>
-      <input type="range" id="timeSlider" min="0" max="24" step="0.25" value="0"
-             aria-label="Time since last bar, 0 minutes to 24 hours">
-      <div class="rangeLabels">
-        <span>0 min</span>
-        <span>24 hours</span>
-      </div>
-    </div>
-
-    <button id="replayBtn">Replay</button>
-  </div>
-
-  <div id="finalLine">The chocolate didn't change. Your brain's response did.</div>
-
-  <button id="scienceBtn">See the science behind it</button>
-
-  <section id="sciencePanel">
-    <h2>Inside your head, one bite at a time</h2>
-    <div id="sciScene">
-      <span class="sci-tags t">Tongue</span>
-      <span class="sci-tags b">Brain</span>
-      <div class="sci-tongue"><div class="bud"></div><div class="bud"></div><div class="bud"></div><div class="bud"></div></div>
-      <div class="sci-path"></div>
-      <div class="sci-brain" id="sciBrain"><div class="glow"></div></div>
-      <div class="sci-response-label">Dopamine</div>
-      <div class="sci-response"><div id="sciBarFill"></div></div>
-      <div id="sciBarVal"></div>
-    </div>
-    <p id="sciLine"></p>
-    <div class="sci-nav">
-      <button id="sciPrev">Back</button>
-      <div id="sciDots"></div>
-      <button id="sciNext">Next</button>
-    </div>
-  </section>
-
-  <!-- Face -->
-  <div id="face" aria-hidden="true">
+<div id="stage">
+  <!-- FACE -->
+  <div id="face" class="anticipating">
     <div class="face-inner">
       <div class="ear left"></div>
       <div class="ear right"></div>
       <div class="head"></div>
       <div class="hair"><span></span><span></span><span></span><span></span></div>
-      <div class="brow l"></div>
-      <div class="brow r"></div>
+      <div class="blush l"></div>
+      <div class="blush r"></div>
       <div class="eye l"><div class="pupil"></div><div class="eye-sparkle"></div><div class="eyelid"></div></div>
       <div class="eye r"><div class="pupil"></div><div class="eye-sparkle"></div><div class="eyelid"></div></div>
       <div class="eye-happy l"></div>
       <div class="eye-happy r"></div>
-      <div class="blush l"></div>
-      <div class="blush r"></div>
+      <div class="brow l"></div>
+      <div class="brow r"></div>
       <div class="cheek l"></div>
       <div class="cheek r"></div>
       <div class="mouth-area">
-        <div class="cavity">
-          <div class="choc-chunk"></div>
-          <div class="tongue"></div>
-        </div>
+        <div class="cavity"><div class="tongue"></div></div>
         <div class="lip top"></div>
         <div class="lip bottom"></div>
+        <div class="choc-chunk"></div>
       </div>
     </div>
+    <div id="mouthTarget"></div>
   </div>
 
-  <div id="thought">!</div>
-  <div id="warmFlash"></div>
+  <!-- BAR -->
+  <div id="barWrap">
+    <div id="bar"></div>
+  </div>
+
+  <!-- BRAIN -->
+  <div id="brain">
+    <div class="brain-glow"></div>
+    <div class="brain-blob">
+      <div class="brain-eyes"><div class="brain-eye"></div><div class="brain-eye"></div></div>
+      <div class="brain-mouth"></div>
+    </div>
+    <div id="brainLabel">your brain's<br>reward response<b id="brainGlowVal">100%</b></div>
+  </div>
+</div>
+
+<div id="narration">
+  <div id="narrLabel">Your brain, right now</div>
+  <div id="narrText">Drag a piece of chocolate into your mouth.</div>
+</div>
+
+<div id="replayPanel">
+  <div id="replayLine">The chocolate was the same every time. What changed?</div>
+  <div class="toggle">
+    <button id="modeFresh" class="active">Fresh bar</button>
+    <button id="modeSame">Same bar, new you</button>
+  </div>
+  <div class="sliderRow">
+    <div class="sliderHead">
+      <span>Time since last bar</span>
+      <span id="firstBiteValue">100</span>
+    </div>
+    <input type="range" id="timeSlider" min="0" max="24" step="0.25" value="24">
+    <div class="rangeLabels"><span>0 min</span><span>12 h</span><span>24 h</span></div>
+  </div>
+  <button id="replayBtn">Replay</button>
+</div>
+
+<div id="finalLine">The chocolate didn't change. Your brain's response did.</div>
+
+<button id="scienceBtn">The science behind this</button>
+<div id="sciencePanel">
+  <h2>Sensory-specific satiety, step by step</h2>
+  <div id="sciScene">
+    <div class="sci-tags t">tongue</div>
+    <div class="sci-tags b">brain's reward</div>
+    <div class="sci-tongue"><div class="bud"></div><div class="bud"></div><div class="bud"></div><div class="bud"></div></div>
+    <div class="sci-path"><div class="sig"></div></div>
+    <div class="sci-brain"><div class="glow"></div></div>
+    <div class="sci-response"><div id="sciBarFill"></div></div>
+  </div>
+  <div id="sciLine">Every bite sends the same signal: "chocolate!"</div>
+  <div class="sci-nav">
+    <button id="sciPrev">← Back</button>
+    <span id="sciStep">1 / 4</span>
+    <button id="sciNext">Next →</button>
+  </div>
+</div>
+
+<div id="flash"></div>
+<div id="hint" class="show">drag a piece to your mouth</div>
 
 <script>
-(function () {
-  "use strict";
+(function(){
+  const bar = document.getElementById('bar');
+  const face = document.getElementById('face');
+  const brain = document.getElementById('brain');
+  const brainGlow = brain.querySelector('.brain-glow');
+  const brainGlowVal = document.getElementById('brainGlowVal');
+  const mouthTarget = document.getElementById('mouthTarget');
+  const biteCountEl = document.getElementById('biteCount');
+  const pleasureNowEl = document.getElementById('pleasureNow');
+  const narrText = document.getElementById('narrText');
+  const narrLabel = document.getElementById('narrLabel');
+  const replayPanel = document.getElementById('replayPanel');
+  const finalLine = document.getElementById('finalLine');
+  const hint = document.getElementById('hint');
+  const flash = document.getElementById('flash');
 
-  /* ============================================================
-     TUNABLE CONSTANTS
-     ============================================================ */
+  const DECAY_K = 0.51;
+  const TOTAL_SEGMENTS = 10;
+  const TAIL = {x:0,y:0}; // parallax
 
-  // Decay rate of pleasure per bite.
-  // reward(n) = firstBite * exp(-k * (n - 1)), n = 1..10
-  var DECAY_K = 0.51;
+  let state = {
+    bitesTaken: 0,
+    segmentsLeft: TOTAL_SEGMENTS,
+    mode: 'fresh',
+    timeSince: 24,
+    firstBite: 100,
+    baseK: DECAY_K,
+    drag: null,
+    usedSlider: false
+  };
 
-  // Brain recovery time constant, in HOURS.
-  var RECOVERY_TAU_HOURS = 4;
-
-  // Starting reward in "Same bar, new you" mode.
-  var ADAPTED_FIRST_BITE = 15;
-  var ADAPTED_RECOVERY_FRACTION = 0.85;
-
-  // Particle scaling.
-  var PARTICLES_MIN = 3;
-  var PARTICLES_MAX = 40;
-  var BURST_SIZE_MIN = 2;
-  var BURST_SIZE_MAX = 9;
-  var BURST_RADIUS_MIN = 30;
-  var BURST_RADIUS_MAX = 170;
-
-  // Face animation timings (ms).
-  var TRAVEL_MS = 550;
-  var OPEN_MS = 350;
-  var CHEW_MS = 1000;
-  var SEQ_TOTAL_MS = TRAVEL_MS + OPEN_MS + CHEW_MS + 350;
-
-  // Sound volume (0..1). Set to 0 to mute everything.
-  var MASTER_VOLUME = 0.5;
-
-  /* ============================================================
-     STATE
-     ============================================================ */
-
-  var barEl = document.getElementById("bar");
-  var warmFlash = document.getElementById("warmFlash");
-  var meterWrap = document.getElementById("meterWrap");
-  var meterFill = document.getElementById("meterFill");
-  var narrLabel = document.getElementById("narrLabel");
-  var narrText = document.getElementById("narrText");
-  var replayPanel = document.getElementById("replayPanel");
-  var modeFreshBtn = document.getElementById("modeFresh");
-  var modeAdaptedBtn = document.getElementById("modeAdapted");
-  var timeSlider = document.getElementById("timeSlider");
-  var firstBiteValue = document.getElementById("firstBiteValue");
-  var replayBtn = document.getElementById("replayBtn");
-  var finalLine = document.getElementById("finalLine");
-  var face = document.getElementById("face");
-  var thought = document.getElementById("thought");
-  var scoreVal = document.getElementById("scoreVal");
-  var bitesVal = document.getElementById("bitesVal");
-  var timelineEl = document.getElementById("timeline");
-  var autoBtn = document.getElementById("autoBtn");
-  var scienceBtn = document.getElementById("scienceBtn");
-  var sciencePanel = document.getElementById("sciencePanel");
-  var sciBrain = document.getElementById("sciBrain");
-  var sciBarFill = document.getElementById("sciBarFill");
-  var sciBarVal = document.getElementById("sciBarVal");
-  var sciLine = document.getElementById("sciLine");
-  var sciPrev = document.getElementById("sciPrev");
-  var sciNext = document.getElementById("sciNext");
-  var sciDots = document.getElementById("sciDots");
-  var sciScene = document.getElementById("sciScene");
-
-  var TOTAL = 10;
-  var segments = [];
-  var tlBars = [];
-  var bitesTaken = 0;
-  var score = 0;
-  var animating = false;
-  var autoPlaying = false;
-  var usedTimeSlider = false;
-  var replayMode = "fresh";
-
-  /* ============================================================
-     NARRATION BEATS
-     ============================================================ */
-
-  var BEATS = [
-    { pre: "Bite 1. Your mouth waters before it even touches the chocolate.",
-      post: "+100. Full dopamine. This is the peak — and it only goes down from here." },
-    { pre: "The mouth opens again. Anticipation is high... but your brain already knows what's coming.",
-      post: "+62. Still nice. Slightly dimmer than the first." },
-    { pre: "You chew. Your tongue reports: 'chocolate.' Your brain shrugs: 'chocolate. Heard it.'",
-      post: "+36. Same bar. Half the spark." },
-    { pre: "Your taste buds send the exact same signal as before...",
-      post: "+22. ...but the brain answers a little quieter every time." },
-    { pre: "Halfway. The bar has not changed one bit.",
-      post: "+13. You're chewing more than tasting now." },
-    { pre: "You reach for the next square out of habit, not craving.",
-      post: "+8. Pleasure is now a rumor." },
-    { pre: "Somewhere, a dopamine neuron yawns.",
-      post: "+5. It's chocolate. Allegedly." },
-    { pre: "Your brain has fully predicted this flavor. No surprise left to give.",
-      post: "+3. Surprise was the secret ingredient — and it's gone." },
-    { pre: "One square left. You mostly feel obligation.",
-      post: "+2. A polite nod of sweetness." },
-    { pre: "The final square. It is chemically identical to bite one.",
-      post: "+1. Barely felt. THAT is sensory-specific satiety." }
-  ];
-
-  /* ============================================================
-     SCIENCE STEPS
-     ============================================================ */
-
-  var SCI_STEPS = [
-    {
-      line: "Your tongue is covered in sensors for sweetness. Every square of chocolate fires the exact same \"chocolate!\" signal.",
-      response: 0, dots: 2, glow: 0.05, label: "signal"
-    },
-    {
-      line: "First bite: the signal is a surprise. The brain's reward center erupts with dopamine — that flood IS the deliciousness.",
-      response: 100, dots: 7, glow: 1, label: "100"
-    },
-    {
-      line: "Second bite: identical signal, but the brain predicted it. The dopamine response is cut nearly in half.",
-      response: 62, dots: 4, glow: 0.55, label: "62"
-    },
-    {
-      line: "By the last square the signal is fully predicted. Almost no dopamine. \"It's just... chocolate.\" That is sensory-specific satiety.",
-      response: 4, dots: 1, glow: 0.06, label: "~0"
-    },
-    {
-      line: "But time reverses it. Wait a few hours and the prediction fades — so the NEXT bar's first bite tastes amazing again.",
-      response: 100, dots: 6, glow: 0.9, label: "recovered", recover: true
-    }
-  ];
-  var sciStep = -1;
-
-  /* ============================================================
-     CURVES
-     ============================================================ */
-
-  function rewardForBite(n, firstBite) {
-    var start = (firstBite !== undefined) ? firstBite : 100;
-    return start * Math.exp(-DECAY_K * (n - 1));
-  }
-
-  function firstBiteFromSlider() {
-    var t = parseFloat(timeSlider.value);
-    var base = (replayMode === "adapted") ? ADAPTED_FIRST_BITE : 0;
-    var ceiling = (replayMode === "adapted")
-      ? ADAPTED_FIRST_BITE + (100 - ADAPTED_FIRST_BITE) * ADAPTED_RECOVERY_FRACTION
-      : 100;
-    return base + (ceiling - base) * (1 - Math.exp(-t / RECOVERY_TAU_HOURS));
-  }
-
-  /* ============================================================
-     BAR + TIMELINE
-     ============================================================ */
-
-  function buildBar() {
-    barEl.innerHTML = "";
-    segments = [];
-    for (var i = 0; i < TOTAL; i++) {
-      var seg = document.createElement("div");
-      seg.className = "segment";
-      seg.style.setProperty("--i", i);
-      seg.setAttribute("role", "button");
-      seg.setAttribute("aria-label", "Chocolate piece " + (i + 1) + " of " + TOTAL);
-      seg.addEventListener("click", onBite);
-      barEl.appendChild(seg);
-      segments.push(seg);
+  // ---- Build bar segments ----
+  function buildBar(){
+    bar.innerHTML = '';
+    for(let i=0;i<TOTAL_SEGMENTS;i++){
+      const seg = document.createElement('div');
+      seg.className = 'segment wiggle';
+      seg.dataset.index = i;
+      seg.style.setProperty('--i', i);
+      seg.addEventListener('pointerdown', onPointerDown);
+      bar.appendChild(seg);
     }
   }
-
-  function buildTimeline() {
-    timelineEl.innerHTML = "";
-    tlBars = [];
-    for (var i = 0; i < TOTAL; i++) {
-      var b = document.createElement("div");
-      b.className = "tl-bar";
-      timelineEl.appendChild(b);
-      tlBars.push(b);
-    }
-  }
-
-  function recordTimeline(n, reward) {
-    var bar = tlBars[n - 1];
-    bar.style.height = Math.max(4, reward) + "%";
-    bar.setAttribute("data-v", "+" + Math.round(reward));
-    if (reward < 30) bar.classList.add("dim");
-  }
-
-  function resetTimeline() {
-    tlBars.forEach(function (b) {
-      b.style.height = "0%";
-      b.removeAttribute("data-v");
-      b.classList.remove("dim");
-    });
-    timelineEl.classList.remove("visible");
-  }
-
-  function updateGloss() {
-    var t = bitesTaken / TOTAL;
-    var shine = 1 - 0.75 * t;
-    segments.forEach(function (seg) {
-      seg.style.setProperty("--shine", shine.toFixed(3));
-      seg.style.setProperty("--gloss", (1 - 0.55 * t).toFixed(3));
-    });
-  }
-
-  function setMeter(fraction) {
-    meterFill.style.transform = "scaleX(" + Math.max(0, Math.min(1, fraction)) + ")";
-    meterWrap.classList.add("visible");
-  }
-
-  function updateHUD() {
-    scoreVal.textContent = Math.round(score);
-    bitesVal.textContent = TOTAL - bitesTaken;
-  }
-
-  /* ============================================================
-     NARRATION — stays on screen until the next beat replaces it
-     ============================================================ */
-
-  function narrate(label, text, isAfter) {
-    narrText.classList.add("swap");
-    setTimeout(function () {
-      narrLabel.textContent = label;
-      narrLabel.classList.toggle("after", !!isAfter);
-      narrText.textContent = text;
-      narrText.classList.remove("swap");
-    }, 400);
-  }
-
-  /* ============================================================
-     SOUND — WebAudio, all synthesized, no files
-     ============================================================ */
-
-  var audioCtx = null;
-
-  function getCtx() {
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-  }
-
-  function envGain(ctx, at, attack, decay, peak) {
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(peak, at + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + attack + decay);
-    return g;
-  }
-
-  function playCrunch(intensity) {
-    var ctx = getCtx();
-    if (!ctx) return;
-    var dur = 0.09 + 0.05 * intensity;
-    var len = Math.floor(ctx.sampleRate * dur);
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var data = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
-    }
-    var src = ctx.createBufferSource();
-    src.buffer = buf;
-    var filt = ctx.createBiquadFilter();
-    filt.type = "bandpass";
-    filt.frequency.value = 1600 + 1800 * intensity;
-    filt.Q.value = 0.8;
-    var g = envGain(ctx, ctx.currentTime, 0.005, dur, (0.30 + 0.35 * intensity) * MASTER_VOLUME);
-    src.connect(filt); filt.connect(g); g.connect(ctx.destination);
-    src.start();
-  }
-
-  function playChomp(intensity) {
-    var ctx = getCtx();
-    if (!ctx) return;
-    var osc = ctx.createOscillator();
-    osc.type = "sine";
-    var t = ctx.currentTime;
-    osc.frequency.setValueAtTime(180 + 90 * intensity, t);
-    osc.frequency.exponentialRampToValueAtTime(60, t + 0.12);
-    var g = envGain(ctx, t, 0.006, 0.14, (0.22 + 0.3 * intensity) * MASTER_VOLUME);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.2);
-  }
-
-  function playSparkle(intensity) {
-    var ctx = getCtx();
-    if (!ctx) return;
-    var t = ctx.currentTime;
-    var notes = intensity > 0.66 ? [880, 1174, 1568] : intensity > 0.33 ? [660, 880] : [440];
-    notes.forEach(function (f, i) {
-      var osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.value = f * (1 + 0.01 * Math.random());
-      var g = envGain(ctx, t + i * 0.07, 0.01, 0.28, (0.10 + 0.14 * intensity) * MASTER_VOLUME);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(t + i * 0.07);
-      osc.stop(t + i * 0.07 + 0.35);
-    });
-  }
-
-  function playMeh(intensity) {
-    var ctx = getCtx();
-    if (!ctx) return;
-    var t = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    osc.type = "triangle";
-    var f = 220 + 160 * intensity;
-    osc.frequency.setValueAtTime(f, t);
-    osc.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.25);
-    var g = envGain(ctx, t, 0.01, 0.26, (0.08 + 0.10 * intensity) * MASTER_VOLUME);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.3);
-  }
-
-  function playFinish() {
-    var ctx = getCtx();
-    if (!ctx) return;
-    var t = ctx.currentTime;
-    [523, 659, 784, 1046].forEach(function (f, i) {
-      var osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.value = f;
-      var g = envGain(ctx, t + i * 0.11, 0.015, 0.4, 0.12 * MASTER_VOLUME);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(t + i * 0.11);
-      osc.stop(t + i * 0.11 + 0.5);
-    });
-  }
-
-  function playOpen() {
-    var ctx = getCtx();
-    if (!ctx) return;
-    var t = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(300, t);
-    osc.frequency.exponentialRampToValueAtTime(520, t + 0.08);
-    var g = envGain(ctx, t, 0.008, 0.1, 0.07 * MASTER_VOLUME);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.15);
-  }
-
-  function playSci() {
-    var ctx = getCtx();
-    if (!ctx) return;
-    var t = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(420, t);
-    osc.frequency.exponentialRampToValueAtTime(840, t + 0.18);
-    var g = envGain(ctx, t, 0.01, 0.22, 0.08 * MASTER_VOLUME);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.3);
-  }
-
-  /* ============================================================
-     FACE POSITIONING + IDLE LIFE
-     ============================================================ */
-
-  function restPosition() {
-    var r = barEl.getBoundingClientRect();
-    if (window.innerWidth < 620) {
-      return { x: r.left + r.width / 2 - 75, y: Math.min(window.innerHeight - 175, r.bottom + 10) };
-    }
-    return { x: Math.min(window.innerWidth - 162, r.right + 16), y: r.top + r.height / 2 - 80 };
-  }
-
-  function faceTo(x, y) {
-    face.style.transform = "translate(" + x + "px, " + y + "px)";
-  }
-
-  function faceToRest() {
-    var p = restPosition();
-    faceTo(p.x, p.y);
-    document.querySelectorAll(".pupil").forEach(function (p) {
-      p.style.transform = "translate(-50%, -50%)";
-    });
-  }
-
-  function lookAt(x, y) {
-    document.querySelectorAll(".pupil").forEach(function (p) {
-      var r = p.getBoundingClientRect();
-      var dx = Math.max(-4, Math.min(4, -(r.left + r.width / 2 - x) / 40));
-      var dy = Math.max(-4, Math.min(4, -(r.top + r.height / 2 - y) / 40));
-      p.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
-    });
-  }
-
-  function scheduleBlink() {
-    setTimeout(function () {
-      face.classList.add("blink");
-      setTimeout(function () {
-        face.classList.remove("blink");
-        scheduleBlink();
-      }, 140);
-    }, 2200 + Math.random() * 2800);
-  }
-
-  function setExpression(mode) {
-    face.classList.remove("delight", "bored", "anticipating");
-    if (mode) face.classList.add(mode);
-  }
-
-  window.addEventListener("resize", function () {
-    if (!animating) faceToRest();
-  });
-
-  /* ============================================================
-     EFFECTS
-     ============================================================ */
-
-  var particleColors = ["#c98a4b", "#e8b26a", "#8a5a2e", "#f3d9a4", "#a06a38"];
-  var flashTimer = null;
-
-  function spawnFloatNumber(x, y, reward, norm) {
-    var el = document.createElement("div");
-    el.className = "float-num";
-    el.textContent = "+" + Math.round(reward);
-    var hue = 20 + 20 * norm;
-    var sat = 30 + 50 * norm;
-    var light = 55 + 15 * norm;
-    el.style.color = "hsl(" + hue + ", " + sat + "%, " + light + "%)";
-    el.style.fontSize = (1.1 + 1.1 * norm) + "rem";
-    el.style.left = (x + (Math.random() * 24 - 12)) + "px";
-    el.style.top = y + "px";
-    document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, 1500);
-  }
-
-  function flashWarm(norm) {
-    warmFlash.style.setProperty("--flash", (0.75 * norm).toFixed(3));
-    warmFlash.classList.remove("fading");
-    warmFlash.classList.add("flashing");
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(function () {
-      warmFlash.classList.remove("flashing");
-      warmFlash.classList.add("fading");
-    }, 90);
-  }
-
-  function spawnBurst(x, y, norm) {
-    var count = Math.round(PARTICLES_MIN + (PARTICLES_MAX - PARTICLES_MIN) * norm);
-    var radius = BURST_RADIUS_MIN + (BURST_RADIUS_MAX - BURST_RADIUS_MIN) * norm;
-    var sizeBase = BURST_SIZE_MIN + (BURST_SIZE_MAX - BURST_SIZE_MIN) * norm;
-
-    for (var i = 0; i < count; i++) {
-      var p = document.createElement("div");
-      p.className = "particle";
-      var size = sizeBase * (0.5 + Math.random());
-      p.style.width = size + "px";
-      p.style.height = size + "px";
-      p.style.background = particleColors[(Math.random() * particleColors.length) | 0];
-      p.style.left = x + "px";
-      p.style.top = y + "px";
-      p.style.opacity = (0.6 + Math.random() * 0.4).toFixed(2);
-      document.body.appendChild(p);
-
-      var angle = Math.random() * Math.PI * 2;
-      var dist = radius * (0.25 + Math.random() * 0.75);
-      var dx = Math.cos(angle) * dist;
-      var dy = Math.sin(angle) * dist - radius * 0.35;
-
-      p.animate([
-        { transform: "translate(0, 0) scale(1)", opacity: 1 },
-        { transform: "translate(" + dx + "px, " + dy + "px) scale(0.2)", opacity: 0 }
-      ], {
-        duration: 500 + Math.random() * 500,
-        easing: "cubic-bezier(0.1, 0.7, 0.4, 1)",
-        fill: "forwards"
-      }).onfinish = (function (el) { return function () { el.remove(); }; })(p);
-    }
-  }
-
-  function spawnCrumbs(x, y, norm) {
-    var count = 2 + Math.round(5 * norm);
-    for (var i = 0; i < count; i++) {
-      var c = document.createElement("div");
-      c.className = "crumb";
-      var s = 2 + Math.random() * 3 * (0.5 + norm);
-      c.style.width = s + "px";
-      c.style.height = s + "px";
-      c.style.background = "#8a5a2e";
-      c.style.left = (x + (Math.random() * 30 - 15)) + "px";
-      c.style.top = (y + 20 + Math.random() * 10) + "px";
-      document.body.appendChild(c);
-      var dx = (Math.random() - 0.5) * 40;
-      var dy = 20 + Math.random() * 40;
-      c.animate([
-        { transform: "translate(0,0)", opacity: 0.9 },
-        { transform: "translate(" + dx + "px, " + dy + "px)", opacity: 0 }
-      ], { duration: 600 + Math.random() * 300, easing: "ease-out", fill: "forwards" })
-        .onfinish = (function (el) { return function () { el.remove(); }; })(c);
-    }
-  }
-
-  function showThought(x, y) {
-    thought.style.left = (x + 108) + "px";
-    thought.style.top = (y - 6) + "px";
-    thought.classList.add("show");
-    setTimeout(function () { thought.classList.remove("show"); }, 700);
-  }
-
-  /* ============================================================
-     BITE SEQUENCE
-     ============================================================ */
-
-  function biteSegment(seg) {
-    if (animating || seg.classList.contains("eaten")) return false;
-
-    animating = true;
-    segments.forEach(function (s) { s.classList.add("locked"); });
-
-    bitesTaken++;
-    var firstBite = parseFloat(barEl.dataset.firstBite || 100);
-    var reward = rewardForBite(bitesTaken, firstBite);
-    var norm = reward / 100;
-    var beat = BEATS[bitesTaken - 1];
-
-    var rect = seg.getBoundingClientRect();
-    var cx = rect.left + rect.width / 2;
-    var cy = rect.top + rect.height / 2;
-
-    lookAt(cx, cy);
-    setExpression(bitesTaken <= 3 ? "anticipating" : null);
-
-    // 1) "Before" beat while the face travels
-    narrate("Before the bite", beat.pre, false);
-    faceTo(cx - 75, cy - 80);
-    showThought(cx - 75, cy - 80);
-    playOpen();
-
-    // 2) Mouth opens
-    setTimeout(function () {
-      face.classList.add("open");
-      playOpen();
-    }, TRAVEL_MS);
-
-    // 3) The bite: chocolate chunk appears in the mouth and gets chewed
-    setTimeout(function () {
-      seg.classList.add("eaten");
-      spawnFloatNumber(cx, cy, reward, norm);
-      spawnBurst(cx, cy, norm);
-      flashWarm(norm);
-      updateGloss();
-      setMeter(norm);
-      recordTimeline(bitesTaken, reward);
-      playChomp(norm);
-      playCrunch(norm);
-      face.classList.remove("open");
-      face.classList.add("chew", "munching", "eating");
-      var chunk = face.querySelector(".choc-chunk");
-      chunk.style.transform = "translateX(-50%) scale(1) rotate(0deg)";
-      // chunk shrinks away over the chew cycles
-      chunk.animate([
-        { transform: "translateX(-50%) scale(1)" },
-        { transform: "translateX(-50%) scale(0.55) rotate(-14deg)", offset: 0.5 },
-        { transform: "translateX(-50%) scale(0.1) rotate(10deg)" }
-      ], { duration: CHEW_MS, easing: "ease-in", fill: "forwards" });
-      spawnCrumbs(cx, cy + 30, norm);
-      if (norm > 0.35) setExpression("delight");
-      else setExpression("bored");
-    }, TRAVEL_MS + OPEN_MS);
-
-    // 4) "After" beat, score, face returns
-    setTimeout(function () {
-      face.classList.remove("chew", "munching", "eating");
-      narrate("After the bite", beat.post, true);
-      if (norm > 0.35) playSparkle(norm); else playMeh(norm);
-      score += reward;
-      updateHUD();
-    }, TRAVEL_MS + OPEN_MS + CHEW_MS);
-
-    setTimeout(function () {
-      segments.forEach(function (s) { s.classList.remove("locked"); });
-      faceToRest();
-      if (norm < 0.35) setExpression("bored");
-      if (bitesTaken >= TOTAL) {
-        autoPlaying = false;
-        autoBtn.disabled = true;
-        setTimeout(endGame, 700);
-      } else {
-        animating = false;
-      }
-    }, SEQ_TOTAL_MS);
-
-    return true;
-  }
-
-  function onBite(e) {
-    if (autoPlaying) return;
-    biteSegment(e.currentTarget);
-  }
-
-  function endGame() {
-    animating = false;
-    narrate("Bar finished", "Ten bites of the same chocolate. The last one barely registered.", true);
-    setExpression("bored");
-    playFinish();
-    replayPanel.classList.add("visible");
-  }
-
-  /* ============================================================
-     AUTO-TASTE
-     ============================================================ */
-
-  autoBtn.addEventListener("click", function () {
-    if (autoPlaying || animating) return;
-    autoPlaying = true;
-    autoBtn.disabled = true;
-    (function step() {
-      if (!autoPlaying || bitesTaken >= TOTAL) return;
-      var next = null;
-      for (var i = 0; i < segments.length; i++) {
-        if (!segments[i].classList.contains("eaten")) { next = segments[i]; break; }
-      }
-      if (!next) return;
-      biteSegment(next);
-      setTimeout(step, SEQ_TOTAL_MS + 250);
-    })();
-  });
-
-  /* ============================================================
-     SCIENCE PANEL
-     ============================================================ */
-
-  // build dots
-  SCI_STEPS.forEach(function () {
-    var d = document.createElement("span");
-    sciDots.appendChild(d);
-  });
-
-  function clearSignals() {
-    sciScene.querySelectorAll(".sig").forEach(function (s) { s.remove(); });
-  }
-
-  function showSciStep(i) {
-    sciStep = Math.max(0, Math.min(SCI_STEPS.length - 1, i));
-    var st = SCI_STEPS[sciStep];
-
-    sciLine.classList.add("swap");
-    setTimeout(function () {
-      sciLine.textContent = st.line;
-      sciLine.classList.remove("swap");
-    }, 300);
-
-    sciBrain.style.setProperty("--glow", st.glow);
-    sciBarVal.textContent = st.label;
-
-    if (st.recover) {
-      // animate the bar rising from near-zero to full
-      sciBarFill.style.height = "4%";
-      setTimeout(function () { sciBarFill.style.height = st.response + "%"; }, 500);
-    } else {
-      sciBarFill.style.height = st.response + "%";
-    }
-
-    clearSignals();
-    for (var d = 0; d < st.dots; d++) {
-      var sig = document.createElement("div");
-      sig.className = "sig";
-      sig.style.animationDelay = (d * (1.3 / st.dots)) + "s";
-      if (st.response < 20) sig.style.background = "#9c8a72";
-      sciScene.appendChild(sig);
-    }
-
-    Array.prototype.forEach.call(sciDots.children, function (dot, di) {
-      dot.classList.toggle("on", di === sciStep);
-    });
-    sciPrev.disabled = sciStep === 0;
-    sciNext.disabled = sciStep === SCI_STEPS.length - 1;
-  }
-
-  scienceBtn.addEventListener("click", function () {
-    var opening = !sciencePanel.classList.contains("expanded");
-    sciencePanel.classList.toggle("expanded", opening);
-    scienceBtn.textContent = opening ? "Hide the science" : "See the science behind it";
-    if (opening) {
-      playSci();
-      if (sciStep === -1) showSciStep(0); else showSciStep(sciStep);
-    }
-  });
-
-  sciPrev.addEventListener("click", function () { showSciStep(sciStep - 1); playSci(); });
-  sciNext.addEventListener("click", function () { showSciStep(sciStep + 1); playSci(); });
-
-  /* ============================================================
-     REPLAY CONTROLS
-     ============================================================ */
-
-  function setMode(mode) {
-    replayMode = mode;
-    modeFreshBtn.classList.toggle("active", mode === "fresh");
-    modeAdaptedBtn.classList.toggle("active", mode === "adapted");
-    updateFirstBiteReadout();
-  }
-
-  function updateFirstBiteReadout() {
-    var v = Math.round(firstBiteFromSlider());
-    firstBiteValue.textContent = v;
-    firstBiteValue.style.color = v > 60 ? "var(--warm)" : v > 25 ? "var(--accent)" : "var(--cream-dim)";
-  }
-
-  modeFreshBtn.addEventListener("click", function () { setMode("fresh"); });
-  modeAdaptedBtn.addEventListener("click", function () { setMode("adapted"); });
-
-  timeSlider.addEventListener("input", function () {
-    usedTimeSlider = true;
-    updateFirstBiteReadout();
-    finalLine.classList.add("visible");
-  });
-
-  replayBtn.addEventListener("click", function () {
-    var fb = firstBiteFromSlider();
-    replayPanel.classList.remove("visible");
-    segments.forEach(function (seg) {
-      seg.classList.remove("eaten");
-      seg.style.transition = "transform 0.5s ease, opacity 0.5s ease";
-      void seg.offsetWidth;
-      setTimeout(function () { seg.style.transition = ""; }, 550);
-    });
-    bitesTaken = 0;
-    score = 0;
-    animating = false;
-    autoPlaying = false;
-    autoBtn.disabled = false;
-    updateGloss();
-    updateHUD();
-    setMeter(1);
-    resetTimeline();
-    setExpression(null);
-    barEl.dataset.firstBite = fb;
-    narrate("Ready", "Take a bite. First one is worth about " + Math.round(fb) + ".", false);
-    faceToRest();
-  });
-
-  /* ============================================================
-     INIT
-     ============================================================ */
-
   buildBar();
-  buildTimeline();
-  barEl.dataset.firstBite = 100;
-  updateFirstBiteReadout();
-  updateHUD();
-  setMeter(1);
-  faceToRest();
-  scheduleBlink();
+
+  // ---- Reward formulas ----
+  function rewardForBite(n, firstBite, k){
+    // n = 1..10
+    const start = firstBite;
+    return start * Math.exp(-k * (n - 1));
+  }
+  function currentReward(){
+    const n = state.bitesTaken + 1;
+    return Math.max(0.5, rewardForBite(n, state.firstBite, state.baseK));
+  }
+  function recovery(hours){
+    // 0..24 hours -> 0..100
+    const tau = 4;
+    return 100 * (1 - Math.exp(-hours / tau));
+  }
+
+  // ---- Drag logic ----
+  function onPointerDown(e){
+    const seg = e.currentTarget;
+    if(seg.classList.contains('eaten')) return;
+    e.preventDefault();
+    seg.setPointerCapture(e.pointerId);
+    const rect = seg.getBoundingClientRect();
+    const startX = e.clientX, startY = e.clientY;
+    const offsetX = startX - rect.left, offsetY = startY - rect.top;
+    const dragEl = seg;
+    dragEl.classList.add('dragging');
+    dragEl.style.width = rect.width + 'px';
+    dragEl.style.height = rect.height + 'px';
+    dragEl.style.left = rect.left + 'px';
+    dragEl.style.top = rect.top + 'px';
+    state.drag = {el:dragEl, offsetX, offsetY, startX, startY, rect, pointerId:e.pointerId};
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+  }
+
+  function onPointerMove(e){
+    if(!state.drag) return;
+    const d = state.drag;
+    d.el.style.left = (e.clientX - d.offsetX) + 'px';
+    d.el.style.top = (e.clientY - d.offsetY) + 'px';
+  }
+
+  function onPointerUp(e){
+    if(!state.drag) return;
+    const d = state.drag;
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+
+    const mouthRect = mouthTarget.getBoundingClientRect();
+    const mx = mouthRect.left + mouthRect.width/2;
+    const my = mouthRect.top + mouthRect.height/2;
+    const dist = Math.hypot(e.clientX - mx, e.clientY - my);
+    const threshold = Math.max(mouthRect.width, mouthRect.height) * 0.62;
+
+    if(dist < threshold){
+      consumeSegment(d.el);
+    } else {
+      // snap back
+      const r = d.rect;
+      d.el.classList.remove('dragging');
+      d.el.style.left = '';
+      d.el.style.top = '';
+      d.el.style.width = '';
+      d.el.style.height = '';
+      d.el.style.transition = 'transform .35s cubic-bezier(.3,1.4,.5,1)';
+      d.el.style.transform = 'translate(0,0)';
+      setTimeout(()=>{ d.el.style.transition=''; d.el.style.transform=''; }, 360);
+    }
+    state.drag = null;
+  }
+
+  function consumeSegment(el){
+    el.classList.remove('dragging','wiggle');
+    el.style.left = ''; el.style.top = ''; el.style.width=''; el.style.height='';
+    el.classList.add('eaten');
+    state.segmentsLeft--;
+
+    // bite animation on face
+    const reward = currentReward();
+    state.bitesTaken++;
+    biteCountEl.textContent = state.bitesTaken;
+    pleasureNowEl.textContent = Math.round(reward);
+
+    // face states
+    face.classList.remove('bored','anticipating','delight');
+    face.classList.add('open','munching');
+    setTimeout(()=>face.classList.add('chew'), 120);
+    setTimeout(()=>{
+      face.classList.remove('open','chew','munching');
+      face.classList.add(reward > 55 ? 'delight' : reward > 25 ? '' : 'bored');
+    }, 520);
+
+    // mouth position for FX
+    const mr = mouthTarget.getBoundingClientRect();
+    const mx = mr.left + mr.width/2;
+    const my = mr.top + mr.height/2;
+
+    fireBurst(mx, my, reward);
+    floatNumber(mx, my - 30, reward);
+    doFlash(reward);
+
+    // brain update
+    updateBrain(reward);
+
+    // narration
+    updateNarration(reward);
+
+    // hide hint after first bite
+    if(state.bitesTaken === 1){
+      hint.classList.remove('show');
+      if(state.usedSlider) finalLine.classList.add('visible');
+    }
+
+    // empty?
+    if(state.segmentsLeft <= 0){
+      setTimeout(showReplay, 900);
+    }
+  }
+
+  // ---- FX ----
+  function fireBurst(x, y, reward){
+    const p = Math.max(3, Math.round(reward / 100 * 26));
+    const sizeBase = 3 + (reward / 100) * 7;
+    const radius = 26 + (reward / 100) * 60;
+    for(let i=0;i<p;i++){
+      const ang = Math.random() * Math.PI * 2;
+      const dist = radius * (0.45 + Math.random()*0.75);
+      const dx = Math.cos(ang) * dist;
+      const dy = Math.sin(ang) * dist - 6;
+      const size = sizeBase * (0.5 + Math.random()*0.8);
+      const el = document.createElement('div');
+      el.className = 'burst-particle';
+      const hue = 28 + Math.random()*18;
+      el.style.background = `hsl(${hue} 78% ${55 + Math.random()*15}%)`;
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      document.body.appendChild(el);
+      const anim = el.animate([
+        {transform:'translate(-50%,-50%) scale(1)', opacity:1},
+        {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2)`, opacity:0}
+      ], {duration: 520 + Math.random()*260, easing:'cubic-bezier(.15,.7,.3,1)'});
+      anim.onfinish = ()=> el.remove();
+    }
+  }
+
+  function floatNumber(x, y, reward){
+    const el = document.createElement('div');
+    el.className = 'float-num';
+    el.textContent = '+' + Math.round(reward);
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    const scale = 0.85 + (reward/100) * 0.75;
+    el.style.fontSize = (14 * scale) + 'px';
+    document.body.appendChild(el);
+    const anim = el.animate([
+      {transform:'translate(-50%,-50%) scale(0.6)', opacity:0},
+      {transform:'translate(-50%,-70%) scale(1)', opacity:1, offset:0.25},
+      {transform:'translate(-50%,-160%) scale(1)', opacity:0}
+    ], {duration: 900, easing:'cubic-bezier(.2,.7,.3,1)'});
+    anim.onfinish = ()=> el.remove();
+  }
+
+  function doFlash(reward){
+    const op = (reward / 100) * 0.16;
+    flash.style.transition = 'none';
+    flash.style.opacity = op;
+    requestAnimationFrame(()=>{
+      flash.style.transition = 'opacity .5s ease';
+      flash.style.opacity = 0;
+    });
+  }
+
+  function updateBrain(reward){
+    const pct = Math.round(reward);
+    brainGlowVal.textContent = pct + '%';
+    brainGlow.style.setProperty('--glow', (reward/100).toFixed(2));
+    brain.classList.remove('happy','dim','sad');
+    if(reward > 55) brain.classList.add('happy');
+    else if(reward > 22) brain.classList.add('');
+    else if(reward > 8) brain.classList.add('dim');
+    else brain.classList.add('dim','sad');
+  }
+
+  function updateNarration(reward){
+    narrText.classList.add('swap');
+    setTimeout(()=>{
+      if(reward > 70){
+        narrLabel.textContent = 'Your brain, right now';
+        narrLabel.classList.remove('after');
+        narrText.textContent = "That's a strong hit of pleasure. Your brain is paying full attention.";
+      } else if(reward > 40){
+        narrLabel.textContent = 'Your brain, right now';
+        narrLabel.classList.remove('after');
+        narrText.textContent = "Still good — but the signal is already a little quieter.";
+      } else if(reward > 18){
+        narrLabel.textContent = 'Your brain, right now';
+        narrLabel.classList.remove('after');
+        narrText.textContent = "The chocolate tastes the same. Your brain is responding less.";
+      } else {
+        narrLabel.textContent = 'Your brain, right now';
+        narrLabel.classList.add('after');
+        narrText.textContent = "Same chocolate. Almost no response. What changed?";
+      }
+      narrText.classList.remove('swap');
+    }, 320);
+  }
+
+  // ---- Replay ----
+  function showReplay(){
+    replayPanel.classList.add('visible');
+  }
+
+  document.getElementById('modeFresh').addEventListener('click', function(){
+    state.mode = 'fresh';
+    this.classList.add('active');
+    document.getElementById('modeSame').classList.remove('active');
+    applyMode();
+  });
+  document.getElementById('modeSame').addEventListener('click', function(){
+    state.mode = 'same';
+    this.classList.add('active');
+    document.getElementById('modeFresh').classList.remove('active');
+    applyMode();
+  });
+
+  const timeSlider = document.getElementById('timeSlider');
+  const firstBiteValue = document.getElementById('firstBiteValue');
+  timeSlider.addEventListener('input', function(){
+    state.timeSince = parseFloat(this.value);
+    state.usedSlider = true;
+    applyMode();
+    if(state.bitesTaken >= 1) finalLine.classList.add('visible');
+  });
+
+  function applyMode(){
+    if(state.mode === 'fresh'){
+      state.firstBite = 100;
+      state.baseK = DECAY_K;
+    } else {
+      // Same bar, new you: brain adapted; recovery still restores slowly
+      const rec = recovery(state.timeSince);
+      state.firstBite = Math.max(15, rec * 0.35 + 15);
+      state.baseK = DECAY_K;
+    }
+    // If fresh mode, time slider still modulates? Keep fresh at 100.
+    if(state.mode === 'fresh'){
+      // allow slider to preview recovery? Fresh bar always full.
+      firstBiteValue.textContent = 100;
+    } else {
+      firstBiteValue.textContent = Math.round(state.firstBite);
+    }
+  }
+
+  document.getElementById('replayBtn').addEventListener('click', ()=>{
+    resetBar();
+  });
+
+  function resetBar(){
+    state.bitesTaken = 0;
+    state.segmentsLeft = TOTAL_SEGMENTS;
+    biteCountEl.textContent = '0';
+    pleasureNowEl.textContent = '—';
+    brainGlowVal.textContent = '100%';
+    brainGlow.style.setProperty('--glow','1');
+    brain.classList.remove('happy','dim','sad');
+    face.classList.remove('bored','delight','open','chew','munching');
+    face.classList.add('anticipating');
+    replayPanel.classList.remove('visible');
+    narrLabel.textContent = 'Your brain, right now';
+    narrLabel.classList.remove('after');
+    narrText.textContent = state.mode === 'same'
+      ? 'Same bar, adapted brain. Take a bite and notice how small it feels.'
+      : 'Fresh bar. Take a bite.';
+    applyMode();
+    buildBar();
+  }
+
+  // ---- Science panel ----
+  const sciBtn = document.getElementById('scienceBtn');
+  const sciPanel = document.getElementById('sciencePanel');
+  sciBtn.addEventListener('click', ()=>{
+    sciPanel.classList.toggle('expanded');
+    sciBtn.textContent = sciPanel.classList.contains('expanded') ? 'Hide the science' : 'The science behind this';
+  });
+
+  const sciLines = [
+    {line:'Every bite sends the same signal: "chocolate!"', glow:0.95, bar:95},
+    {line:'Your taste buds fire, and dopamine floods the reward circuit.', glow:0.75, bar:72},
+    {line:'But with each repeated bite, the brain responds a little less.', glow:0.45, bar:42},
+    {line:'The chocolate never changed. Your brain adapted. That\'s sensory-specific satiety.', glow:0.18, bar:16}
+  ];
+  let sciIndex = 0;
+  const sciLine = document.getElementById('sciLine');
+  const sciBarFill = document.getElementById('sciBarFill');
+  const sciStep = document.getElementById('sciStep');
+  const sciBrainGlow = document.querySelector('.sci-brain .glow');
+
+  function renderSci(){
+    const s = sciLines[sciIndex];
+    sciLine.classList.add('swap');
+    setTimeout(()=>{
+      sciLine.textContent = s.line;
+      sciLine.classList.remove('swap');
+    }, 200);
+    sciBrainGlow.style.setProperty('--glow', s.glow);
+    sciBarFill.style.height = s.bar + '%';
+    sciStep.textContent = (sciIndex+1) + ' / ' + sciLines.length;
+  }
+  document.getElementById('sciNext').addEventListener('click', ()=>{
+    sciIndex = (sciIndex+1) % sciLines.length; renderSci();
+  });
+  document.getElementById('sciPrev').addEventListener('click', ()=>{
+    sciIndex = (sciIndex-1 + sciLines.length) % sciLines.length; renderSci();
+  });
+  renderSci();
+
+  // ---- Blink loop ----
+  setInterval(()=>{
+    face.classList.add('blink');
+    setTimeout(()=>face.classList.remove('blink'), 120);
+  }, 4200);
+
+  // ---- Idle face re-anticipate ----
+  setInterval(()=>{
+    if(state.bitesTaken === 0 && !face.classList.contains('open')){
+      face.classList.add('anticipating');
+    }
+  }, 3000);
+
+  // ---- Apply initial mode ----
+  applyMode();
+
+  // keyboard accessibility: press space to reset? not needed
+
 })();
 </script>
 </body>
