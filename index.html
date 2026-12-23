@@ -10,6 +10,7 @@
     --choc:#5a3a22; --choc-dark:#3d2414; --choc-light:#7a5433;
     --cream:#f3e7d7; --cream-dim:#b9a88f;
     --warm:#ffb45e; --accent:#d9915b;
+    --ink:#2b1a0e;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{
@@ -34,7 +35,7 @@
   }
 
   #hud{
-    width:min(94vw,640px);display:flex;justify-content:space-between;
+    width:min(94vw,660px);display:flex;justify-content:space-between;
     align-items:baseline;font-family:Helvetica,Arial,sans-serif;
     font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
     color:var(--cream-dim);opacity:0;animation:fadeUp .9s ease .25s forwards;
@@ -44,7 +45,6 @@
     color:var(--warm);font-weight:700;
   }
 
-  /* character toggle */
   #charToggle{
     display:flex;gap:6px;margin-top:8px;
     font-family:Helvetica,Arial,sans-serif;font-size:.68rem;
@@ -59,37 +59,37 @@
   #charToggle button.active{background:var(--cream);color:var(--bg)}
   #charToggle button:not(.active):hover{color:var(--cream)}
 
-  /* stage */
   #stage{
-    position:relative;width:min(94vw,640px);
+    position:relative;width:min(94vw,660px);
     display:flex;align-items:center;justify-content:space-between;
     margin-top:clamp(10px,2vh,18px);
-    min-height:300px;
+    min-height:320px;
     opacity:0;animation:fadeUp .9s ease .35s forwards;
     touch-action:none;
   }
 
-  /* ---------- FACE (SVG) ---------- */
+  /* ---------- FACE (clean SVG) ---------- */
   #faceWrap{
-    position:relative;width:170px;height:180px;flex:0 0 auto;
-    filter:drop-shadow(0 14px 22px rgba(0,0,0,.55));
+    position:relative;width:180px;height:190px;flex:0 0 auto;
+    filter:drop-shadow(0 16px 24px rgba(0,0,0,.6));
     z-index:5;
   }
   #faceSvg{width:100%;height:100%;overflow:visible}
-  #faceWrap .idle-bob{animation:idleBob 3.4s ease-in-out infinite;transform-origin:50% 60%}
-  @keyframes idleBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-.6deg)}}
+  #faceWrap .idle-bob{animation:idleBob 3.6s ease-in-out infinite;transform-origin:50% 62%}
+  @keyframes idleBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-.7deg)}}
   #faceWrap.munching .idle-bob{animation:none}
 
-  /* SVG part transitions */
-  #faceSvg .eyelid{transform:translateY(-26px);transition:transform .12s ease}
+  /* face parts (all SVG, styled via classes) */
+  #faceSvg .outline{stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+  #faceSvg .eyelid{transform:translateY(-28px);transition:transform .12s ease}
   #faceWrap.blink .eyelid{transform:translateY(0)}
   #faceSvg .eye-happy{opacity:0;transition:opacity .15s ease}
   #faceWrap.delight .eye-happy{opacity:1}
   #faceWrap.delight .pupil{opacity:0}
   #faceSvg .pupil{transition:transform .25s ease,opacity .2s ease}
   #faceSvg .brow{transition:transform .3s ease}
-  #faceWrap.bored .brow-l{transform:rotate(9deg) translateY(3px)}
-  #faceWrap.bored .brow-r{transform:rotate(-9deg) translateY(3px)}
+  #faceWrap.bored .brow-l{transform:rotate(10deg) translateY(4px)}
+  #faceWrap.bored .brow-r{transform:rotate(-10deg) translateY(4px)}
   #faceWrap.anticipating .brow-l{transform:rotate(-12deg) translateY(-3px)}
   #faceWrap.anticipating .brow-r{transform:rotate(12deg) translateY(-3px)}
   #faceSvg .blush{opacity:.55;transition:opacity .5s ease,transform .5s ease;transform-origin:center}
@@ -98,62 +98,104 @@
   #faceSvg .sparkle{transition:opacity .4s ease}
   #faceWrap.bored .sparkle{opacity:.15}
 
-  /* mouth open/close via transform on the jaw group */
-  #faceSvg .mouth-jaw{
-    transform:translateY(0);
-    transition:transform .28s cubic-bezier(.3,1.2,.4,1);
-  }
-  #faceWrap.open .mouth-jaw{transform:translateY(16px)}
-  #faceSvg .mouth-cavity{
-    transform:scaleY(0);transform-origin:50% 0%;
-    transition:transform .28s cubic-bezier(.3,1.2,.4,1);
-  }
+  /* mouth open / chew */
+  #faceSvg .mouth-jaw{transform:translateY(0);transition:transform .26s cubic-bezier(.3,1.2,.4,1)}
+  #faceWrap.open .mouth-jaw{transform:translateY(18px)}
+  #faceSvg .mouth-cavity{transform:scaleY(0);transform-origin:50% 0%;transition:transform .26s cubic-bezier(.3,1.2,.4,1)}
   #faceWrap.open .mouth-cavity{transform:scaleY(1)}
   #faceWrap.chew .mouth-jaw{animation:chewJaw .3s ease-in-out 3}
-  @keyframes chewJaw{0%,100%{transform:translateY(14px)}50%{transform:translateY(6px)}}
+  @keyframes chewJaw{0%,100%{transform:translateY(15px)}50%{transform:translateY(7px)}}
 
-  /* mouth target — OUTSIDE the animated face, so rect is stable */
+  /* talking: mouth jitters while open */
+  @keyframes talkOpen{0%,100%{transform:translateY(18px)}50%{transform:translateY(8px)}}
+  #faceWrap.talking .mouth-jaw{animation:talkOpen .28s ease-in-out infinite}
+  #faceWrap.talking .mouth-cavity{transform:scaleY(1)}
+
+  /* mouth target OUTSIDE the animated face */
   #mouthTarget{
-    position:absolute;left:50%;top:62%;width:96px;height:96px;
+    position:absolute;left:50%;top:62%;width:100px;height:100px;
     transform:translate(-50%,-50%);border-radius:50%;
     z-index:6;pointer-events:none;
   }
 
-  /* ---------- BAR ---------- */
-  #barWrap{position:relative;flex:0 0 auto}
+  /* ---------- PACKET + BAR ---------- */
+  #barZone{
+    position:relative;flex:0 0 auto;
+    width:min(46vw,320px);
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+
+  /* Wrapper (packet) */
+  #packet{
+    position:relative;width:100%;aspect-ratio:5/3.1;
+    cursor:pointer;
+    transition:transform .5s cubic-bezier(.3,1.1,.4,1),opacity .5s ease;
+    user-select:none;
+  }
+  #packet.opened{transform:translateY(-6px) scale(.96);opacity:.35;pointer-events:none}
+  #packet svg{width:100%;height:100%;display:block;overflow:visible}
+  #packet .tear-strip{
+    cursor:grab;
+    transition:transform .6s cubic-bezier(.3,1.2,.4,1);
+  }
+  #packet.tearing .tear-strip{transform:translateX(120%) rotate(8deg);opacity:0}
+  #packet .packet-shine{animation:shine 3.4s ease-in-out infinite}
+  @keyframes shine{0%,100%{opacity:.25}50%{opacity:.6}}
+
+  /* BAR (appears after opening) */
   #bar{
-    position:relative;width:min(46vw,300px);aspect-ratio:5/2.6;
+    position:relative;width:100%;aspect-ratio:5/2.6;
     display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);
     gap:7px;padding:12px;
     background:linear-gradient(145deg,#2b1a0e,#1f1108);
-    border-radius:18px;
-    box-shadow:0 24px 50px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);
+    border-radius:16px;
+    box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);
+    opacity:0;transform:translateY(20px) scale(.9);
+    transition:opacity .6s ease,transform .6s cubic-bezier(.3,1.2,.4,1);
+    pointer-events:none;
   }
+  #bar.revealed{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+
   .segment{
-    position:relative;border-radius:8px;
-    background:radial-gradient(circle at 30% 25%,var(--choc-light),var(--choc) 55%,var(--choc-dark) 100%);
+    position:relative;border-radius:7px;
+    background:
+      linear-gradient(160deg,#7a5433 0%,#5a3a22 48%,#3d2414 100%);
     cursor:grab;
-    box-shadow:inset 0 2px 3px rgba(255,255,255,.14),inset 0 -3px 6px rgba(0,0,0,.45),0 3px 6px rgba(0,0,0,.35);
-    transition:transform .18s ease,filter .2s ease,box-shadow .2s ease;
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.18),
+      inset 0 -4px 6px rgba(0,0,0,.5),
+      0 3px 6px rgba(0,0,0,.4);
+    transition:transform .16s ease,filter .2s ease,box-shadow .2s ease;
     -webkit-tap-highlight-color:transparent;
     overflow:hidden;touch-action:none;user-select:none;
   }
-  .segment::before{content:"";position:absolute;inset:0;
-    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 40%),
-               radial-gradient(circle at 70% 75%,rgba(0,0,0,.35),transparent 55%);
-    opacity:var(--gloss,1);transition:opacity .6s ease;pointer-events:none}
-  .segment::after{content:"";position:absolute;top:-60%;left:-80%;width:55%;height:220%;
-    background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);
-    transform:rotate(20deg);animation:sweep 4.2s ease-in-out infinite;
-    animation-delay:calc(var(--i,0) * -.6s);opacity:var(--shine,1);pointer-events:none}
-  @keyframes sweep{0%{left:-80%}55%{left:140%}100%{left:140%}}
-  .segment:hover:not(.eaten){filter:brightness(1.15);transform:scale(1.05) rotate(-1deg)}
-  .segment.dragging{
-    position:fixed !important;z-index:80;cursor:grabbing;
-    pointer-events:none;transform:scale(1.18) rotate(-3deg);
-    box-shadow:0 18px 30px -8px rgba(0,0,0,.7),inset 0 2px 3px rgba(255,255,255,.2);
+  .segment::before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(120deg,rgba(255,255,255,.22) 0%,transparent 35%),
+      linear-gradient(300deg,rgba(0,0,0,.35) 0%,transparent 45%);
+    opacity:var(--gloss,1);transition:opacity .6s ease;pointer-events:none;
   }
+  .segment:hover:not(.eaten){filter:brightness(1.15);transform:scale(1.06) rotate(-1deg)}
   .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0;transition:all .35s ease}
+
+  /* dragged piece (realistic chocolate slab under finger) */
+  #dragPiece{
+    position:fixed;z-index:85;pointer-events:none;
+    width:64px;height:44px;border-radius:8px;
+    background:linear-gradient(160deg,#8a6039 0%,#5a3a22 45%,#3d2414 100%);
+    box-shadow:
+      0 14px 26px -6px rgba(0,0,0,.7),
+      inset 0 2px 2px rgba(255,255,255,.22),
+      inset 0 -5px 8px rgba(0,0,0,.55);
+    transform:translate(-50%,-50%) scale(.9) rotate(-4deg);
+    opacity:0;transition:opacity .15s ease,transform .15s ease;
+  }
+  #dragPiece.show{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(-4deg)}
+  #dragPiece::before{
+    content:"";position:absolute;inset:0;border-radius:8px;
+    background:linear-gradient(120deg,rgba(255,255,255,.25) 0%,transparent 40%);
+  }
 
   /* ---------- BRAIN ---------- */
   #brain{
@@ -207,7 +249,7 @@
 
   /* ---------- Narration ---------- */
   #narration{
-    width:min(94vw,640px);min-height:84px;margin-top:clamp(12px,2.2vh,20px);
+    width:min(94vw,660px);min-height:84px;margin-top:clamp(12px,2.2vh,20px);
     padding:14px 18px;background:rgba(255,255,255,.045);
     border:1px solid rgba(255,255,255,.08);border-radius:14px;
     text-align:center;display:flex;flex-direction:column;justify-content:center;
@@ -344,12 +386,12 @@
     50%{box-shadow:0 0 0 8px rgba(255,180,94,0)}}
 
   @media (max-width:600px){
-    #stage{min-height:240px}
-    #faceWrap{width:120px;height:128px}
+    #stage{min-height:250px}
+    #faceWrap{width:120px;height:130px}
     #brain{width:96px;height:100px}
     .brain-blob{width:70px;height:62px}
     #brainLabel{font-size:.48rem}
-    #bar{width:min(44vw,190px);gap:5px;padding:9px}
+    #barZone{width:min(44vw,200px)}
   }
 </style>
 </head>
@@ -370,76 +412,98 @@
 <div id="stage">
   <!-- FACE -->
   <div id="faceWrap" class="anticipating">
-    <svg id="faceSvg" viewBox="0 0 170 180" xmlns="http://www.w3.org/2000/svg">
+    <svg id="faceSvg" viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg">
       <g class="idle-bob">
         <!-- ears -->
-        <ellipse cx="28" cy="100" rx="12" ry="16" fill="#e8b98a"/>
-        <ellipse cx="142" cy="100" rx="12" ry="16" fill="#e8b98a"/>
+        <ellipse cx="30" cy="102" rx="11" ry="15" fill="#e8b98a" class="outline"/>
+        <ellipse cx="150" cy="102" rx="11" ry="15" fill="#e8b98a" class="outline"/>
         <!-- head -->
-        <ellipse cx="85" cy="92" rx="62" ry="70" fill="#f0c69c"/>
-        <ellipse cx="85" cy="92" rx="62" ry="70" fill="url(#headGrad)"/>
-        <defs>
-          <radialGradient id="headGrad" cx="42%" cy="34%" r="75%">
-            <stop offset="0%" stop-color="#f6d3ae"/>
-            <stop offset="62%" stop-color="#e8b98a"/>
-            <stop offset="100%" stop-color="#d3a271"/>
-          </radialGradient>
-        </defs>
+        <ellipse cx="90" cy="96" rx="64" ry="72" fill="#f0c69c" class="outline"/>
 
-        <!-- hair: girl (default visible) -->
+        <!-- hair girl -->
         <g id="hairGirl">
-          <path d="M23 70 Q30 8 85 10 Q140 8 147 70 Q135 40 110 34 Q95 28 85 34 Q75 28 60 34 Q35 40 23 70 Z" fill="#5a3a22"/>
-          <circle cx="30" cy="78" r="16" fill="#5a3a22"/>
-          <circle cx="140" cy="78" r="16" fill="#5a3a22"/>
-          <path d="M20 70 Q10 110 24 140 Q30 110 30 80 Z" fill="#5a3a22"/>
-          <path d="M150 70 Q160 110 146 140 Q140 110 140 80 Z" fill="#5a3a22"/>
+          <path d="M26 74 Q34 6 90 8 Q146 6 154 74 Q140 42 112 36 Q100 30 90 36 Q80 30 68 36 Q40 42 26 74 Z"
+                fill="#5a3a22" class="outline"/>
+          <circle cx="32" cy="82" r="17" fill="#5a3a22" class="outline"/>
+          <circle cx="148" cy="82" r="17" fill="#5a3a22" class="outline"/>
+          <path d="M22 74 Q10 116 26 146 Q32 114 32 84 Z" fill="#5a3a22" class="outline"/>
+          <path d="M158 74 Q170 116 154 146 Q148 114 148 84 Z" fill="#5a3a22" class="outline"/>
         </g>
-        <!-- hair: boy (hidden by default) -->
+        <!-- hair boy -->
         <g id="hairBoy" style="display:none">
-          <path d="M24 66 Q30 6 85 8 Q140 6 146 66 Q138 34 112 28 Q98 22 85 28 Q72 22 58 28 Q32 34 24 66 Z" fill="#3d2414"/>
-          <path d="M30 40 Q40 20 60 18 Q50 34 42 46 Z" fill="#3d2414"/>
-          <path d="M140 40 Q130 20 110 18 Q120 34 128 46 Z" fill="#3d2414"/>
+          <path d="M26 68 Q34 4 90 6 Q146 4 154 68 Q142 34 114 28 Q100 22 90 28 Q80 22 66 28 Q38 34 26 68 Z"
+                fill="#3d2414" class="outline"/>
+          <path d="M34 40 Q44 18 64 16 Q54 34 46 46 Z" fill="#3d2414" class="outline"/>
+          <path d="M146 40 Q136 18 116 16 Q126 34 134 46 Z" fill="#3d2414" class="outline"/>
         </g>
 
         <!-- blush -->
-        <ellipse class="blush" cx="50" cy="112" rx="14" ry="7" fill="#e97060" opacity="0.55"/>
-        <ellipse class="blush" cx="120" cy="112" rx="14" ry="7" fill="#e97060" opacity="0.55"/>
+        <ellipse class="blush" cx="52" cy="116" rx="15" ry="7" fill="#e97060" opacity="0.55"/>
+        <ellipse class="blush" cx="128" cy="116" rx="15" ry="7" fill="#e97060" opacity="0.55"/>
 
         <!-- eyes -->
         <g>
-          <ellipse cx="62" cy="92" rx="13" ry="15" fill="#fff"/>
-          <ellipse cx="108" cy="92" rx="13" ry="15" fill="#fff"/>
-          <circle class="pupil" cx="62" cy="94" r="6.5" fill="#2b1a0e"/>
-          <circle class="pupil" cx="108" cy="94" r="6.5" fill="#2b1a0e"/>
-          <circle class="sparkle" cx="59" cy="90" r="2.2" fill="#fff"/>
-          <circle class="sparkle" cx="105" cy="90" r="2.2" fill="#fff"/>
-          <!-- eyelids (for blink) -->
-          <rect class="eyelid" x="49" y="77" width="26" height="30" fill="#e8b98a"/>
-          <rect class="eyelid" x="95" y="77" width="26" height="30" fill="#e8b98a"/>
+          <ellipse cx="64" cy="96" rx="14" ry="16" fill="#fff" class="outline"/>
+          <ellipse cx="116" cy="96" rx="14" ry="16" fill="#fff" class="outline"/>
+          <circle class="pupil" cx="64" cy="98" r="7" fill="#2b1a0e"/>
+          <circle class="pupil" cx="116" cy="98" r="7" fill="#2b1a0e"/>
+          <circle class="sparkle" cx="61" cy="94" r="2.4" fill="#fff"/>
+          <circle class="sparkle" cx="113" cy="94" r="2.4" fill="#fff"/>
+          <rect class="eyelid" x="50" y="80" width="28" height="32" fill="#e8b98a"/>
+          <rect class="eyelid" x="102" y="80" width="28" height="32" fill="#e8b98a"/>
         </g>
         <!-- happy closed eyes -->
-        <path class="eye-happy" d="M49 94 Q62 82 75 94" fill="none" stroke="#2b1a0e" stroke-width="3.5" stroke-linecap="round"/>
-        <path class="eye-happy" d="M95 94 Q108 82 121 94" fill="none" stroke="#2b1a0e" stroke-width="3.5" stroke-linecap="round"/>
+        <path class="eye-happy" d="M50 98 Q64 84 78 98" fill="none" stroke="#2b1a0e" stroke-width="4" stroke-linecap="round"/>
+        <path class="eye-happy" d="M102 98 Q116 84 130 98" fill="none" stroke="#2b1a0e" stroke-width="4" stroke-linecap="round"/>
 
         <!-- brows -->
-        <rect class="brow brow-l" x="49" y="72" width="26" height="5" rx="2.5" fill="#5a3a22" transform-origin="62 74"/>
-        <rect class="brow brow-r" x="95" y="72" width="26" height="5" rx="2.5" fill="#5a3a22" transform-origin="108 74"/>
+        <rect class="brow brow-l" x="50" y="74" width="28" height="5.5" rx="2.75" fill="#5a3a22" transform-origin="64 77"/>
+        <rect class="brow brow-r" x="102" y="74" width="28" height="5.5" rx="2.75" fill="#5a3a22" transform-origin="116 77"/>
 
         <!-- mouth -->
         <g class="mouth-area">
-          <ellipse class="mouth-cavity" cx="85" cy="122" rx="20" ry="14" fill="#3d0b10"/>
-          <ellipse cx="85" cy="128" rx="14" ry="8" fill="#bf4a58"/>
-          <rect class="mouth-jaw" x="65" y="120" width="40" height="12" rx="6" fill="#c96a58"/>
-          <rect x="65" y="108" width="40" height="10" rx="5" fill="#c96a58"/>
+          <ellipse class="mouth-cavity" cx="90" cy="128" rx="22" ry="15" fill="#3d0b10"/>
+          <ellipse cx="90" cy="134" rx="15" ry="8" fill="#bf4a58"/>
+          <rect class="mouth-jaw" x="68" y="126" width="44" height="13" rx="6.5" fill="#c96a58" class="outline"/>
+          <rect x="68" y="112" width="44" height="11" rx="5.5" fill="#c96a58" class="outline"/>
         </g>
       </g>
     </svg>
-    <!-- mouth target sits as sibling so its rect is stable (face animates via transform) -->
     <div id="mouthTarget"></div>
   </div>
 
-  <!-- BAR -->
-  <div id="barWrap">
+  <!-- PACKET + BAR -->
+  <div id="barZone">
+    <div id="packet">
+      <svg viewBox="0 0 320 198" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="packetGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8a2f2f"/>
+            <stop offset="50%" stop-color="#6e1f1f"/>
+            <stop offset="100%" stop-color="#4a1414"/>
+          </linearGradient>
+          <linearGradient id="foilGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8d9c0"/>
+            <stop offset="100%" stop-color="#b8a68a"/>
+          </linearGradient>
+        </defs>
+        <!-- packet body -->
+        <rect x="10" y="18" width="300" height="162" rx="14" fill="url(#packetGrad)" stroke="#2b1a0e" stroke-width="4"/>
+        <!-- top foil tear strip -->
+        <g class="tear-strip">
+          <rect x="10" y="10" width="300" height="22" rx="8" fill="url(#foilGrad)" stroke="#2b1a0e" stroke-width="4"/>
+          <line x1="40" y1="21" x2="280" y2="21" stroke="#8a7a60" stroke-width="2" stroke-dasharray="6 6"/>
+        </g>
+        <!-- label -->
+        <rect x="60" y="64" width="200" height="88" rx="10" fill="#1f1108" stroke="#2b1a0e" stroke-width="3"/>
+        <text x="160" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#f3e7d7">CHOCO</text>
+        <text x="160" y="132" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="4" fill="#d9915b">FIRST BITE</text>
+        <!-- shine -->
+        <path class="packet-shine" d="M40 40 L120 40 L80 180 L20 180 Z" fill="#ffffff" opacity="0.25"/>
+        <!-- tear hint -->
+        <text x="160" y="26" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="2" fill="#4a1414">TEAR HERE</text>
+      </svg>
+    </div>
     <div id="bar"></div>
   </div>
 
@@ -456,7 +520,7 @@
 
 <div id="narration">
   <div id="narrLabel">Your brain, right now</div>
-  <div id="narrText">Drag a piece of chocolate into your mouth.</div>
+  <div id="narrText">Open the packet first — click or drag the tear strip.</div>
 </div>
 
 <div id="replayPanel">
@@ -498,7 +562,8 @@
 </div>
 
 <div id="flash"></div>
-<div id="hint" class="show">drag a piece to your mouth</div>
+<div id="dragPiece"></div>
+<div id="hint" class="show">open the packet first</div>
 
 <script>
 (function(){
@@ -516,6 +581,8 @@
   const finalLine = document.getElementById('finalLine');
   const hint = document.getElementById('hint');
   const flash = document.getElementById('flash');
+  const packet = document.getElementById('packet');
+  const dragPiece = document.getElementById('dragPiece');
 
   const DECAY_K = 0.51;
   const TOTAL_SEGMENTS = 10;
@@ -529,8 +596,38 @@
     baseK: DECAY_K,
     drag: null,
     usedSlider: false,
-    isDragging: false
+    isDragging: false,
+    packetOpened: false
   };
+
+  // ---- Packet opening ----
+  packet.addEventListener('pointerdown', function(e){
+    if(state.packetOpened) return;
+    e.preventDefault();
+    packet.classList.add('tearing');
+    state.packetOpened = true;
+    // face excited reaction (talking-angela style)
+    faceWrap.classList.remove('bored','anticipating');
+    faceWrap.classList.add('open','talking');
+    setTimeout(()=>{
+      faceWrap.classList.remove('open','talking');
+      faceWrap.classList.add('delight');
+    }, 700);
+
+    setTimeout(()=>{
+      packet.classList.add('opened');
+      revealBar();
+      hint.textContent = 'drag a piece to your mouth';
+      hint.classList.add('show');
+    }, 650);
+  });
+
+  function revealBar(){
+    bar.classList.add('revealed');
+    buildBar();
+    narrLabel.textContent = 'Your brain, right now';
+    narrText.textContent = 'Take a piece. Drag it to your mouth.';
+  }
 
   // ---- Build bar ----
   function buildBar(){
@@ -539,12 +636,10 @@
       const seg = document.createElement('div');
       seg.className = 'segment';
       seg.dataset.index = i;
-      seg.style.setProperty('--i', i);
       seg.addEventListener('pointerdown', onPointerDown);
       bar.appendChild(seg);
     }
   }
-  buildBar();
 
   // ---- Reward ----
   function rewardForBite(n, firstBite, k){
@@ -559,7 +654,6 @@
     return 100 * (1 - Math.exp(-hours / tau));
   }
 
-  // ---- Stable mouth center (recomputed each time, from sibling element) ----
   function mouthCenter(){
     const r = mouthTarget.getBoundingClientRect();
     return {x: r.left + r.width/2, y: r.top + r.height/2, w: r.width, h: r.height};
@@ -577,12 +671,12 @@
     const offsetX = e.clientX - rect.left;
     const offsetY = e.clientY - rect.top;
 
-    seg.classList.add('dragging');
-    seg.style.width = rect.width + 'px';
-    seg.style.height = rect.height + 'px';
-    seg.style.left = rect.left + 'px';
-    seg.style.top = rect.top + 'px';
-    // temporarily remove from grid flow visually (keeps grid layout stable because fixed)
+    // hide the segment (it's "lifted") and show realistic drag piece
+    seg.style.opacity = '0';
+    dragPiece.classList.add('show');
+    dragPiece.style.left = e.clientX + 'px';
+    dragPiece.style.top = e.clientY + 'px';
+
     state.drag = {el: seg, offsetX, offsetY, rect};
 
     window.addEventListener('pointermove', onPointerMove);
@@ -592,15 +686,14 @@
 
   function onPointerMove(e){
     if(!state.drag) return;
-    const d = state.drag;
-    d.el.style.left = (e.clientX - d.offsetX) + 'px';
-    d.el.style.top = (e.clientY - d.offsetY) + 'px';
+    dragPiece.style.left = e.clientX + 'px';
+    dragPiece.style.top = e.clientY + 'px';
 
-    // proximity feedback: open mouth when close
     const mc = mouthCenter();
     const dist = Math.hypot(e.clientX - mc.x, e.clientY - mc.y);
-    if(dist < mc.w * 0.75){
+    if(dist < mc.w * 0.78){
       faceWrap.classList.add('open');
+      faceWrap.classList.remove('talking');
     } else {
       faceWrap.classList.remove('open');
     }
@@ -617,41 +710,36 @@
     const dist = Math.hypot(e.clientX - mc.x, e.clientY - mc.y);
     const threshold = Math.max(mc.w, mc.h) * 0.62;
 
+    dragPiece.classList.remove('show');
+
     if(dist < threshold){
-      consumeSegment(d.el);
+      d.el.classList.add('eaten');
+      consumeBite(d.el);
     } else {
-      // snap back to grid
-      d.el.classList.remove('dragging');
-      d.el.style.left = ''; d.el.style.top = '';
-      d.el.style.width = ''; d.el.style.height = '';
-      d.el.style.transition = 'transform .35s cubic-bezier(.3,1.4,.5,1)';
-      d.el.style.transform = 'scale(1)';
-      setTimeout(()=>{ d.el.style.transition=''; d.el.style.transform=''; }, 360);
+      // snap back
+      d.el.style.opacity = '1';
       faceWrap.classList.remove('open');
     }
     state.drag = null;
     state.isDragging = false;
   }
 
-  function consumeSegment(el){
-    el.classList.remove('dragging');
-    el.style.left=''; el.style.top=''; el.style.width=''; el.style.height='';
-    el.classList.add('eaten');
+  function consumeBite(el){
     state.segmentsLeft--;
-
     const reward = currentReward();
     state.bitesTaken++;
     biteCountEl.textContent = state.bitesTaken;
     pleasureNowEl.textContent = Math.round(reward);
 
-    // face reaction
-    faceWrap.classList.remove('bored','anticipating','delight','chew','munching');
+    // face reaction (chew + talk briefly)
+    faceWrap.classList.remove('bored','anticipating','delight','chew','munching','talking');
     faceWrap.classList.add('open','munching');
-    setTimeout(()=>faceWrap.classList.add('chew'), 120);
+    setTimeout(()=>faceWrap.classList.add('chew'), 100);
     setTimeout(()=>{
       faceWrap.classList.remove('open','chew','munching');
       if(reward > 55) faceWrap.classList.add('delight');
       else if(reward <= 25) faceWrap.classList.add('bored');
+      else faceWrap.classList.add('');
     }, 560);
 
     const mc = mouthCenter();
@@ -791,25 +879,27 @@
     }
   }
 
-  document.getElementById('replayBtn').addEventListener('click', resetBar);
+  document.getElementById('replayBtn').addEventListener('click', resetAll);
 
-  function resetBar(){
+  function resetAll(){
     state.bitesTaken = 0;
     state.segmentsLeft = TOTAL_SEGMENTS;
+    state.packetOpened = false;
     biteCountEl.textContent = '0';
     pleasureNowEl.textContent = '—';
     brainGlowVal.textContent = '100%';
     brainGlow.style.setProperty('--glow','1');
     brain.classList.remove('happy','dim','sad');
-    faceWrap.classList.remove('bored','delight','open','chew','munching');
+    faceWrap.classList.remove('bored','delight','open','chew','munching','talking');
     faceWrap.classList.add('anticipating');
     replayPanel.classList.remove('visible');
+    bar.classList.remove('revealed');
+    packet.classList.remove('opened','tearing');
     narrLabel.classList.remove('after');
-    narrText.textContent = state.mode === 'same'
-      ? 'Same bar, adapted brain. Take a bite and notice how small it feels.'
-      : 'Fresh bar. Take a bite.';
+    narrText.textContent = 'Open the packet first — click or drag the tear strip.';
+    hint.textContent = 'open the packet first';
+    hint.classList.add('show');
     applyMode();
-    buildBar();
   }
 
   // ---- Science ----
@@ -865,17 +955,19 @@
     hairBoy.style.display = ''; hairGirl.style.display = 'none';
   });
 
-  // ---- Blink loop (pauses while dragging / munching) ----
+  // ---- Blink loop ----
   setInterval(()=>{
     if(state.isDragging) return;
     if(faceWrap.classList.contains('munching')) return;
     if(faceWrap.classList.contains('delight')) return;
+    if(faceWrap.classList.contains('talking')) return;
     faceWrap.classList.add('blink');
     setTimeout(()=>faceWrap.classList.remove('blink'), 130);
   }, 4400);
 
+  // idle re-anticipate
   setInterval(()=>{
-    if(state.bitesTaken === 0 && !faceWrap.classList.contains('open') && !state.isDragging){
+    if(state.bitesTaken === 0 && !faceWrap.classList.contains('open') && !state.isDragging && state.packetOpened){
       faceWrap.classList.add('anticipating');
     }
   }, 3000);
