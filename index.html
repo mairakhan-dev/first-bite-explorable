@@ -35,15 +35,13 @@
   }
 
   #hud{
-    width:min(94vw,660px);display:flex;justify-content:space-between;
+    width:min(94vw,680px);display:flex;justify-content:space-between;
     align-items:baseline;font-family:Helvetica,Arial,sans-serif;
     font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
     color:var(--cream-dim);opacity:0;animation:fadeUp .9s ease .25s forwards;
   }
-  #hud strong{
-    font-family:Georgia,serif;font-size:1.1rem;letter-spacing:0;
-    color:var(--warm);font-weight:700;
-  }
+  #hud strong{font-family:Georgia,serif;font-size:1.1rem;letter-spacing:0;
+    color:var(--warm);font-weight:700;}
 
   #charToggle{
     display:flex;gap:6px;margin-top:8px;
@@ -60,60 +58,47 @@
   #charToggle button:not(.active):hover{color:var(--cream)}
 
   #stage{
-    position:relative;width:min(94vw,660px);
+    position:relative;width:min(94vw,680px);
     display:flex;align-items:center;justify-content:space-between;
     margin-top:clamp(10px,2vh,18px);
-    min-height:330px;
+    min-height:350px;
     opacity:0;animation:fadeUp .9s ease .35s forwards;
     touch-action:none;
   }
 
-  /* ---------- FACE ---------- */
+  /* ---------- CHARACTER (SVG pose swap) ---------- */
   #faceWrap{
-    position:relative;width:180px;height:190px;flex:0 0 auto;
-    filter:drop-shadow(0 16px 24px rgba(0,0,0,.6));
-    z-index:5;
+    position:relative;width:170px;height:220px;flex:0 0 auto;
+    z-index:5;cursor:pointer;
+    transform-origin:50% 75%;
+    will-change:transform;
+    animation:breath 3.4s ease-in-out infinite;
   }
-  #faceSvg{width:100%;height:100%;overflow:visible}
-  #faceWrap .idle-bob{animation:idleBob 3.6s ease-in-out infinite;transform-origin:50% 62%}
-  @keyframes idleBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-.7deg)}}
-  #faceWrap.munching .idle-bob{animation:none}
+  @keyframes breath{
+    0%,100%{transform:scaleY(1) translateY(0)}
+    50%{transform:scaleY(1.018) translateY(-2px)}
+  }
+  #faceWrap.squash{animation:none;transform:scale(1.06,0.92)}
+  #faceWrap.stretch{animation:none;transform:scale(0.96,1.06)}
+  #faceWrap.poked{animation:pokeBounce .6s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes pokeBounce{
+    0%{transform:scale(1)}
+    30%{transform:scale(0.92,1.06) rotate(-2deg)}
+    60%{transform:scale(1.04,0.96) rotate(1deg)}
+    100%{transform:scale(1)}
+  }
 
-  #faceSvg .outline{stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
-  #faceSvg .eyelid{transform:translateY(-28px);transition:transform .12s ease}
-  #faceWrap.blink .eyelid{transform:translateY(0)}
-  #faceSvg .eye-happy{opacity:0;transition:opacity .15s ease}
-  #faceWrap.delight .eye-happy{opacity:1}
-  #faceWrap.delight .pupil{opacity:0}
-  #faceSvg .pupil{transition:transform .25s ease,opacity .2s ease}
-  #faceSvg .brow{transition:transform .3s ease}
-  #faceWrap.bored .brow-l{transform:rotate(10deg) translateY(4px)}
-  #faceWrap.bored .brow-r{transform:rotate(-10deg) translateY(4px)}
-  #faceWrap.anticipating .brow-l{transform:rotate(-12deg) translateY(-3px)}
-  #faceWrap.anticipating .brow-r{transform:rotate(12deg) translateY(-3px)}
-  /* excited (packet opening only) */
-  #faceWrap.excited .brow-l{transform:rotate(-16deg) translateY(-6px)}
-  #faceWrap.excited .brow-r{transform:rotate(16deg) translateY(-6px)}
-  #faceWrap.excited .pupil{transform:scale(1.25)}
-  #faceSvg .blush{opacity:.55;transition:opacity .5s ease,transform .5s ease;transform-origin:center}
-  #faceWrap.delight .blush{opacity:1;transform:scale(1.25)}
-  #faceWrap.excited .blush{opacity:.9;transform:scale(1.15)}
-  #faceWrap.bored .blush{opacity:.15;transform:scale(.85)}
-  #faceSvg .sparkle{transition:opacity .4s ease}
-  #faceWrap.bored .sparkle{opacity:.15}
-
-  #faceSvg .mouth-jaw{transform:translateY(0);transition:transform .26s cubic-bezier(.3,1.2,.4,1)}
-  #faceWrap.open .mouth-jaw{transform:translateY(18px)}
-  #faceSvg .mouth-cavity{transform:scaleY(0);transform-origin:50% 0%;transition:transform .26s cubic-bezier(.3,1.2,.4,1)}
-  #faceWrap.open .mouth-cavity{transform:scaleY(1)}
-  #faceWrap.chew .mouth-jaw{animation:chewJaw .3s ease-in-out 3}
-  @keyframes chewJaw{0%,100%{transform:translateY(15px)}50%{transform:translateY(7px)}}
-  @keyframes talkOpen{0%,100%{transform:translateY(18px)}50%{transform:translateY(8px)}}
-  #faceWrap.talking .mouth-jaw{animation:talkOpen .28s ease-in-out infinite}
-  #faceWrap.talking .mouth-cavity{transform:scaleY(1)}
+  #faceImg{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:contain;object-position:center bottom;
+    transition:opacity .1s ease;
+    pointer-events:none;user-select:none;-webkit-user-drag:none;
+    filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));
+  }
+  #faceImg.swapping{opacity:0}
 
   #mouthTarget{
-    position:absolute;left:50%;top:62%;width:100px;height:100px;
+    position:absolute;left:50%;top:55%;width:100px;height:100px;
     transform:translate(-50%,-50%);border-radius:50%;
     z-index:6;pointer-events:none;
   }
@@ -124,44 +109,19 @@
     width:min(46vw,320px);
     display:flex;flex-direction:column;align-items:center;gap:10px;
   }
-
   #packet{
-    position:relative;width:100%;aspect-ratio:5/3.1;
-    cursor:pointer;
+    position:relative;width:100%;
+    cursor:pointer;user-select:none;
     transition:transform .5s cubic-bezier(.3,1.1,.4,1),opacity .5s ease;
-    user-select:none;
+    animation:packetBob 3s ease-in-out infinite;
   }
-  #packet.opened{transform:translateY(-6px) scale(.94);opacity:0;pointer-events:none}
-  #packet svg{width:100%;height:100%;display:block;overflow:visible}
+  @keyframes packetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  #packet.opened{transform:translateY(-10px) scale(.9);opacity:0;pointer-events:none;animation:none}
+  #packetImg{width:100%;height:auto;display:block;pointer-events:none;user-select:none;
+    filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+  #packet.tearing #packetImg{animation:tearShake .45s ease-in-out}
+  @keyframes tearShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 
-  /* tear animation */
-  #packet .tear-strip{
-    cursor:grab;
-    transform-origin:0% 50%;
-    transition:transform .65s cubic-bezier(.3,1.3,.4,1),opacity .5s ease .1s;
-  }
-  #packet.tearing .tear-strip{
-    transform:translate(130%,-18%) rotate(14deg);
-    opacity:0;
-  }
-  /* wrapper splits as it tears */
-  #packet .wrap-body{
-    transition:transform .65s cubic-bezier(.3,1.1,.4,1),clip-path .65s cubic-bezier(.3,1.1,.4,1);
-  }
-  #packet.tearing .wrap-body{
-    transform:translateY(8px) scaleY(.92);
-    clip-path:polygon(0 14%, 100% 14%, 100% 100%, 0 100%);
-  }
-  #packet .packet-shine{animation:shine 3.4s ease-in-out infinite}
-  @keyframes shine{0%,100%{opacity:.25}50%{opacity:.6}}
-
-  /* zig-zag rip edge shown during tear */
-  #packet .rip-edge{
-    opacity:0;transition:opacity .2s ease .3s;
-  }
-  #packet.tearing .rip-edge{opacity:1}
-
-  /* BAR */
   #bar{
     position:relative;width:100%;aspect-ratio:5/2.6;
     display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);
@@ -177,79 +137,46 @@
 
   .segment{
     position:relative;border-radius:7px;
-    background:linear-gradient(160deg,#7a5433 0%,#5a3a22 48%,#3d2414 100%);
     cursor:grab;
-    box-shadow:
-      inset 0 2px 2px rgba(255,255,255,.18),
-      inset 0 -4px 6px rgba(0,0,0,.5),
-      0 3px 6px rgba(0,0,0,.4);
-    transition:transform .16s ease,filter .2s ease,box-shadow .2s ease;
+    transition:transform .16s ease,filter .2s ease,opacity .3s ease;
     -webkit-tap-highlight-color:transparent;
-    overflow:hidden;touch-action:none;user-select:none;
+    touch-action:none;user-select:none;
+    background:url('chocolate.svg') center/contain no-repeat;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));
   }
-  .segment::before{
-    content:"";position:absolute;inset:0;
-    background:
-      linear-gradient(120deg,rgba(255,255,255,.22) 0%,transparent 35%),
-      linear-gradient(300deg,rgba(0,0,0,.35) 0%,transparent 45%);
-    opacity:var(--gloss,1);transition:opacity .6s ease;pointer-events:none;
-  }
-  .segment:hover:not(.eaten){filter:brightness(1.15);transform:scale(1.06) rotate(-1deg)}
-  .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0;transition:all .35s ease}
+  .segment:hover:not(.eaten){filter:brightness(1.15) drop-shadow(0 4px 6px rgba(0,0,0,.5));transform:scale(1.08) rotate(-2deg)}
+  .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0}
 
   #dragPiece{
     position:fixed;z-index:85;pointer-events:none;
-    width:64px;height:44px;border-radius:8px;
-    background:linear-gradient(160deg,#8a6039 0%,#5a3a22 45%,#3d2414 100%);
-    box-shadow:
-      0 14px 26px -6px rgba(0,0,0,.7),
-      inset 0 2px 2px rgba(255,255,255,.22),
-      inset 0 -5px 8px rgba(0,0,0,.55);
-    transform:translate(-50%,-50%) scale(.9) rotate(-4deg);
-    opacity:0;transition:opacity .15s ease,transform .15s ease;
+    width:68px;height:54px;
+    background:url('chocolate.svg') center/contain no-repeat;
+    filter:drop-shadow(0 14px 20px rgba(0,0,0,.65));
+    opacity:0;
+    will-change:transform,opacity;
+    transition:opacity .12s ease;
   }
-  #dragPiece.show{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(-4deg)}
-  #dragPiece::before{
-    content:"";position:absolute;inset:0;border-radius:8px;
-    background:linear-gradient(120deg,rgba(255,255,255,.25) 0%,transparent 40%);
-  }
+  #dragPiece.show{opacity:1}
 
   /* ---------- BRAIN ---------- */
   #brain{
-    position:relative;width:140px;height:140px;flex:0 0 auto;
+    position:relative;width:150px;height:160px;flex:0 0 auto;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    z-index:4;margin-left:6px;
+    z-index:4;margin-left:6px;cursor:pointer;
   }
-  .brain-blob{
-    position:relative;width:96px;height:84px;
-    background:radial-gradient(ellipse at 45% 40%,#f0a8b8,#d4728a 70%);
-    border-radius:58% 42% 55% 45% / 50% 55% 45% 50%;
-    animation:idleBob 3.8s ease-in-out infinite;
-    box-shadow:inset -6px -8px 16px rgba(120,40,60,.35),inset 5px 6px 10px rgba(255,255,255,.25);
+  #brainImg{
+    width:130px;height:130px;object-fit:contain;
+    transition:opacity .12s ease;
+    pointer-events:none;user-select:none;
+    animation:brainBob 3.8s ease-in-out infinite;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));
   }
-  .brain-blob::before,.brain-blob::after{content:"";position:absolute;
-    border:3px solid rgba(90,40,60,.45);border-radius:50%}
-  .brain-blob::before{top:18%;left:20%;width:34%;height:30%;border-bottom:none}
-  .brain-blob::after{top:42%;left:38%;width:40%;height:34%;border-top:none}
-  .brain-glow{
-    position:absolute;inset:-18px;border-radius:50%;pointer-events:none;
-    background:radial-gradient(ellipse,rgba(255,200,120,.75),transparent 68%);
-    opacity:var(--glow,1);transition:opacity .9s cubic-bezier(.3,1.2,.4,1);
-    filter:blur(2px);
-  }
-  .brain-eyes{position:absolute;top:34%;left:50%;transform:translateX(-50%);
-    display:flex;gap:14px;z-index:2}
-  .brain-eye{width:6px;height:6px;background:#5a2a3a;border-radius:50%;
-    transition:opacity .4s ease}
-  #brain.dim .brain-eye{opacity:.25}
-  .brain-mouth{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);
-    width:14px;height:7px;border:2px solid #5a2a3a;border-top:none;
-    border-radius:0 0 12px 12px;z-index:2;transition:height .3s ease,width .3s ease}
-  #brain.happy .brain-mouth{width:22px;height:11px}
-  #brain.sad .brain-mouth{width:10px;height:4px;border-radius:12px 12px 0 0;
-    border-top:2px solid #5a2a3a;border-bottom:none}
+  @keyframes brainBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(1deg)}}
+  #brainImg.swapping{opacity:0}
+  #brain.poked #brainImg{animation:pokeWobble .6s ease}
+  @keyframes pokeWobble{0%{transform:scale(1)}30%{transform:scale(1.14) rotate(-6deg)}60%{transform:scale(.95) rotate(4deg)}100%{transform:scale(1)}}
   #brainLabel{
-    margin-top:8px;font-family:Helvetica,Arial,sans-serif;font-size:.58rem;
+    margin-top:2px;font-family:Helvetica,Arial,sans-serif;font-size:.56rem;
     letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);
     text-align:center;line-height:1.3;
   }
@@ -264,9 +191,27 @@
   }
   #flash{position:fixed;inset:0;pointer-events:none;z-index:60;background:var(--warm);opacity:0}
 
+  /* ---------- Speech bubble ---------- */
+  #speech{
+    position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%) scale(.9);
+    background:var(--cream);color:var(--ink);
+    padding:7px 14px;border-radius:14px;
+    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:700;
+    white-space:nowrap;pointer-events:none;
+    opacity:0;transition:opacity .2s ease,transform .2s ease;
+    box-shadow:0 6px 14px rgba(0,0,0,.4);
+    z-index:10;
+  }
+  #speech::after{
+    content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+    width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
+    border-top:7px solid var(--cream);
+  }
+  #speech.show{opacity:1;transform:translate(-50%,-100%) scale(1)}
+
   /* ---------- Narration ---------- */
   #narration{
-    width:min(94vw,660px);min-height:84px;margin-top:clamp(12px,2.2vh,20px);
+    width:min(94vw,680px);min-height:84px;margin-top:clamp(12px,2.2vh,20px);
     padding:14px 18px;background:rgba(255,255,255,.045);
     border:1px solid rgba(255,255,255,.08);border-radius:14px;
     text-align:center;display:flex;flex-direction:column;justify-content:center;
@@ -279,9 +224,9 @@
     transition:opacity .4s ease,transform .4s ease}
   #narrText.swap{opacity:0;transform:translateY(6px)}
 
-  /* ---------- Replay ---------- */
+  /* ---------- Replay / Recovery (Toy 2) ---------- */
   #replayPanel{
-    width:min(94vw,560px);margin-top:clamp(18px,3.5vh,32px);
+    width:min(94vw,580px);margin-top:clamp(18px,3.5vh,32px);
     padding:clamp(18px,4vw,28px);background:rgba(255,255,255,.04);
     border:1px solid rgba(255,255,255,.08);border-radius:16px;
     opacity:0;transform:translateY(16px);pointer-events:none;
@@ -290,17 +235,37 @@
   }
   #replayPanel.visible{opacity:1;transform:translateY(0);pointer-events:auto}
   #replayLine{font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;line-height:1.5}
-  .toggle{display:flex;border:1px solid rgba(255,255,255,.15);border-radius:999px;
-    overflow:hidden;font-family:Helvetica,Arial,sans-serif;font-size:.76rem}
-  .toggle button{padding:9px 16px;background:transparent;border:none;
-    color:var(--cream-dim);cursor:pointer;transition:background .3s ease,color .3s ease}
-  .toggle button.active{background:var(--cream);color:var(--bg)}
-  .toggle button:not(.active):hover{color:var(--cream)}
+
+  #clockWrap{
+    position:relative;width:104px;height:104px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #clockFace{
+    width:92px;height:92px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#2b1a0e,#1a0f08);
+    border:3px solid rgba(255,255,255,.12);
+    box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 8px 20px rgba(0,0,0,.5);
+    position:relative;
+  }
+  #clockFace::before{content:"12";position:absolute;top:4px;left:50%;transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;font-size:.56rem;color:var(--cream-dim);}
+  #clockFace::after{content:"6";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;font-size:.56rem;color:var(--cream-dim);}
+  #clockHand{
+    position:absolute;left:50%;bottom:50%;
+    width:46px;height:46px;
+    transform-origin:50% 100%;
+    transform:translate(-50%,0) rotate(0deg);
+    pointer-events:none;
+    transition:transform .15s ease-out;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));
+  }
+
   .sliderRow{width:100%;display:flex;flex-direction:column;gap:10px}
   .sliderHead{display:flex;justify-content:space-between;align-items:baseline;
     font-family:Helvetica,Arial,sans-serif;font-size:.76rem;
     letter-spacing:.06em;color:var(--cream-dim)}
-  #firstBiteValue{font-family:Georgia,serif;font-size:1.1rem;font-weight:700;color:var(--warm)}
+  #firstBiteValue{font-family:Georgia,serif;font-size:1.05rem;font-weight:700;color:var(--warm)}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;
     background:rgba(255,255,255,.15);border-radius:2px;outline:none;cursor:pointer}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;
@@ -311,6 +276,7 @@
     box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);cursor:grab}
   .rangeLabels{display:flex;justify-content:space-between;
     font-family:Helvetica,Arial,sans-serif;font-size:.66rem;color:rgba(185,168,143,.7)}
+
   #replayBtn{padding:12px 34px;border:none;border-radius:999px;background:var(--warm);
     color:#2b1a0e;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;
     font-weight:700;letter-spacing:.05em;cursor:pointer;
@@ -402,12 +368,12 @@
   @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,94,.3)}
     50%{box-shadow:0 0 0 8px rgba(255,180,94,0)}}
 
-  @media (max-width:600px){
-    #stage{min-height:250px}
-    #faceWrap{width:120px;height:130px}
-    #brain{width:96px;height:100px}
-    .brain-blob{width:70px;height:62px}
-    #brainLabel{font-size:.48rem}
+  @media (max-width:620px){
+    #stage{min-height:280px}
+    #faceWrap{width:120px;height:160px}
+    #brain{width:100px;height:115px}
+    #brainImg{width:88px;height:88px}
+    #brainLabel{font-size:.46rem}
     #barZone{width:min(44vw,200px)}
   }
 </style>
@@ -427,132 +393,45 @@
 </div>
 
 <div id="stage">
-  <!-- FACE -->
-  <div id="faceWrap" class="anticipating">
-    <svg id="faceSvg" viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg">
-      <g class="idle-bob">
-        <ellipse cx="30" cy="102" rx="11" ry="15" fill="#e8b98a" class="outline"/>
-        <ellipse cx="150" cy="102" rx="11" ry="15" fill="#e8b98a" class="outline"/>
-        <ellipse cx="90" cy="96" rx="64" ry="72" fill="#f0c69c" class="outline"/>
-
-        <g id="hairGirl">
-          <path d="M26 74 Q34 6 90 8 Q146 6 154 74 Q140 42 112 36 Q100 30 90 36 Q80 30 68 36 Q40 42 26 74 Z"
-                fill="#5a3a22" class="outline"/>
-          <circle cx="32" cy="82" r="17" fill="#5a3a22" class="outline"/>
-          <circle cx="148" cy="82" r="17" fill="#5a3a22" class="outline"/>
-          <path d="M22 74 Q10 116 26 146 Q32 114 32 84 Z" fill="#5a3a22" class="outline"/>
-          <path d="M158 74 Q170 116 154 146 Q148 114 148 84 Z" fill="#5a3a22" class="outline"/>
-        </g>
-        <g id="hairBoy" style="display:none">
-          <path d="M26 68 Q34 4 90 6 Q146 4 154 68 Q142 34 114 28 Q100 22 90 28 Q80 22 66 28 Q38 34 26 68 Z"
-                fill="#3d2414" class="outline"/>
-          <path d="M34 40 Q44 18 64 16 Q54 34 46 46 Z" fill="#3d2414" class="outline"/>
-          <path d="M146 40 Q136 18 116 16 Q126 34 134 46 Z" fill="#3d2414" class="outline"/>
-        </g>
-
-        <ellipse class="blush" cx="52" cy="116" rx="15" ry="7" fill="#e97060" opacity="0.55"/>
-        <ellipse class="blush" cx="128" cy="116" rx="15" ry="7" fill="#e97060" opacity="0.55"/>
-
-        <g>
-          <ellipse cx="64" cy="96" rx="14" ry="16" fill="#fff" class="outline"/>
-          <ellipse cx="116" cy="96" rx="14" ry="16" fill="#fff" class="outline"/>
-          <circle class="pupil" cx="64" cy="98" r="7" fill="#2b1a0e"/>
-          <circle class="pupil" cx="116" cy="98" r="7" fill="#2b1a0e"/>
-          <circle class="sparkle" cx="61" cy="94" r="2.4" fill="#fff"/>
-          <circle class="sparkle" cx="113" cy="94" r="2.4" fill="#fff"/>
-          <rect class="eyelid" x="50" y="80" width="28" height="32" fill="#e8b98a"/>
-          <rect class="eyelid" x="102" y="80" width="28" height="32" fill="#e8b98a"/>
-        </g>
-        <path class="eye-happy" d="M50 98 Q64 84 78 98" fill="none" stroke="#2b1a0e" stroke-width="4" stroke-linecap="round"/>
-        <path class="eye-happy" d="M102 98 Q116 84 130 98" fill="none" stroke="#2b1a0e" stroke-width="4" stroke-linecap="round"/>
-
-        <rect class="brow brow-l" x="50" y="74" width="28" height="5.5" rx="2.75" fill="#5a3a22" transform-origin="64 77"/>
-        <rect class="brow brow-r" x="102" y="74" width="28" height="5.5" rx="2.75" fill="#5a3a22" transform-origin="116 77"/>
-
-        <g class="mouth-area">
-          <ellipse class="mouth-cavity" cx="90" cy="128" rx="22" ry="15" fill="#3d0b10"/>
-          <ellipse cx="90" cy="134" rx="15" ry="8" fill="#bf4a58"/>
-          <rect class="mouth-jaw" x="68" y="126" width="44" height="13" rx="6.5" fill="#c96a58" class="outline"/>
-          <rect x="68" y="112" width="44" height="11" rx="5.5" fill="#c96a58" class="outline"/>
-        </g>
-      </g>
-    </svg>
+  <div id="faceWrap">
+    <div id="speech"></div>
+    <img id="faceImg" src="girl-idle.svg" alt="character" draggable="false">
     <div id="mouthTarget"></div>
   </div>
 
-  <!-- PACKET + BAR -->
   <div id="barZone">
     <div id="packet">
-      <svg viewBox="0 0 320 198" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="packetGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#8a2f2f"/>
-            <stop offset="50%" stop-color="#6e1f1f"/>
-            <stop offset="100%" stop-color="#4a1414"/>
-          </linearGradient>
-          <linearGradient id="foilGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e8d9c0"/>
-            <stop offset="100%" stop-color="#b8a68a"/>
-          </linearGradient>
-        </defs>
-
-        <!-- wrapper body (clipped as it tears) -->
-        <g class="wrap-body">
-          <rect x="10" y="18" width="300" height="162" rx="14" fill="url(#packetGrad)" stroke="#2b1a0e" stroke-width="4"/>
-          <rect x="60" y="64" width="200" height="88" rx="10" fill="#1f1108" stroke="#2b1a0e" stroke-width="3"/>
-          <text x="160" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#f3e7d7">CHOCO</text>
-          <text x="160" y="132" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="4" fill="#d9915b">FIRST BITE</text>
-          <path class="packet-shine" d="M40 40 L120 40 L80 180 L20 180 Z" fill="#ffffff" opacity="0.25"/>
-        </g>
-
-        <!-- zig-zag rip edge revealed when tearing -->
-        <g class="rip-edge">
-          <path d="M10 18 L22 26 L34 18 L46 26 L58 18 L70 26 L82 18 L94 26 L106 18 L118 26 L130 18 L142 26 L154 18 L166 26 L178 18 L190 26 L202 18 L214 26 L226 18 L238 26 L250 18 L262 26 L274 18 L286 26 L298 18 L310 26 L310 30 L10 30 Z"
-                fill="#c9b79a" stroke="#2b1a0e" stroke-width="2"/>
-        </g>
-
-        <!-- foil tear strip -->
-        <g class="tear-strip">
-          <rect x="10" y="8" width="300" height="24" rx="8" fill="url(#foilGrad)" stroke="#2b1a0e" stroke-width="4"/>
-          <line x1="40" y1="20" x2="280" y2="20" stroke="#8a7a60" stroke-width="2" stroke-dasharray="6 6"/>
-          <text x="160" y="24" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="2" fill="#4a1414">TEAR HERE</text>
-        </g>
-      </svg>
+      <img id="packetImg" src="packet.svg" alt="chocolate packet" draggable="false">
     </div>
     <div id="bar"></div>
   </div>
 
-  <!-- BRAIN -->
   <div id="brain">
-    <div class="brain-glow"></div>
-    <div class="brain-blob">
-      <div class="brain-eyes"><div class="brain-eye"></div><div class="brain-eye"></div></div>
-      <div class="brain-mouth"></div>
-    </div>
+    <img id="brainImg" src="brain-awake.svg" alt="brain" draggable="false">
     <div id="brainLabel">your brain's<br>reward response<b id="brainGlowVal">100%</b></div>
   </div>
 </div>
 
 <div id="narration">
   <div id="narrLabel">Your brain, right now</div>
-  <div id="narrText">Open the packet first — click or drag the tear strip.</div>
+  <div id="narrText">Tap the packet to open it.</div>
 </div>
 
 <div id="replayPanel">
   <div id="replayLine">The chocolate was the same every time. What changed?</div>
-  <div class="toggle">
-    <button id="modeFresh" class="active">Fresh bar</button>
-    <button id="modeSame">Same bar, new you</button>
+  <div id="clockWrap">
+    <div id="clockFace"></div>
+    <img id="clockHand" src="clock-hand.svg" alt="" draggable="false">
   </div>
   <div class="sliderRow">
     <div class="sliderHead">
       <span>Time since last bar</span>
-      <span id="firstBiteValue">100</span>
+      <span id="firstBiteValue">24 h — fully recovered</span>
     </div>
-    <input type="range" id="timeSlider" min="0" max="24" step="0.25" value="24">
+    <input type="range" id="timeSlider" min="0" max="24" step="0.5" value="24">
     <div class="rangeLabels"><span>0 min</span><span>12 h</span><span>24 h</span></div>
   </div>
-  <button id="replayBtn">Replay</button>
+  <button id="replayBtn">Give me a fresh bar</button>
 </div>
 
 <div id="finalLine">The chocolate didn't change. Your brain's response did.</div>
@@ -578,14 +457,16 @@
 
 <div id="flash"></div>
 <div id="dragPiece"></div>
-<div id="hint" class="show">open the packet first</div>
+<div id="hint" class="show">tap the packet to open it</div>
 
 <script>
 (function(){
   const bar = document.getElementById('bar');
   const faceWrap = document.getElementById('faceWrap');
+  const faceImg = document.getElementById('faceImg');
+  const speech = document.getElementById('speech');
   const brain = document.getElementById('brain');
-  const brainGlow = brain.querySelector('.brain-glow');
+  const brainImg = document.getElementById('brainImg');
   const brainGlowVal = document.getElementById('brainGlowVal');
   const mouthTarget = document.getElementById('mouthTarget');
   const biteCountEl = document.getElementById('biteCount');
@@ -597,52 +478,109 @@
   const hint = document.getElementById('hint');
   const flash = document.getElementById('flash');
   const packet = document.getElementById('packet');
+  const packetImg = document.getElementById('packetImg');
   const dragPiece = document.getElementById('dragPiece');
+  const clockHand = document.getElementById('clockHand');
+  const timeSlider = document.getElementById('timeSlider');
+  const firstBiteValue = document.getElementById('firstBiteValue');
+  const brainGlowEl = document.getElementById('brainGlowVal');
 
   const DECAY_K = 0.51;
   const TOTAL_SEGMENTS = 10;
+  const POSES = ['idle','blink','anticipating','open','chew','delight','bored','sick'];
+  const BRAIN_POSES = ['awake','content','dim','asleep','poked','confused'];
+
+  let gender = 'girl';
+  let currentPose = 'idle';
+  let currentBrainPose = 'awake';
 
   let state = {
     bitesTaken: 0,
     segmentsLeft: TOTAL_SEGMENTS,
-    mode: 'fresh',
     timeSince: 24,
     firstBite: 100,
-    baseK: DECAY_K,
+    packetOpened: false,
     drag: null,
-    usedSlider: false,
     isDragging: false,
-    packetOpened: false
+    usedSlider: false,
+    lastX: 0,
+    lastTime: 0,
+    velX: 0
   };
 
-  // ---- Packet opening (NO reward, NO bite, NO narration change) ----
-  packet.addEventListener('pointerdown', function(e){
+  // Preload SVGs
+  function preload(){
+    ['girl','boy'].forEach(g=>POSES.forEach(p=>{ const i=new Image(); i.src=`${g}-${p}.svg`; }));
+    BRAIN_POSES.forEach(p=>{ const i=new Image(); i.src=`brain-${p}.svg`; });
+    ['packet','packet-torn','chocolate','lemon','clock-hand'].forEach(n=>{ const i=new Image(); i.src=`${n}.svg`; });
+  }
+  preload();
+
+  // ---- Pose swapping ----
+  function setPose(pose){
+    if(currentPose === pose) return;
+    currentPose = pose;
+    faceImg.classList.add('swapping');
+    setTimeout(()=>{
+      faceImg.src = `${gender}-${pose}.svg`;
+      faceImg.classList.remove('swapping');
+    }, 90);
+  }
+  function setBrainPose(pose){
+    if(currentBrainPose === pose) return;
+    currentBrainPose = pose;
+    brainImg.classList.add('swapping');
+    setTimeout(()=>{
+      brainImg.src = `brain-${pose}.svg`;
+      brainImg.classList.remove('swapping');
+    }, 90);
+  }
+
+  // ---- Speech bubble ----
+  let speechTimer;
+  function say(text, ms=1500){
+    speech.textContent = text;
+    speech.classList.add('show');
+    clearTimeout(speechTimer);
+    speechTimer = setTimeout(()=>speech.classList.remove('show'), ms);
+  }
+
+  // ---- Brain state from reward ----
+  function updateBrainForReward(reward){
+    brainGlowEl.textContent = Math.round(reward) + '%';
+    let pose;
+    if(reward > 70) pose = 'awake';
+    else if(reward > 45) pose = 'content';
+    else if(reward > 18) pose = 'dim';
+    else pose = 'asleep';
+    setBrainPose(pose);
+    if(pose === 'asleep') brain.classList.add('dim');
+    else brain.classList.remove('dim');
+  }
+
+  // ---- Packet opening (NO bite, NO reward) ----
+  packet.addEventListener('pointerdown', (e)=>{
     if(state.packetOpened) return;
     e.preventDefault();
     state.packetOpened = true;
     packet.classList.add('tearing');
-
-    // excited face only — not a bite
-    faceWrap.classList.remove('bored','anticipating','delight','chew','munching','open');
-    faceWrap.classList.add('excited');
+    setPose('anticipating');
+    say('Ooh!', 900);
     setTimeout(()=>{
-      faceWrap.classList.remove('excited');
-      faceWrap.classList.add('anticipating');
-    }, 900);
-
-    // tear completes
-    setTimeout(()=>{
-      packet.classList.add('opened');
-      revealBar();
-      hint.textContent = 'drag a piece to your mouth';
-      hint.classList.add('show');
-    }, 700);
+      packetImg.src = 'packet-torn.svg';
+      setTimeout(()=>{
+        packet.classList.add('opened');
+        revealBar();
+        hint.textContent = 'drag a piece to your mouth';
+        hint.classList.add('show');
+        setPose('idle');
+      }, 350);
+    }, 420);
   });
 
   function revealBar(){
     bar.classList.add('revealed');
     buildBar();
-    narrLabel.textContent = 'Your brain, right now';
     narrText.textContent = 'Take a piece. Drag it to your mouth.';
   }
 
@@ -664,11 +602,10 @@
   }
   function currentReward(){
     const n = state.bitesTaken + 1;
-    return Math.max(0.5, rewardForBite(n, state.firstBite, state.baseK));
+    return Math.max(1, rewardForBite(n, state.firstBite, DECAY_K));
   }
   function recovery(hours){
-    const tau = 4;
-    return 100 * (1 - Math.exp(-hours / tau));
+    return 100 * (1 - Math.exp(-hours / 4));
   }
 
   function mouthCenter(){
@@ -682,18 +619,20 @@
     if(seg.classList.contains('eaten')) return;
     e.preventDefault();
     state.isDragging = true;
-    faceWrap.classList.remove('blink');
-
-    const rect = seg.getBoundingClientRect();
-    const offsetX = e.clientX - rect.left;
-    const offsetY = e.clientY - rect.top;
+    state.lastX = e.clientX;
+    state.lastTime = performance.now();
+    state.velX = 0;
 
     seg.style.opacity = '0';
     dragPiece.classList.add('show');
     dragPiece.style.left = e.clientX + 'px';
     dragPiece.style.top = e.clientY + 'px';
+    dragPiece.style.transform = 'translate(-50%,-50%) scale(1.1) rotate(0deg)';
 
-    state.drag = {el: seg, offsetX, offsetY, rect};
+    faceWrap.classList.add('squash');
+    setTimeout(()=>faceWrap.classList.remove('squash'), 150);
+
+    state.drag = {el: seg};
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
@@ -702,16 +641,23 @@
 
   function onPointerMove(e){
     if(!state.drag) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - state.lastTime);
+    const dx = e.clientX - state.lastX;
+    state.velX = dx / dt * 16;
+    state.lastX = e.clientX;
+    state.lastTime = now;
+    const tilt = Math.max(-18, Math.min(18, state.velX * 1.4));
     dragPiece.style.left = e.clientX + 'px';
     dragPiece.style.top = e.clientY + 'px';
+    dragPiece.style.transform = `translate(-50%,-50%) scale(1.1) rotate(${tilt}deg)`;
 
     const mc = mouthCenter();
     const dist = Math.hypot(e.clientX - mc.x, e.clientY - mc.y);
-    if(dist < mc.w * 0.78){
-      faceWrap.classList.add('open');
-      faceWrap.classList.remove('talking');
-    } else {
-      faceWrap.classList.remove('open');
+    if(dist < mc.w * 0.72){
+      setPose('open');
+    } else if(currentPose === 'open'){
+      setPose('anticipating');
     }
   }
 
@@ -724,51 +670,56 @@
     const d = state.drag;
     const mc = mouthCenter();
     const dist = Math.hypot(e.clientX - mc.x, e.clientY - mc.y);
-    const threshold = Math.max(mc.w, mc.h) * 0.62;
+    const threshold = Math.max(mc.w, mc.h) * 0.6;
 
     dragPiece.classList.remove('show');
 
     if(dist < threshold){
       d.el.classList.add('eaten');
-      consumeBite(d.el);
+      consumeBite();
     } else {
       d.el.style.opacity = '1';
-      faceWrap.classList.remove('open');
+      setPose('idle');
     }
     state.drag = null;
     state.isDragging = false;
   }
 
-  function consumeBite(el){
+  function consumeBite(){
     state.segmentsLeft--;
     const reward = currentReward();
     state.bitesTaken++;
     biteCountEl.textContent = state.bitesTaken;
     pleasureNowEl.textContent = Math.round(reward);
 
-    faceWrap.classList.remove('bored','anticipating','delight','chew','munching','talking','excited');
-    faceWrap.classList.add('open','munching');
-    setTimeout(()=>faceWrap.classList.add('chew'), 100);
+    setPose('open');
     setTimeout(()=>{
-      faceWrap.classList.remove('open','chew','munching');
-      if(reward > 55) faceWrap.classList.add('delight');
-      else if(reward <= 25) faceWrap.classList.add('bored');
-    }, 560);
+      setPose('chew');
+      setTimeout(()=>{
+        if(reward > 55) setPose('delight');
+        else if(reward > 25) setPose('idle');
+        else if(reward > 8) setPose('bored');
+        else setPose('sick');
+      }, 360);
+    }, 150);
 
     const mc = mouthCenter();
     fireBurst(mc.x, mc.y, reward);
     floatNumber(mc.x, mc.y - 30, reward);
     doFlash(reward);
-    updateBrain(reward);
+    updateBrainForReward(reward);
     updateNarration(reward);
+
+    if(reward > 70) say('Mmm!!', 1100);
+    else if(reward > 40) say('mmm', 900);
+    else if(reward > 18) say('...ok', 800);
+    else say('meh...', 800);
 
     if(state.bitesTaken === 1){
       hint.classList.remove('show');
-      if(state.usedSlider) finalLine.classList.add('visible');
     }
-
     if(state.segmentsLeft <= 0){
-      setTimeout(showReplay, 900);
+      setTimeout(showReplay, 950);
     }
   }
 
@@ -824,16 +775,6 @@
     });
   }
 
-  function updateBrain(reward){
-    brainGlowVal.textContent = Math.round(reward) + '%';
-    brainGlow.style.setProperty('--glow', (reward/100).toFixed(2));
-    brain.classList.remove('happy','dim','sad');
-    if(reward > 55) brain.classList.add('happy');
-    else if(reward > 22) brain.classList.add('');
-    else if(reward > 8) brain.classList.add('dim');
-    else brain.classList.add('dim','sad');
-  }
-
   function updateNarration(reward){
     narrText.classList.add('swap');
     setTimeout(()=>{
@@ -854,68 +795,101 @@
     }, 320);
   }
 
-  // ---- Replay ----
-  function showReplay(){ replayPanel.classList.add('visible'); }
+  // ---- Toy 2: Recovery Clock ----
+  function updateClockAndBrain(hours){
+    // Clock hand: 0h = 0deg, 24h = 360deg
+    const deg = (hours / 24) * 360;
+    clockHand.style.transform = `translate(-50%,0) rotate(${deg}deg)`;
+    const rec = recovery(hours);
+    firstBiteValue.textContent = hours >= 23.5
+      ? '24 h — fully recovered'
+      : `${hours} h — first bite ~${Math.round(rec)}`;
+    // Live brain wakes up as you drag clock
+    updateBrainForReward(rec);
+    state.firstBite = Math.max(15, rec);
+  }
 
-  document.getElementById('modeFresh').addEventListener('click', function(){
-    state.mode = 'fresh';
-    this.classList.add('active');
-    document.getElementById('modeSame').classList.remove('active');
-    applyMode();
-  });
-  document.getElementById('modeSame').addEventListener('click', function(){
-    state.mode = 'same';
-    this.classList.add('active');
-    document.getElementById('modeFresh').classList.remove('active');
-    applyMode();
-  });
-
-  const timeSlider = document.getElementById('timeSlider');
-  const firstBiteValue = document.getElementById('firstBiteValue');
   timeSlider.addEventListener('input', function(){
     state.timeSince = parseFloat(this.value);
     state.usedSlider = true;
-    applyMode();
+    updateClockAndBrain(state.timeSince);
+    if(state.timeSince >= 12 && currentPose !== 'open') setPose('delight');
+    else if(state.timeSince < 6 && currentPose !== 'open') setPose('bored');
     if(state.bitesTaken >= 1) finalLine.classList.add('visible');
   });
 
-  function applyMode(){
-    if(state.mode === 'fresh'){
-      state.firstBite = 100;
-      state.baseK = DECAY_K;
-      firstBiteValue.textContent = 100;
-    } else {
-      const rec = recovery(state.timeSince);
-      state.firstBite = Math.max(15, rec*0.35 + 15);
-      state.baseK = DECAY_K;
-      firstBiteValue.textContent = Math.round(state.firstBite);
-    }
+  function showReplay(){
+    replayPanel.classList.add('visible');
+    // Start clock at 24h so user can drag it backwards/forwards
+    updateClockAndBrain(state.timeSince);
   }
 
-  document.getElementById('replayBtn').addEventListener('click', resetAll);
+  document.getElementById('replayBtn').addEventListener('click', ()=>{
+    resetAll();
+  });
 
   function resetAll(){
     state.bitesTaken = 0;
     state.segmentsLeft = TOTAL_SEGMENTS;
     state.packetOpened = false;
+    state.timeSince = parseFloat(timeSlider.value);
+    state.firstBite = Math.max(15, recovery(state.timeSince));
     biteCountEl.textContent = '0';
     pleasureNowEl.textContent = '—';
-    brainGlowVal.textContent = '100%';
-    brainGlow.style.setProperty('--glow','1');
-    brain.classList.remove('happy','dim','sad');
-    faceWrap.classList.remove('bored','delight','open','chew','munching','talking','excited');
-    faceWrap.classList.add('anticipating');
     replayPanel.classList.remove('visible');
     bar.classList.remove('revealed');
     packet.classList.remove('opened','tearing');
+    packetImg.src = 'packet.svg';
+    faceWrap.classList.remove('squash','stretch','poked');
     narrLabel.classList.remove('after');
-    narrText.textContent = 'Open the packet first — click or drag the tear strip.';
-    hint.textContent = 'open the packet first';
+    narrText.textContent = 'Tap the packet to open it.';
+    hint.textContent = 'tap the packet to open it';
     hint.classList.add('show');
-    applyMode();
+    currentPose = '';
+    setPose('idle');
+    updateBrainForReward(state.firstBite);
+    clockHand.style.transform = `translate(-50%,0) rotate(${(state.timeSince/24)*360}deg)`;
   }
 
-  // ---- Science ----
+  // ---- Poke the face ----
+  faceWrap.addEventListener('click', (e)=>{
+    if(state.isDragging) return;
+    faceWrap.classList.remove('poked');
+    void faceWrap.offsetWidth;
+    faceWrap.classList.add('poked');
+    setTimeout(()=>faceWrap.classList.remove('poked'), 600);
+    const reactions = ['Hehe!','Boop!','Don\'t poke me!','Again?',':3'];
+    say(reactions[Math.floor(Math.random()*reactions.length)], 900);
+  });
+
+  // ---- Poke the brain ----
+  brain.addEventListener('click', ()=>{
+    brain.classList.add('poked');
+    setBrainPose('poked');
+    say('hey! that\'s my job', 1100);
+    setTimeout(()=>{
+      brain.classList.remove('poked');
+      // return to what reward dictates
+      const r = state.bitesTaken > 0 ? currentReward() : state.firstBite;
+      updateBrainForReward(r);
+    }, 850);
+  });
+
+  // ---- Gender toggle ----
+  document.getElementById('girlBtn').addEventListener('click', function(){
+    this.classList.add('active');
+    document.getElementById('boyBtn').classList.remove('active');
+    gender = 'girl';
+    faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
+  });
+  document.getElementById('boyBtn').addEventListener('click', function(){
+    this.classList.add('active');
+    document.getElementById('girlBtn').classList.remove('active');
+    gender = 'boy';
+    faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
+  });
+
+  // ---- Science panel ----
   const sciBtn = document.getElementById('scienceBtn');
   const sciPanel = document.getElementById('sciencePanel');
   sciBtn.addEventListener('click', ()=>{
@@ -954,38 +928,21 @@
   });
   renderSci();
 
-  // ---- Character toggle ----
-  const girlBtn = document.getElementById('girlBtn');
-  const boyBtn = document.getElementById('boyBtn');
-  const hairGirl = document.getElementById('hairGirl');
-  const hairBoy = document.getElementById('hairBoy');
-  girlBtn.addEventListener('click', ()=>{
-    girlBtn.classList.add('active'); boyBtn.classList.remove('active');
-    hairGirl.style.display = ''; hairBoy.style.display = 'none';
-  });
-  boyBtn.addEventListener('click', ()=>{
-    boyBtn.classList.add('active'); girlBtn.classList.remove('active');
-    hairBoy.style.display = ''; hairGirl.style.display = 'none';
-  });
-
-  // ---- Blink loop ----
+  // ---- Idle blink loop ----
   setInterval(()=>{
     if(state.isDragging) return;
-    if(faceWrap.classList.contains('munching')) return;
-    if(faceWrap.classList.contains('delight')) return;
-    if(faceWrap.classList.contains('talking')) return;
-    if(faceWrap.classList.contains('excited')) return;
-    faceWrap.classList.add('blink');
-    setTimeout(()=>faceWrap.classList.remove('blink'), 130);
-  }, 4400);
+    if(state.bitesTaken > 0 && currentPose !== 'idle' && currentPose !== 'anticipating') return;
+    if(!state.packetOpened) return;
+    const prev = currentPose;
+    setPose('blink');
+    setTimeout(()=>{
+      if(currentPose === 'blink') setPose(prev === 'blink' ? 'idle' : prev);
+    }, 130);
+  }, 4200);
 
-  setInterval(()=>{
-    if(state.bitesTaken === 0 && !faceWrap.classList.contains('open') && !state.isDragging && state.packetOpened && !faceWrap.classList.contains('excited')){
-      faceWrap.classList.add('anticipating');
-    }
-  }, 3000);
-
-  applyMode();
+  // initial brain state
+  updateBrainForReward(100);
+  setPose('idle');
 })();
 </script>
 </body>
