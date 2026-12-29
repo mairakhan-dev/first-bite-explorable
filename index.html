@@ -10,11 +10,7 @@
     --choc:#5a3a22; --choc-dark:#3d2414; --choc-light:#7a5433;
     --cream:#f3e7d7; --cream-dim:#b9a88f;
     --warm:#ffb45e; --accent:#d9915b;
-    --lemon:#ffe04a;
-    --berry:#ff6b8a;
-    --broc:#6fbf4a;
-    --ice:#a8dcff;
-    --coffee:#a9744f;
+    --lemon:#ffe04a; --berry:#ff6b8a; --broc:#6fbf4a; --ice:#a8dcff; --coffee:#a9744f;
     --ink:#2b1a0e;
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -70,7 +66,7 @@
     display:flex;align-items:flex-start;justify-content:space-between;
     gap:10px;
     margin-top:clamp(10px,2vh,18px);
-    min-height:400px;
+    min-height:390px;
     opacity:0;animation:fadeUp .9s ease .35s forwards;
     touch-action:none;
   }
@@ -113,101 +109,81 @@
     z-index:6;pointer-events:none;
   }
 
-  /* ---------- CENTER COLUMN: PACKET, BAR, FOOD TRAY ---------- */
+  /* ---------- CENTER: GIFT BOX + PLATE ---------- */
   #centerCol{
     position:relative;flex:1 1 auto;
-    display:flex;flex-direction:column;align-items:center;gap:12px;
-    max-width:320px;min-width:220px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;max-width:340px;min-width:220px;
+    min-height:340px;position:relative;
   }
 
-  #packet{
-    position:relative;width:100%;
+  #giftBox{
+    position:relative;width:170px;height:170px;
     cursor:pointer;user-select:none;
-    transition:transform .5s cubic-bezier(.3,1.1,.4,1),opacity .5s ease;
-    animation:packetBob 3s ease-in-out infinite;
-  }
-  @keyframes packetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  #packet.opened{transform:translateY(-10px) scale(.9);opacity:0;pointer-events:none;animation:none;position:absolute;top:0;left:0;right:0}
-  #packetImg{width:100%;height:auto;display:block;pointer-events:none;user-select:none;
-    filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
-  #packet.tearing #packetImg{animation:tearShake .45s ease-in-out}
-  @keyframes tearShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
-
-  #bar{
-    position:relative;width:100%;aspect-ratio:5/2.6;
-    display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);
-    gap:7px;padding:12px;
-    background:linear-gradient(145deg,#2b1a0e,#1f1108);
-    border-radius:16px;
-    box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);
-    opacity:0;transform:translateY(20px) scale(.9);
-    transition:opacity .6s ease,transform .6s cubic-bezier(.3,1.2,.4,1);
-    pointer-events:none;
-  }
-  #bar.revealed{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
-
-  .segment{
-    position:relative;border-radius:7px;
-    cursor:grab;
-    transition:transform .16s ease,filter .2s ease,opacity .3s ease;
-    -webkit-tap-highlight-color:transparent;
-    touch-action:none;user-select:none;
-    background:url('chocolate.svg') center/contain no-repeat;
-    filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));
-  }
-  .segment:hover:not(.eaten){filter:brightness(1.15) drop-shadow(0 4px 6px rgba(0,0,0,.5));transform:scale(1.08) rotate(-2deg)}
-  .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0}
-
-  /* ---------- FOOD TRAY (Toy 3: multiple foods side by side) ---------- */
-  #foodTray{
-    width:100%;
-    display:grid;grid-template-columns:repeat(5,1fr);
-    gap:8px;margin-top:4px;
-    padding:10px;
-    background:rgba(255,255,255,.04);
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:14px;
-    opacity:0;transform:translateY(12px);
-    transition:opacity .5s ease,transform .5s ease;
-    pointer-events:none;
-  }
-  #foodTray.visible{opacity:1;transform:translateY(0);pointer-events:auto}
-
-  .food{
-    position:relative;
-    aspect-ratio:1/1;
-    border-radius:10px;
-    cursor:grab;
     display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.03);
-    border:1px solid rgba(255,255,255,.08);
-    transition:transform .18s ease,background .2s ease,border-color .2s ease;
-    touch-action:none;user-select:none;
-    -webkit-tap-highlight-color:transparent;
+    animation:giftBob 2.6s ease-in-out infinite;
+    transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .4s ease;
+    touch-action:none;
   }
-  .food:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);transform:translateY(-2px) scale(1.04)}
-  .food.active{border-color:var(--warm);background:rgba(255,180,94,.12)}
-  .food.depleted{opacity:.28;pointer-events:none;filter:grayscale(.7)}
-  .food svg{width:78%;height:78%;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));transition:transform .2s ease}
-  .food:hover svg{transform:scale(1.08) rotate(-4deg)}
-  .food .foodLabel{
-    position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);
-    font-family:Helvetica,Arial,sans-serif;font-size:.5rem;letter-spacing:.08em;
-    text-transform:uppercase;color:var(--cream-dim);white-space:nowrap;pointer-events:none;
-    opacity:.75;
-  }
-  .food.active .foodLabel{color:var(--warm);opacity:1}
+  @keyframes giftBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+  #giftBox.opening{animation:giftShake .5s ease-in-out}
+  @keyframes giftShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(6deg) scale(1.05)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
+  #giftBox.hidden{display:none}
 
-  /* Food-specific hover glow */
-  .food[data-food="lemon"]:hover{box-shadow:0 0 18px -4px rgba(255,224,74,.4)}
-  .food[data-food="strawberry"]:hover{box-shadow:0 0 18px -4px rgba(255,107,138,.4)}
-  .food[data-food="broccoli"]:hover{box-shadow:0 0 18px -4px rgba(111,191,74,.4)}
-  .food[data-food="icecream"]:hover{box-shadow:0 0 18px -4px rgba(168,220,255,.4)}
-  .food[data-food="coffee"]:hover{box-shadow:0 0 18px -4px rgba(169,116,79,.4)}
+  #giftSvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+  #giftBox .ribbon{transition:transform .5s cubic-bezier(.3,1.3,.4,1),opacity .4s ease;transform-origin:50% 50%}
+  #giftBox.untied .ribbon{transform:translateY(-80px) rotate(25deg);opacity:0}
+  #giftBox .lid{transition:transform .5s cubic-bezier(.3,1.3,.4,1);transform-origin:50% 100%}
+  #giftBox.opened .lid{transform:translateY(-90px) rotate(-14deg);opacity:0}
+  #giftBox .box-body{transition:transform .4s ease,opacity .4s ease}
+  #giftBox.opened .box-body{transform:scale(.85);opacity:0}
+
+  /* PLATE with the revealed food */
+  #plate{
+    position:relative;
+    width:150px;height:130px;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:scale(.4) translateY(20px);
+    transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.4,.5,1);
+    pointer-events:none;
+    cursor:grab;touch-action:none;user-select:none;
+  }
+  #plate.show{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+  #plate.eaten{opacity:0;transform:scale(.1) rotate(20deg);pointer-events:none}
+  #plateHalo{
+    position:absolute;inset:-6px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,180,94,.28),transparent 68%);
+    animation:haloPulse 2s ease-in-out infinite;pointer-events:none;
+  }
+  @keyframes haloPulse{0%,100%{opacity:.3;transform:scale(.95)}50%{opacity:.8;transform:scale(1.08)}}
+  #plateFood{
+    width:104px;height:104px;display:flex;align-items:center;justify-content:center;
+    pointer-events:none;transition:transform .2s ease;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));
+    animation:foodWiggle 2.4s ease-in-out infinite;
+  }
+  @keyframes foodWiggle{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-4px)}}
+  #plate:hover #plateFood{transform:scale(1.1) rotate(-4deg);animation:none}
+  #plateFood img,#plateFood svg{width:100%;height:100%;pointer-events:none}
+  #plateName{
+    position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;font-size:.62rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--warm);white-space:nowrap;
+    opacity:0;transition:opacity .4s ease .2s;
+  }
+  #plate.show #plateName{opacity:1}
+
+  #mysteryText{
+    position:absolute;top:0;left:50%;transform:translate(-50%,-120%);
+    font-family:Georgia,serif;font-size:1.1rem;font-style:italic;color:var(--warm);
+    white-space:nowrap;opacity:0;transition:opacity .3s ease;
+    text-shadow:0 2px 8px rgba(0,0,0,.6);
+  }
+  #mysteryText.show{opacity:1}
 
   #dragPiece{
     position:fixed;z-index:85;pointer-events:none;
-    width:70px;height:70px;
+    width:80px;height:80px;
     display:flex;align-items:center;justify-content:center;
     filter:drop-shadow(0 14px 20px rgba(0,0,0,.65));
     opacity:0;
@@ -215,7 +191,7 @@
     transition:opacity .12s ease;
   }
   #dragPiece.show{opacity:1}
-  #dragPiece svg{width:100%;height:100%}
+  #dragPiece img,#dragPiece svg{width:100%;height:100%}
 
   /* ---------- BRAIN ---------- */
   #brain{
@@ -270,14 +246,14 @@
 
   /* ---------- Narration ---------- */
   #narration{
-    width:min(94vw,700px);min-height:84px;margin-top:clamp(26px,3.5vh,36px);
+    width:min(94vw,700px);min-height:84px;margin-top:clamp(28px,3.5vh,38px);
     padding:14px 18px;background:rgba(255,255,255,.045);
     border:1px solid rgba(255,255,255,.08);border-radius:14px;
     text-align:center;display:flex;flex-direction:column;justify-content:center;
     gap:6px;opacity:0;animation:fadeUp .9s ease .45s forwards;
     transition:border-color .4s ease,background .4s ease;
   }
-  #narration.lemonGlow{border-color:rgba(255,224,74,.5);background:rgba(255,224,74,.08)}
+  #narration.revealGlow{border-color:rgba(255,224,74,.5);background:rgba(255,224,74,.08)}
   #narrLabel{font-family:Helvetica,Arial,sans-serif;font-size:.62rem;
     letter-spacing:.22em;text-transform:uppercase;color:var(--accent);transition:color .3s ease;}
   #narrLabel.after{color:var(--warm)}
@@ -286,7 +262,7 @@
     transition:opacity .4s ease,transform .4s ease}
   #narrText.swap{opacity:0;transform:translateY(6px)}
 
-  /* ---------- Replay / Recovery ---------- */
+  /* ---------- Replay ---------- */
   #replayPanel{
     width:min(94vw,600px);margin-top:clamp(18px,3.5vh,32px);
     padding:clamp(18px,4vw,28px);background:rgba(255,255,255,.04);
@@ -335,14 +311,11 @@
     font-family:Helvetica,Arial,sans-serif;font-size:.66rem;color:rgba(185,168,143,.7)}
 
   .btnRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  #replayBtn, #overfeedBtn{padding:12px 28px;border-radius:999px;
+  #replayBtn{padding:12px 28px;border-radius:999px;
     font-family:Helvetica,Arial,sans-serif;font-size:.84rem;font-weight:700;
-    letter-spacing:.05em;cursor:pointer;transition:all .2s ease;}
-  #replayBtn{border:none;background:var(--warm);color:#2b1a0e;box-shadow:0 6px 18px -6px rgba(255,180,94,.5)}
+    letter-spacing:.05em;cursor:pointer;transition:all .2s ease;
+    border:none;background:var(--warm);color:#2b1a0e;box-shadow:0 6px 18px -6px rgba(255,180,94,.5)}
   #replayBtn:hover{background:#ffc57e;transform:translateY(-2px)}
-  #overfeedBtn{border:1px dashed rgba(255,255,255,.25);background:transparent;color:var(--cream-dim);font-weight:400}
-  #overfeedBtn:hover{border-color:#ff7d6b;color:#ff9d8f}
-  #overfeedBtn.active{background:#ff7d6b;color:#1a0f08;border-style:solid;font-weight:700}
 
   #finalLine{margin-top:clamp(18px,3.5vh,30px);font-size:clamp(.95rem,2.6vw,1.1rem);
     font-style:italic;color:var(--warm);text-align:center;opacity:0;transform:translateY(8px);
@@ -420,7 +393,7 @@
     border:1px solid rgba(255,180,94,.4);color:var(--warm);
     font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.05em;
     z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease;
-    animation:hintPulse 2s ease-in-out infinite;
+    animation:hintPulse 2s ease-in-out infinite;text-align:center;max-width:90vw;
   }
   #hint.show{opacity:1}
   @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,94,.3)}
@@ -432,8 +405,7 @@
     #brain{width:90px;height:105px;margin-top:0}
     #brainImg{width:74px;height:74px}
     #brainLabel{font-size:.42rem}
-    #centerCol{order:3;flex-basis:100%;max-width:340px}
-    #foodTray{margin-bottom:8px}
+    #centerCol{order:3;flex-basis:100%;max-width:340px;min-height:260px}
   }
 </style>
 </head>
@@ -469,11 +441,34 @@
   </div>
 
   <div id="centerCol">
-    <div id="packet">
-      <img id="packetImg" src="packet.svg" alt="chocolate packet" draggable="false">
+    <div id="giftBox">
+      <svg id="giftSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- box body -->
+        <g class="box-body">
+          <rect x="34" y="92" width="132" height="88" rx="10" fill="#d9915b" stroke="#2b1a0e" stroke-width="5"/>
+          <rect x="34" y="92" width="132" height="22" fill="#c77d47" stroke="#2b1a0e" stroke-width="5"/>
+          <!-- vertical ribbon -->
+          <rect x="90" y="92" width="20" height="88" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
+        </g>
+        <!-- lid -->
+        <g class="lid">
+          <rect x="26" y="70" width="148" height="32" rx="8" fill="#e6a26b" stroke="#2b1a0e" stroke-width="5"/>
+          <rect x="90" y="70" width="20" height="32" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
+        </g>
+        <!-- bow/ribbon bow -->
+        <g class="ribbon">
+          <path d="M100 68 C78 40 52 48 58 70 C64 86 86 82 100 68 Z" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
+          <path d="M100 68 C122 40 148 48 142 70 C136 86 114 82 100 68 Z" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
+          <circle cx="100" cy="68" r="10" fill="#ff8fa6" stroke="#2b1a0e" stroke-width="4"/>
+        </g>
+      </svg>
     </div>
-    <div id="bar"></div>
-    <div id="foodTray"></div>
+    <div id="mysteryText">mystery food…</div>
+    <div id="plate">
+      <div id="plateHalo"></div>
+      <div id="plateFood"></div>
+      <div id="plateName"></div>
+    </div>
   </div>
 
   <div id="brain">
@@ -484,11 +479,11 @@
 
 <div id="narration">
   <div id="narrLabel">Your brain, right now</div>
-  <div id="narrText">Tap the packet to open it.</div>
+  <div id="narrText">Tap the mystery gift box to see what's inside.</div>
 </div>
 
 <div id="replayPanel">
-  <div id="replayLine">The chocolate was the same every time. What changed?</div>
+  <div id="replayLine">The food was the same every time. What changed?</div>
   <div id="clockWrap">
     <div id="clockFace"></div>
     <img id="clockHand" src="clock-hand.svg" alt="" draggable="false">
@@ -503,7 +498,6 @@
   </div>
   <div class="btnRow">
     <button id="replayBtn">Reset everything</button>
-    <button id="overfeedBtn">Toy 4: Overfeed</button>
   </div>
 </div>
 
@@ -520,7 +514,7 @@
     <div class="sci-brain"><div class="glow"></div></div>
     <div class="sci-response"><div id="sciBarFill"></div></div>
   </div>
-  <div id="sciLine">Every bite sends the same signal: "chocolate!"</div>
+  <div id="sciLine">Every bite sends the same signal: "food!"</div>
   <div class="sci-nav">
     <button id="sciPrev">← Back</button>
     <span id="sciStep">1 / 4</span>
@@ -530,11 +524,10 @@
 
 <div id="flash"></div>
 <div id="dragPiece"></div>
-<div id="hint" class="show">tap the packet to open it</div>
+<div id="hint" class="show">tap the mystery box to reveal a food</div>
 
 <script>
 (function(){
-  const bar = document.getElementById('bar');
   const faceWrap = document.getElementById('faceWrap');
   const faceImg = document.getElementById('faceImg');
   const speech = document.getElementById('speech');
@@ -552,90 +545,114 @@
   const finalLine = document.getElementById('finalLine');
   const hint = document.getElementById('hint');
   const flash = document.getElementById('flash');
-  const packet = document.getElementById('packet');
-  const packetImg = document.getElementById('packetImg');
   const dragPiece = document.getElementById('dragPiece');
   const clockHand = document.getElementById('clockHand');
   const timeSlider = document.getElementById('timeSlider');
   const firstBiteValue = document.getElementById('firstBiteValue');
-  const foodTray = document.getElementById('foodTray');
-  const overfeedBtn = document.getElementById('overfeedBtn');
+  const giftBox = document.getElementById('giftBox');
+  const plate = document.getElementById('plate');
+  const plateFood = document.getElementById('plateFood');
+  const plateName = document.getElementById('plateName');
+  const mysteryText = document.getElementById('mysteryText');
 
   const POSES = ['idle','blink','anticipating','open','chew','delight','bored','sick'];
   const BRAIN_POSES = ['awake','content','dim','asleep','poked','confused'];
 
-  // Food definitions: each with its own decay curve, peak reward, reaction, and emoji/svg
+  // Foods with fast-to-zero decay + cute lines
   const FOODS = {
     chocolate: {
       name: 'Chocolate',
       peak: 100,
-      decayK: 0.51,
+      decayK: 0.62,
       color: '#7a5433',
-      svg: null, // uses chocolate.svg
-      happyLine: 'Mmm!!',
-      mehLine: 'meh...',
+      svg: null, // use chocolate.svg
+      reactions: {
+        love: ['Mmm!!', 'best thing ever', 'oh YES'],
+        meh: ['ok...', 'still good?', 'hmm'],
+        bored: ["why does it taste... less good?", "I'm over it", 'meh.'],
+        sick: ['too much chocolate...', 'ugh. no more.']
+      },
       hungryText: "That's a strong hit of pleasure. Your brain is paying full attention.",
       boredText: 'Same chocolate. Almost no response. What changed?'
     },
     lemon: {
       name: 'Lemon',
       peak: 92,
-      decayK: 0.75, // sourness satiates even faster
+      decayK: 0.85,
       color: '#ffe04a',
-      svg: null, // uses lemon.svg
-      happyLine: 'WHOA—SOUR!',
-      mehLine: 'too sour...',
+      svg: null, // use lemon.svg
+      reactions: {
+        love: ['WHOA—SOUR!', 'my face is tingling', 'electric!!'],
+        meh: ['ooh sour', 'pucker up', 'still zingy'],
+        bored: ['okay my mouth is tired', 'no more lemon', 'acid overload'],
+        sick: ['my tongue hurts', 'too sourrr', 'ow.']
+      },
       hungryText: 'Bright, sharp, electric. Your mouth wakes up!',
-      boredText: 'Even lemon fades after a few bites.'
+      boredText: 'Even lemon gets old after a few bites.'
     },
     strawberry: {
       name: 'Strawberry',
-      peak: 82,
-      decayK: 0.33, // gentler drop, lasts longer
+      peak: 84,
+      decayK: 0.52,
       color: '#ff6b8a',
       svg: `<svg viewBox="0 0 100 100"><path d="M50 12 C30 12 22 30 24 52 C26 74 42 90 50 92 C58 90 74 74 76 52 C78 30 70 12 50 12 Z" fill="#ff5b78" stroke="#2b1a0e" stroke-width="4"/><path d="M35 12 Q50 2 65 12 Q58 18 50 18 Q42 18 35 12 Z" fill="#4caf50" stroke="#2b1a0e" stroke-width="3"/><g fill="#fff5cc"><circle cx="38" cy="38" r="2"/><circle cx="60" cy="36" r="2"/><circle cx="48" cy="52" r="2"/><circle cx="66" cy="56" r="2"/><circle cx="36" cy="64" r="2"/><circle cx="52" cy="74" r="2"/></g></svg>`,
-      happyLine: 'sweet!!',
-      mehLine: 'ok...',
+      reactions: {
+        love: ['sweet!!', 'so juicy', 'i love berries'],
+        meh: ['mmm berries', 'nice', 'not bad'],
+        bored: ["berries don't hit anymore", 'ok done', 'meh.'],
+        sick: ['too many seeds...', 'blah.']
+      },
       hungryText: 'Sweet and gentle. Your brain likes this one.',
       boredText: 'Strawberry holds on a little longer than chocolate.'
     },
     broccoli: {
       name: 'Broccoli',
-      peak: 55,
-      decayK: 0.14, // hardly satiates at all
+      peak: 58,
+      decayK: 0.24,
       color: '#6fbf4a',
       svg: `<svg viewBox="0 0 100 100"><rect x="42" y="60" width="16" height="30" rx="4" fill="#8bc34a" stroke="#2b1a0e" stroke-width="4"/><circle cx="34" cy="42" r="16" fill="#4caf50" stroke="#2b1a0e" stroke-width="4"/><circle cx="66" cy="42" r="16" fill="#4caf50" stroke="#2b1a0e" stroke-width="4"/><circle cx="50" cy="32" r="18" fill="#66bb6a" stroke="#2b1a0e" stroke-width="4"/></svg>`,
-      happyLine: 'crunchy',
-      mehLine: 'mmm... broccoli',
-      hungryText: 'Not a huge hit — but your brain barely gets bored of it.',
-      boredText: 'Broccoli never hits big, so it never drops hard either.'
+      reactions: {
+        love: ['crunchy!', 'actually good', 'green energy'],
+        meh: ['mmm broccoli', 'healthy...', 'crunch crunch'],
+        bored: ['this is just okay', 'meh. veggies.', 'why am I eating this'],
+        sick: ['no more greens', 'bleh.']
+      },
+      hungryText: "Not a huge hit — but your brain barely gets bored of it.",
+      boredText: "Broccoli never hits big, so it never drops hard either."
     },
     icecream: {
       name: 'Ice cream',
       peak: 100,
-      decayK: 0.42, // huge hit, slower drop
+      decayK: 0.56,
       color: '#a8dcff',
       svg: `<svg viewBox="0 0 100 100"><path d="M35 55 L50 92 L65 55 Z" fill="#d49a5e" stroke="#2b1a0e" stroke-width="4"/><circle cx="50" cy="42" r="22" fill="#fff0f5" stroke="#2b1a0e" stroke-width="4"/><circle cx="40" cy="38" r="12" fill="#ffc0cb" stroke="#2b1a0e" stroke-width="3"/><circle cx="60" cy="38" r="12" fill="#ffd9b3" stroke="#2b1a0e" stroke-width="3"/><circle cx="50" cy="30" r="10" fill="#a8dcff" stroke="#2b1a0e" stroke-width="3"/></svg>`,
-      happyLine: 'COLD SWEET!!',
-      mehLine: 'brain freeze...',
+      reactions: {
+        love: ['COLD SWEET!!', 'brain freeze!!', 'yes yes yes'],
+        meh: ['so creamy', 'mm cold', 'nice'],
+        bored: ['brain freeze...', "too cold now", 'done'],
+        sick: ['my head hurts', 'no more cold', 'ugh.']
+      },
       hungryText: 'Rich, cold, intense — huge hit.',
       boredText: 'Even ice cream eventually loses its shine.'
     },
     coffee: {
       name: 'Coffee',
       peak: 70,
-      decayK: -0.08, // actually rises? No — let's make it a special "gets stronger" curve!
+      decayK: 0.7,
       color: '#a9744f',
       svg: `<svg viewBox="0 0 100 100"><path d="M25 34 H70 V66 Q70 82 52 82 H42 Q25 82 25 66 Z" fill="#6d4c41" stroke="#2b1a0e" stroke-width="4"/><path d="M70 42 Q86 42 86 56 Q86 70 70 70" fill="none" stroke="#2b1a0e" stroke-width="4"/><ellipse cx="47" cy="40" rx="18" ry="6" fill="#8d6e63" stroke="#2b1a0e" stroke-width="3"/></svg>`,
-      happyLine: 'BUZZZ!',
-      mehLine: 'wired...',
-      hungryText: "Coffee's a different signal — it doesn't obey normal satiety.",
-      boredText: "Coffee doesn't fade the same way. Your brain's reward is about the caffeine."
+      reactions: {
+        love: ['BUZZZ!', 'wired!!', 'oh i feel alive'],
+        meh: ['bitter...', 'hmm caffeine', 'okay'],
+        bored: ['jitters...', 'too much coffee', 'my hands are shaking'],
+        sick: ["i think i'm dying", 'palpitations...', 'no more coffee.']
+      },
+      hungryText: "Coffee is its own signal — it doesn't obey normal satiety.",
+      boredText: "Coffee doesn't fade like food. It's a different reward."
     }
   };
 
-  // Each food has its own bite count and its own "bored" state
-  function freshFoodCounts(){
+  function freshCounts(){
     const c = {};
     Object.keys(FOODS).forEach(k=> c[k]=0);
     return c;
@@ -647,31 +664,30 @@
 
   let state = {
     totalBites: 0,
-    foodBites: freshFoodCounts(),
+    foodBites: freshCounts(),
     fullness: 0,
-    packetOpened: false,
-    drag: null,
-    isDragging: false,
     timeSince: 24,
     firstBite: 100,
-    usedSlider: false,
-    overfeedMode: false,
-    activeFood: 'chocolate',
-    chocolateLeft: 10,
-    lastFood: null,
+    isDragging: false,
+    drag: null,
+    currentFood: null,
     lastReward: 100,
-    switchDiscovered: false
+    giftOpen: false,
+    sick: false,
+    switchDiscovered: false,
+    lastFoodEaten: null
   };
 
   function preload(){
     ['girl','boy'].forEach(g=>POSES.forEach(p=>{ const i=new Image(); i.src=`${g}-${p}.svg`; }));
     BRAIN_POSES.forEach(p=>{ const i=new Image(); i.src=`brain-${p}.svg`; });
-    ['packet','packet-torn','chocolate','lemon','clock-hand'].forEach(n=>{ const i=new Image(); i.src=`${n}.svg`; });
+    ['chocolate','lemon','clock-hand'].forEach(n=>{ const i=new Image(); i.src=`${n}.svg`; });
   }
   preload();
 
   // ---- Pose helpers ----
   function setPose(pose){
+    if(state.sick && pose !== 'sick' && pose !== 'idle' && pose !== 'blink') return;
     if(currentPose === pose) return;
     currentPose = pose;
     faceImg.classList.add('swapping');
@@ -697,6 +713,7 @@
     clearTimeout(speechTimer);
     speechTimer = setTimeout(()=>speech.classList.remove('show'), ms);
   }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
   function updateBrainForReward(reward){
     brainGlowVal.textContent = Math.round(reward) + '%';
@@ -709,126 +726,98 @@
     brain.classList.toggle('dim', pose === 'asleep');
   }
 
-  // ---- Packet opening ----
-  packet.addEventListener('pointerdown', (e)=>{
-    if(state.packetOpened) return;
-    e.preventDefault();
-    state.packetOpened = true;
-    packet.classList.add('tearing');
-    setPose('anticipating');
-    say('Ooh!', 900);
-    setTimeout(()=>{
-      packetImg.src = 'packet-torn.svg';
-      setTimeout(()=>{
-        packet.classList.add('opened');
-        revealBar();
-        buildFoodTray();
-        hint.textContent = 'drag a piece to your mouth';
-        hint.classList.add('show');
-        setPose('idle');
-      }, 350);
-    }, 420);
-  });
-
-  function revealBar(){
-    bar.classList.add('revealed');
-    buildBar();
-    narrText.textContent = 'Try the chocolate. Or pick any food below.';
-  }
-
-  function buildBar(){
-    bar.innerHTML = '';
-    for(let i=0;i<10;i++){
-      const seg = document.createElement('div');
-      seg.className = 'segment';
-      seg.dataset.index = i;
-      seg.addEventListener('pointerdown', onChocolateDown);
-      bar.appendChild(seg);
-    }
-  }
-
-  // ---- Build Food Tray ----
-  function buildFoodTray(){
-    foodTray.innerHTML = '';
-    Object.keys(FOODS).forEach(key=>{
-      const f = FOODS[key];
-      const el = document.createElement('div');
-      el.className = 'food' + (key === 'chocolate' ? ' active' : '');
-      el.dataset.food = key;
-      if(key === 'chocolate'){
-        el.innerHTML = `<img src="chocolate.svg" alt="" style="width:78%;height:78%;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))"><div class="foodLabel">${f.name}</div>`;
-      } else if(key === 'lemon'){
-        el.innerHTML = `<img src="lemon.svg" alt="" style="width:78%;height:78%;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))"><div class="foodLabel">${f.name}</div>`;
-      } else {
-        el.innerHTML = f.svg + `<div class="foodLabel">${f.name}</div>`;
-      }
-      el.addEventListener('pointerdown', (e)=> onFoodDown(e, key));
-      foodTray.appendChild(el);
-    });
-    foodTray.classList.add('visible');
-  }
-
-  function updateFoodTrayState(){
-    foodTray.querySelectorAll('.food').forEach(el=>{
-      const key = el.dataset.food;
-      el.classList.toggle('active', key === state.activeFood);
-      if(key === 'chocolate' && state.chocolateLeft <= 0) el.classList.add('depleted');
-    });
-  }
-
-  function setActiveFood(key){
-    state.activeFood = key;
-    updateFoodTrayState();
-  }
-
-  // ---- Reward math ----
+  // ---- Reward ----
   function rewardFor(foodKey, biteNum){
     const f = FOODS[foodKey];
-    // Special: coffee increases slightly before dropping (caffeine buildup)
-    if(foodKey === 'coffee'){
-      return Math.max(30, 60 + biteNum * 12);
-    }
-    const k = f.decayK;
-    const base = f.peak * Math.exp(-k * (biteNum - 1));
-    return Math.max(4, base);
+    const base = f.peak * Math.exp(-f.decayK * (biteNum - 1));
+    return Math.max(2, base);
   }
-
   function recovery(hours){
     return 100 * (1 - Math.exp(-hours / 4));
   }
-
   function mouthCenter(){
     const r = mouthTarget.getBoundingClientRect();
     return {x: r.left + r.width/2, y: r.top + r.height/2, w: r.width, h: r.height};
   }
 
-  // ---- Drag handlers ----
-  function onChocolateDown(e){
-    const seg = e.currentTarget;
-    if(seg.classList.contains('eaten')) return;
-    e.preventDefault();
-    startDrag(e, seg, 'chocolate', seg);
+  // ---- GIFT BOX: tap to reveal a random food ----
+  function pickRandomFood(){
+    // Slight bias toward foods not yet eaten, so player tries variety
+    const keys = Object.keys(FOODS);
+    const untried = keys.filter(k => state.foodBites[k] === 0 && k !== state.currentFood);
+    if(untried.length && Math.random() < 0.7){
+      return pick(untried);
+    }
+    // Otherwise any food except the one currently sitting on the plate
+    const options = keys.filter(k => k !== state.currentFood);
+    return pick(options.length ? options : keys);
   }
 
-  function onFoodDown(e, key){
-    if(state.isDragging) return;
-    if(key === 'chocolate' && state.chocolateLeft <= 0) return;
-    e.preventDefault();
-    setActiveFood(key);
-    const el = e.currentTarget;
-    startDrag(e, el, key, el);
+  function showGiftBox(){
+    giftBox.classList.remove('hidden','opened','untied','opening');
+    plate.classList.remove('show','eaten');
+    state.currentFood = null;
+    state.giftOpen = false;
+    mysteryText.classList.remove('show');
   }
 
-  function startDrag(e, sourceEl, foodKey, visualEl){
+  function openGift(){
+    if(state.giftOpen) return;
+    state.giftOpen = true;
+    giftBox.classList.add('opening');
+    say('what is it??', 900);
+    setPose('anticipating');
+    setTimeout(()=>{
+      giftBox.classList.add('untied');
+      setTimeout(()=>{
+        giftBox.classList.add('opened');
+        setTimeout(()=>{
+          const foodKey = pickRandomFood();
+          state.currentFood = foodKey;
+          revealFood(foodKey);
+        }, 380);
+      }, 280);
+    }, 280);
+  }
+
+  function revealFood(foodKey){
+    const f = FOODS[foodKey];
+    plateFood.innerHTML = f.svg ? f.svg : `<img src="${foodKey}.svg" alt="">`;
+    plateName.textContent = f.name;
+    plateName.style.color = f.color;
+    plate.classList.remove('eaten');
+    plate.classList.add('show');
+    giftBox.classList.add('hidden');
+    mysteryText.textContent = `IT'S ${f.name.toUpperCase()}!`;
+    mysteryText.classList.add('show');
+    setTimeout(()=>mysteryText.classList.remove('show'), 1400);
+
+    say(`${f.name}!`, 1000);
+    narrLabel.className = 'lemon';
+    narrText.textContent = `It's ${f.name.toLowerCase()}! Drag it to your mouth.`;
+    hint.textContent = `drag the ${f.name.toLowerCase()} to your mouth`;
+    hint.classList.add('show');
+  }
+
+  giftBox.addEventListener('pointerdown', (e)=>{
+    if(state.giftOpen) return;
+    e.preventDefault();
+    openGift();
+  });
+
+  // ---- DRAG PLATE FOOD ----
+  plate.addEventListener('pointerdown', (e)=>{
+    if(!state.currentFood || state.isDragging) return;
+    e.preventDefault();
+    startDrag(e, state.currentFood);
+  });
+
+  function startDrag(e, foodKey){
     state.isDragging = true;
-    if(foodKey !== 'chocolate') sourceEl.style.opacity = '0.25';
-    else sourceEl.style.opacity = '0';
+    plate.style.opacity = '0.25';
 
-    dragPiece.innerHTML = foodKey === 'chocolate'
-      ? `<img src="chocolate.svg" style="width:100%;height:100%">`
-      : foodKey === 'lemon'
-        ? `<img src="lemon.svg" style="width:100%;height:100%">`
-        : FOODS[foodKey].svg;
+    const f = FOODS[foodKey];
+    dragPiece.innerHTML = f.svg ? f.svg : `<img src="${foodKey}.svg" alt="">`;
     dragPiece.classList.add('show');
     dragPiece.style.left = e.clientX + 'px';
     dragPiece.style.top = e.clientY + 'px';
@@ -837,7 +826,7 @@
     faceWrap.classList.add('squash');
     setTimeout(()=>faceWrap.classList.remove('squash'), 150);
 
-    state.drag = {sourceEl, foodKey, visualEl, lastX: e.clientX, lastTime: performance.now(), velX: 0};
+    state.drag = {foodKey, lastX: e.clientX, lastTime: performance.now(), velX: 0};
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
@@ -863,7 +852,7 @@
     if(dist < mc.w * 0.72){
       setPose('open');
     } else if(currentPose === 'open'){
-      setPose('anticipating');
+      setPose(state.sick ? 'sick' : 'anticipating');
     }
   }
 
@@ -881,24 +870,27 @@
     dragPiece.classList.remove('show');
 
     if(dist < threshold){
-      if(d.foodKey === 'chocolate'){
-        d.sourceEl.classList.add('eaten');
-        state.chocolateLeft--;
-      } else {
-        d.sourceEl.style.opacity = '';
-      }
+      plate.classList.add('eaten');
       consumeFood(d.foodKey);
     } else {
-      if(d.foodKey === 'chocolate') d.sourceEl.style.opacity = '1';
-      else d.sourceEl.style.opacity = '';
-      setPose('idle');
+      plate.style.opacity = '1';
+      setPose(state.sick ? 'sick' : 'idle');
     }
     state.drag = null;
     state.isDragging = false;
   }
 
+  // ---- CONSUME ----
   function consumeFood(foodKey){
     const f = FOODS[foodKey];
+
+    // If character is sick, clicking them recovers; eating more while sick makes worse
+    if(state.sick){
+      say("no—I can't...", 1100);
+      setTimeout(()=>{ if(!state.currentFood) showGiftBox(); }, 600);
+      return;
+    }
+
     state.foodBites[foodKey]++;
     state.totalBites++;
     biteCountEl.textContent = state.totalBites;
@@ -907,52 +899,52 @@
     state.lastReward = reward;
     pleasureNowEl.textContent = Math.round(reward);
 
-    // Fullness rises with every bite; different foods fill differently
-    const fillRate = foodKey === 'broccoli' ? 6 : foodKey === 'coffee' ? 2 : 9;
+    // Fullness rises with every bite
+    const fillRate = foodKey === 'broccoli' ? 6 : foodKey === 'coffee' ? 2 : 10;
     state.fullness = Math.min(130, state.fullness + fillRate);
     fullnessValEl.textContent = Math.round(state.fullness) + '%';
 
-    // Detect "switch to new food" discovery moment
-    const switchedFood = state.lastFood && state.lastFood !== foodKey;
-    state.lastFood = foodKey;
+    // Detect food-switch discovery
+    const switchedFood = state.lastFoodEaten && state.lastFoodEaten !== foodKey;
+    if(switchedFood && reward > 50 && !state.switchDiscovered){
+      state.switchDiscovered = true;
+      setTimeout(()=>{
+        narrLabel.className = 'lemon';
+        narrText.textContent = `You weren't full. You were just bored of ${FOODS[state.lastFoodEaten].name.toLowerCase()}. That's sensory-specific satiety.`;
+        finalLine.textContent = "You weren't full. You were bored of the same food.";
+        finalLine.classList.add('visible');
+        narration.classList.add('revealGlow');
+      }, 400);
+    }
+    state.lastFoodEaten = foodKey;
 
-    // Face reaction
+    // Reaction
     setPose('open');
     setTimeout(()=>{
       setPose('chew');
       setTimeout(()=>{
-        if(state.overfeedMode && state.fullness > 100){
+        if(state.fullness > 100 || reward < 8){
+          state.sick = true;
           setPose('sick');
-          say('ugh... too full', 1500);
-          narrLabel.textContent = 'Overfed';
+          say(pick(f.reactions.sick), 1600);
           narrLabel.className = 'after';
-          narrText.textContent = "That's what happens when you don't stop. The mechanism has a cost.";
+          narrText.textContent = "Too much. Tap them to help them recover — or leave them be.";
           updateBrainForReward(5);
           return;
         }
-        if(switchedFood && reward > 55){
-          // THE REVEAL — switched to a new food and brain loves it
+        if(reward > 65){
           setPose('delight');
-          say(f.happyLine, 1400);
-          narrLabel.textContent = 'THE REVEAL';
-          narrLabel.className = 'lemon';
-          narrText.textContent = `You weren't full. You were just bored of ${FOODS[state.lastFoodBeforeSwitch || 'chocolate'].name.toLowerCase()}. That's sensory-specific satiety.`;
-          state.switchDiscovered = true;
-          finalLine.textContent = "You weren't full. You were bored of the same food.";
-          finalLine.classList.add('visible');
-          // Restore the last food reference
-        } else if(reward > 65){
-          setPose('delight');
-          say(f.happyLine, 1100);
+          say(pick(f.reactions.love), 1100);
         } else if(reward > 35){
           setPose('idle');
-          say(f.mehLine, 900);
-        } else if(reward > 14){
+          say(pick(f.reactions.meh), 900);
+        } else if(reward > 12){
           setPose('bored');
-          say('...', 800);
+          say(pick(f.reactions.bored), 1100);
         } else {
+          state.sick = true;
           setPose('sick');
-          say(f.mehLine, 1000);
+          say(pick(f.reactions.sick), 1400);
         }
       }, 340);
     }, 140);
@@ -963,13 +955,8 @@
     doFlash(reward);
     updateBrainForReward(reward);
 
-    // Track before switch for the reveal message
-    if(switchedFood && state.lastFoodBeforeSwitch === undefined){
-      // don't care — we'll just use chocolate as default in message
-    }
-
-    // Narration (non-reveal)
-    if(!(switchedFood && reward > 55)){
+    // Narration (if not on reveal)
+    if(!(switchedFood && reward > 50 && state.switchDiscovered)){
       narrText.classList.add('swap');
       setTimeout(()=>{
         if(reward > 65){
@@ -978,7 +965,7 @@
         } else if(reward > 35){
           narrLabel.className = '';
           narrText.textContent = 'Still good — but the signal is already a little quieter.';
-        } else if(reward > 14){
+        } else if(reward > 12){
           narrLabel.className = '';
           narrText.textContent = 'Same food, same taste. Your brain is responding less.';
         } else {
@@ -989,30 +976,80 @@
       }, 300);
     }
 
-    // Track state for next switch detection
-    if(switchedFood){
-      state.lastFoodBeforeSwitch = state.prevFood || 'chocolate';
-    }
-    state.prevFood = foodKey;
-
     if(state.totalBites === 1){
       hint.classList.remove('show');
     }
 
-    // When bar empty, show replay
-    if(state.chocolateLeft <= 0 && !replayPanel.classList.contains('visible')){
-      setTimeout(showReplay, 900);
+    // After eating, show a NEW gift box for the next food
+    setTimeout(()=>{
+      if(state.sick){
+        hint.textContent = 'tap the character to help them recover';
+        hint.classList.add('show');
+      } else {
+        showGiftBox();
+        hint.textContent = 'tap the mystery box for the next food';
+        hint.classList.add('show');
+      }
+    }, 1400);
+
+    // If many bites, show replay panel once
+    if(state.totalBites >= 6 && !replayPanel.classList.contains('visible')){
+      setTimeout(showReplay, 1800);
     }
   }
+
+  // ---- Character click: recover from sick + poke ----
+  faceWrap.addEventListener('click', ()=>{
+    if(state.isDragging) return;
+    faceWrap.classList.remove('poked');
+    void faceWrap.offsetWidth;
+    faceWrap.classList.add('poked');
+    setTimeout(()=>faceWrap.classList.remove('poked'), 600);
+
+    if(state.sick){
+      // Recover!
+      state.sick = false;
+      setPose('idle');
+      say("ugh... ok I'm okay now", 1400);
+      narrLabel.className = '';
+      narrText.textContent = "Recovered! Try a different food — or take a break.";
+      // Slight fullness reduction so they can try again
+      state.fullness = Math.max(0, state.fullness - 25);
+      fullnessValEl.textContent = Math.round(state.fullness) + '%';
+      // Reset boredom a little on the last food
+      if(state.lastFoodEaten && state.foodBites[state.lastFoodEaten] > 1){
+        state.foodBites[state.lastFoodEaten] = Math.max(1, state.foodBites[state.lastFoodEaten] - 2);
+      }
+      // Make sure a gift box is available
+      if(!plate.classList.contains('show')){
+        showGiftBox();
+      }
+      hint.textContent = 'tap the mystery box for the next food';
+      hint.classList.add('show');
+      return;
+    }
+
+    const reactions = ['Hehe!', 'Boop!', "Don't poke me!", 'Again?', ':3', "I'm still hungry...", 'hi :3'];
+    say(pick(reactions), 900);
+  });
+
+  // ---- Brain poke ----
+  brain.addEventListener('click', ()=>{
+    brain.classList.add('poked');
+    setBrainPose('poked');
+    say("hey! that's my job", 1100);
+    setTimeout(()=>{
+      brain.classList.remove('poked');
+      updateBrainForReward(state.lastReward);
+    }, 850);
+  });
 
   // ---- FX ----
   function fireBurst(x, y, reward, foodKey){
     const p = Math.max(3, Math.round(reward/100 * 28));
     const sizeBase = 3 + (reward/100)*8;
     const radius = 28 + (reward/100)*62;
-    const hueMap = {
-      chocolate: 28, lemon: 52, strawberry: 345, broccoli: 110, icecream: 200, coffee: 28
-    };
+    const hueMap = { chocolate:28, lemon:52, strawberry:345, broccoli:110, icecream:200, coffee:28 };
     const baseHue = hueMap[foodKey] || 28;
     for(let i=0;i<p;i++){
       const ang = Math.random()*Math.PI*2;
@@ -1033,7 +1070,6 @@
       anim.onfinish = ()=> el.remove();
     }
   }
-
   function floatNumber(x, y, reward){
     const el = document.createElement('div');
     el.className = 'float-num';
@@ -1049,7 +1085,6 @@
     ], {duration: 900, easing:'cubic-bezier(.2,.7,.3,1)'});
     anim.onfinish = ()=> el.remove();
   }
-
   function doFlash(reward){
     const op = Math.min(0.28, (reward/100)*0.2);
     flash.style.transition = 'none';
@@ -1071,64 +1106,41 @@
     updateBrainForReward(rec);
     state.firstBite = Math.max(15, rec);
   }
-
   timeSlider.addEventListener('input', function(){
     state.timeSince = parseFloat(this.value);
-    state.usedSlider = true;
     updateClockAndBrain(state.timeSince);
-    if(state.timeSince >= 12 && currentPose !== 'open') setPose('delight');
-    else if(state.timeSince < 6 && currentPose !== 'open') setPose('bored');
+    if(state.timeSince >= 12 && currentPose !== 'open' && !state.sick) setPose('delight');
+    else if(state.timeSince < 6 && currentPose !== 'open' && !state.sick) setPose('bored');
     if(state.totalBites >= 1) finalLine.classList.add('visible');
   });
-
   function showReplay(){
     replayPanel.classList.add('visible');
     updateClockAndBrain(state.timeSince);
   }
 
-  overfeedBtn.addEventListener('click', function(){
-    state.overfeedMode = !state.overfeedMode;
-    this.classList.toggle('active', state.overfeedMode);
-    if(state.overfeedMode){
-      setPose('sick');
-      say('uh oh', 1000);
-      narrLabel.className = 'after';
-      narrText.textContent = 'Toy 4: Overfeed ON. Keep eating — watch what happens.';
-    } else {
-      setPose('idle');
-    }
-  });
-
+  // ---- Reset ----
   document.getElementById('replayBtn').addEventListener('click', resetAll);
-
   function resetAll(){
     state.totalBites = 0;
-    state.foodBites = freshFoodCounts();
+    state.foodBites = freshCounts();
     state.fullness = 0;
-    state.packetOpened = false;
     state.timeSince = parseFloat(timeSlider.value);
     state.firstBite = Math.max(15, recovery(state.timeSince));
-    state.activeFood = 'chocolate';
-    state.chocolateLeft = 10;
-    state.lastFood = null;
+    state.currentFood = null;
     state.lastReward = 100;
+    state.giftOpen = false;
+    state.sick = false;
     state.switchDiscovered = false;
-    state.lastFoodBeforeSwitch = undefined;
-    state.prevFood = undefined;
+    state.lastFoodEaten = null;
+
     biteCountEl.textContent = '0';
     pleasureNowEl.textContent = '—';
     fullnessValEl.textContent = '0%';
     replayPanel.classList.remove('visible');
-    bar.classList.remove('revealed');
-    packet.classList.remove('opened','tearing');
-    packetImg.src = 'packet.svg';
-    foodTray.classList.remove('visible');
-    foodTray.innerHTML = '';
-    faceWrap.classList.remove('squash','stretch','poked');
+    narration.classList.remove('revealGlow');
     narrLabel.className = '';
-    narration.classList.remove('lemonGlow');
-    narrText.textContent = 'Tap the packet to open it.';
-    hint.textContent = 'tap the packet to open it';
+    narrText.textContent = "Tap the mystery gift box to see what's inside.";
+    hint.textContent = 'tap the mystery box to reveal a food';
     hint.classList.add('show');
     finalLine.textContent = "The food didn't change. Your brain's response did.";
     finalLine.classList.remove('visible');
@@ -1136,29 +1148,8 @@
     setPose('idle');
     updateBrainForReward(state.firstBite);
     clockHand.style.transform = `translate(-50%,0) rotate(${(state.timeSince/24)*360}deg)`;
+    showGiftBox();
   }
-
-  // ---- Poke the face ----
-  faceWrap.addEventListener('click', ()=>{
-    if(state.isDragging) return;
-    faceWrap.classList.remove('poked');
-    void faceWrap.offsetWidth;
-    faceWrap.classList.add('poked');
-    setTimeout(()=>faceWrap.classList.remove('poked'), 600);
-    const reactions = ['Hehe!','Boop!','Don\'t poke me!','Again?',':3'];
-    say(reactions[Math.floor(Math.random()*reactions.length)], 900);
-  });
-
-  // ---- Poke the brain ----
-  brain.addEventListener('click', ()=>{
-    brain.classList.add('poked');
-    setBrainPose('poked');
-    say('hey! that\'s my job', 1100);
-    setTimeout(()=>{
-      brain.classList.remove('poked');
-      updateBrainForReward(state.lastReward);
-    }, 850);
-  });
 
   // ---- Gender toggle ----
   document.getElementById('girlBtn').addEventListener('click', function(){
@@ -1181,52 +1172,43 @@
     sciPanel.classList.toggle('expanded');
     sciBtn.textContent = sciPanel.classList.contains('expanded') ? 'Hide the science' : 'The science behind this';
   });
-
   const sciLines = [
     {line:'Every bite sends the same signal: "food!"', glow:0.95, bar:95},
     {line:'Your taste buds fire, and dopamine floods the reward circuit.', glow:0.75, bar:72},
     {line:'But with each repeated bite of the same food, the brain responds less.', glow:0.45, bar:42},
-    {line:'A new food wakes the reward circuit right back up — you weren\'t full, you were just bored of the first one!', glow:0.9, bar:88}
+    {line:'A new food wakes the reward circuit right back up — you weren\'t full, you were just bored!', glow:0.9, bar:88}
   ];
   let sciIndex = 0;
   const sciLine = document.getElementById('sciLine');
   const sciBarFill = document.getElementById('sciBarFill');
   const sciStep = document.getElementById('sciStep');
   const sciBrainGlow = document.querySelector('.sci-brain .glow');
-
   function renderSci(){
     const s = sciLines[sciIndex];
     sciLine.classList.add('swap');
-    setTimeout(()=>{
-      sciLine.textContent = s.line;
-      sciLine.classList.remove('swap');
-    }, 200);
+    setTimeout(()=>{ sciLine.textContent = s.line; sciLine.classList.remove('swap'); }, 200);
     sciBrainGlow.style.setProperty('--glow', s.glow);
     sciBarFill.style.height = s.bar + '%';
     sciStep.textContent = (sciIndex+1) + ' / ' + sciLines.length;
   }
-  document.getElementById('sciNext').addEventListener('click', ()=>{
-    sciIndex = (sciIndex+1) % sciLines.length; renderSci();
-  });
-  document.getElementById('sciPrev').addEventListener('click', ()=>{
-    sciIndex = (sciIndex-1 + sciLines.length) % sciLines.length; renderSci();
-  });
+  document.getElementById('sciNext').addEventListener('click', ()=>{ sciIndex = (sciIndex+1) % sciLines.length; renderSci(); });
+  document.getElementById('sciPrev').addEventListener('click', ()=>{ sciIndex = (sciIndex-1 + sciLines.length) % sciLines.length; renderSci(); });
   renderSci();
 
-  // ---- Idle blink loop ----
+  // ---- Blink ----
   setInterval(()=>{
     if(state.isDragging) return;
-    if(state.totalBites > 0 && currentPose !== 'idle' && currentPose !== 'anticipating') return;
-    if(!state.packetOpened) return;
+    if(state.sick) return;
+    if(currentPose !== 'idle' && currentPose !== 'anticipating') return;
     const prev = currentPose;
     setPose('blink');
-    setTimeout(()=>{
-      if(currentPose === 'blink') setPose(prev === 'blink' ? 'idle' : prev);
-    }, 130);
+    setTimeout(()=>{ if(currentPose === 'blink') setPose(prev === 'blink' ? 'idle' : prev); }, 130);
   }, 4200);
 
+  // Init
   updateBrainForReward(100);
   setPose('idle');
+  showGiftBox();
 })();
 </script>
 </body>
