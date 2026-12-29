@@ -1,0 +1,72 @@
+<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+  <!-- Hair Back -->
+  <path d="M48,100 C42,68 58,36 100,34 C142,36 158,68 152,100 Z" fill="#3d2414" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Legs -->
+  <path d="M80,226 C79,240 78,252 77,264 L91,264 C91,252 92,240 93,226 Z" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M80,226 C79,232 79,236 78,240 L92,240 C92,236 93,232 93,226 Z" fill="#e8b98a"/>
+  <path d="M107,226 C108,240 109,252 109,264 L123,264 C122,252 121,240 120,226 Z" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M107,226 C107,232 108,236 108,240 L122,240 C121,236 121,232 120,226 Z" fill="#e8b98a"/>
+  <!-- Cute Ruffled Socks -->
+  <path d="M76,256 C76,260 76,264 76,268 L92,268 C92,264 92,260 92,256 Z" fill="#f3e7d7" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M76,256 C78,254 81,254 84,256 C87,254 90,254 92,256" fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M108,256 C108,260 108,264 108,268 L124,268 C124,264 124,260 124,256 Z" fill="#f3e7d7" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M108,256 C110,254 113,254 116,256 C119,254 122,254 124,256" fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round"/>
+  <!-- Shoes -->
+  <path d="M70,278 C66,274 71,264 81,263 C90,262 95,266 95,274 C95,280 91,284 82,284 C75,284 72,281 70,278 Z" fill="#5a3a22" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M71,277 C75,280 86,281 94,276 C94,280 90,283 82,283 C75,283 72,280 71,277 Z" fill="#7a5433"/>
+  <path d="M74,269 C79,266 86,266 91,269" fill="none" stroke="#ffb45e" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="77" cy="272" rx="3" ry="1.8" fill="#ffffff" opacity="0.45" transform="rotate(-15 77 272)"/>
+  <circle cx="80" cy="272" r="2" fill="#ffb45e"/>
+
+  <path d="M130,278 C134,274 129,264 119,263 C110,262 105,266 105,274 C105,280 109,284 118,284 C125,284 128,281 130,278 Z" fill="#5a3a22" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M129,277 C125,280 114,281 106,276 C106,280 110,283 118,283 C125,283 128,280 129,277 Z" fill="#7a5433"/>
+  <path d="M126,269 C121,266 114,266 109,269" fill="none" stroke="#ffb45e" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="115" cy="272" rx="3" ry="1.8" fill="#ffffff" opacity="0.45" transform="rotate(-15 115 272)"/>
+  <circle cx="120" cy="272" r="2" fill="#ffb45e"/>
+  <!-- Left Arm (relaxed) -->
+  <path d="M68,158 C56,164 49,182 48,198 C47,204 51,210 56,210 C61,210 64,205 64,199 C64,190 67,178 72,170 Z" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48,198 C45,202 45,208 49,211 C53,214 58,213 61,209 C64,205 63,200 60,197" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M74,150 C63,152 55,161 52,172 L67,176 C70,168 74,162 78,158 Z" fill="#f3e7d7" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M53,169 L67,173" fill="none" stroke="#7a5433" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M126,150 C138,152 146,162 148,174 L133,177 C130,168 126,162 122,158 Z" fill="#f3e7d7" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M147,171 L133,174" fill="none" stroke="#7a5433" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Shorts -->
+  <path d="M68,204 L132,204 L134,230 L103,230 L100,218 L97,230 L66,230 Z" fill="#5a3a22" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M116,204 L132,204 L134,230 L118,230 Z" fill="#462b17" opacity="0.5"/>
+  <!-- Sweater / Shirt -->
+  <path d="M74,148 C82,144 118,144 126,148 C131,164 134,186 135,208 C120,212 80,212 65,208 C66,186 69,164 74,148 Z" fill="#f3e7d7" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M120,148 C125,164 128,186 129,207 C124,209 119,210 113,210 C114,188 114,168 113,148 Z" fill="#e5d5c0"/>
+  <path d="M66,201 C82,206 118,206 134,201 L135,208 C120,212 80,212 65,208 Z" fill="#7a5433" stroke="#2b1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M78,147 C86,158 114,158 122,147 C114,143 86,143 78,147 Z" fill="#e5d5c0" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M69,178 C84,182 116,182 131,178" fill="none" stroke="#ffb45e" stroke-width="5" stroke-linecap="round"/>
+  <!-- Ears -->
+  <circle cx="52" cy="108" r="10" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5"/>
+  <circle cx="53" cy="108" r="5" fill="#e8b98a"/>
+  <circle cx="148" cy="108" r="10" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5"/>
+  <circle cx="147" cy="108" r="5" fill="#e8b98a"/>
+  <!-- Puffed Cheeks -->
+  <circle cx="57" cy="122" r="14" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5"/>
+  <circle cx="143" cy="122" r="14" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5"/>
+  <!-- Head / Face -->
+  <path d="M52,102 C52,65 70,48 100,48 C130,48 148,65 148,102 C148,136 128,152 100,152 C72,152 52,136 52,102 Z" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M128,68 C140,80 144,96 144,108 C144,132 126,149 100,149 C120,144 134,129 135,104 C136,88 133,76 128,68 Z" fill="#e8b98a"/>
+  <!-- Rosy Cheeks with cute shine dots -->
+  <ellipse cx="67" cy="122" rx="10" ry="6" fill="#e97060" opacity="0.45"/>
+  <ellipse cx="133" cy="122" rx="10" ry="6" fill="#e97060" opacity="0.45"/>
+  <circle cx="64" cy="120" r="1.4" fill="#ffffff" opacity="0.65"/>
+  <circle cx="130" cy="120" r="1.4" fill="#ffffff" opacity="0.65"/>
+  <path d="M66,108 C72,98 82,98 88,108" fill="none" stroke="#2b1a0e" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M112,108 C118,98 128,98 134,108" fill="none" stroke="#2b1a0e" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M67,86 C72,82 80,82 85,86" fill="none" stroke="#3d2414" stroke-width="3" stroke-linecap="round"/>
+  <path d="M115,86 C120,82 128,82 133,86" fill="none" stroke="#3d2414" stroke-width="3" stroke-linecap="round"/>
+  <!-- Tiny Cute Button Nose -->
+  <path d="M98,116 C99,118 101,118 102,116" fill="none" stroke="#2b1a0e" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M88,129 C92,133 96,125 100,129 C104,133 108,125 112,129" fill="none" stroke="#2b1a0e" stroke-width="3" stroke-linecap="round"/>
+  <!-- Front Hair (messy spiky dark brown) -->
+  <path d="M51,98 C46,82 47,62 59,49 C56,42 63,36 72,38 C76,27 90,23 100,31 C111,22 126,27 129,38 C139,36 146,44 142,53 C153,65 154,82 149,98 C144,86 138,76 128,70 C118,64 110,74 102,77 C96,79 90,68 78,69 C66,70 57,84 51,98 Z" fill="#3d2414" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M74,47 C86,38 108,37 122,45" fill="none" stroke="#5a3a22" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+  <!-- Right Hand near cheek -->
+  <path d="M143,171 C152,162 153,146 144,136 L133,144 C138,152 137,162 133,171 Z" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="139" cy="136" r="8.5" fill="#f0c69c" stroke="#2b1a0e" stroke-width="3.5"/>
+  <path d="M136,133 C138,131 141,131 143,133 M136,137 C138,135 141,135 143,137" fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round"/>
+</svg>

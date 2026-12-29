@@ -1,0 +1,18 @@
+<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+  <g id="glow" opacity="0.6">
+    <circle cx="80" cy="80" r="64" fill="#ffe066" opacity="0.35"/>
+    <circle cx="80" cy="80" r="52" fill="#ffe066" opacity="0.5"/>
+  </g>
+  <!-- Brain Body -->
+  <path d="M35,88 C24,78 24,58 38,50 C38,34 56,24 72,32 C80,22 100,24 106,36 C122,30 136,44 132,60 C142,72 138,94 122,102 C120,118 100,126 84,118 C70,126 48,120 44,104 C36,102 32,96 35,88 Z" fill="#f5a3b0" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M122,102 C120,118 100,126 84,118 C98,116 112,108 118,92 C124,96 122,100 122,102 Z" fill="#df8292"/>
+  <path d="M52,52 C56,42 68,42 70,52" fill="none" stroke="#b55c6e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M96,46 C104,40 116,44 116,56" fill="none" stroke="#b55c6e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M44,82 C50,76 58,80 56,88" fill="none" stroke="#b55c6e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M106,90 C114,84 122,88 120,96" fill="none" stroke="#b55c6e" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="78" r="5.5" fill="#2b1a0e"/>
+  <circle cx="62.5" cy="76" r="2" fill="#ffffff"/>
+  <circle cx="96" cy="78" r="5.5" fill="#2b1a0e"/>
+  <circle cx="94.5" cy="76" r="2" fill="#ffffff"/>
+  <path d="M72,94 C76,100 84,100 88,94" fill="none" stroke="#2b1a0e" stroke-width="3" stroke-linecap="round"/>
+</svg>
