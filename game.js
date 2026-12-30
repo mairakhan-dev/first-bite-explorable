@@ -1,8 +1,7 @@
 (function(){
   'use strict';
 
-  // ---------- DOM ----------
-  const $ = (id)=>document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const faceWrap = $('faceWrap'), faceImg = $('faceImg'), speech = $('speech');
   const brain = $('brain'), brainImg = $('brainImg'), brainGlowVal = $('brainGlowVal');
   const zzz = $('zzz'), sweat = $('sweat');
@@ -23,6 +22,15 @@
   const brainMap = $('brainMap'), eqReadout = $('eqReadout'), mapHint = $('mapHint');
   const buildSlider = $('buildSlider'), recSlider = $('recSlider');
   const buildLabel = $('buildLabel'), recLabel = $('recLabel');
+  const presetRow = $('presetRow');
+  const logList = $('logList');
+  const scienceBtn = $('scienceBtn'), sciencePanel = $('sciencePanel');
+  const sciLine = $('sciLine'), sciStep = $('sciStep'), sciBarFill = $('sciBarFill');
+  const sciBrainGlow = document.querySelector('.sci-brain .glow');
+  const sciMiniBtn = $('sciMiniBtn');
+  const miniDemo = $('miniDemo');
+  const demoChocoBar = $('demoChocoBar'), demoChocoVal = $('demoChocoVal');
+  const demoLemonBar = $('demoLemonBar'), demoLemonVal = $('demoLemonVal');
 
   // ---------- FOODS ----------
   const POSES = ['idle','blink','anticipating','open','chew','delight','bored','sick'];
@@ -101,7 +109,7 @@
       name:'Pizza', peak:100, decayK:0.62, bites:5, cols:3, fill:10,
       color:'#ff9d5c', thumbType:'inline', thumb:'pizza-full.svg', stagePrefix:'pizza',
       sound:'bite-pizza',
-      svg:`<svg viewBox="0 0 100 100"><path d="M50 10 L86 86 Q50 96 14 86 Z" fill="#ffd27a" stroke="#2b1a0e" stroke-width="4"/><path d="M50 10 L86 86 Q50 96 14 86 Z" fill="none" stroke="#c97a3c" stroke-width="4" stroke-dasharray="3 4" transform="scale(.9) translate(5 6)"/><ellipse cx="50" cy="30" rx="26" ry="7" fill="#c97a3c" stroke="#2b1a0e" stroke-width="3"/><circle cx="40" cy="54" r="6" fill="#d63a2f" stroke="#2b1a0e" stroke-width="2.5"/><circle cx="60" cy="64" r="6" fill="#d63a2f" stroke="#2b1a0e" stroke-width="2.5"/><circle cx="50" cy="76" r="5" fill="#d63a2f" stroke="#2b1a0e" stroke-width="2.5"/></svg>`,
+      svg:`<svg viewBox="0 0 100 100"><path d="M50 10 L86 86 Q50 96 14 86 Z" fill="#ffd27a" stroke="#2b1a0e" stroke-width="4"/><ellipse cx="50" cy="30" rx="26" ry="7" fill="#c97a3c" stroke="#2b1a0e" stroke-width="3"/><circle cx="40" cy="54" r="6" fill="#d63a2f" stroke="#2b1a0e" stroke-width="2.5"/><circle cx="60" cy="64" r="6" fill="#d63a2f" stroke="#2b1a0e" stroke-width="2.5"/><circle cx="50" cy="76" r="5" fill="#d63a2f" stroke="#2b1a0e" stroke-width="2.5"/></svg>`,
       reactions:{
         love:['PIZZA!!','cheesy heaven','oh this is the good stuff'],
         meh:['mm pizza','okay slice','cheesy...'],
@@ -120,8 +128,7 @@
     'sick':0.8, 'recover':0.7, 'poke':0.5, 'brain-poke':0.6,
     'reveal-ding':0.8, 'gift-reopen':0.7, 'reset':0.7, 'clock-tick':0.4, 'like':0.6, 'meh':0.5
   };
-  const audioCache = {};
-  const audioWarned = {};
+  const audioCache = {}, audioWarned = {};
   let muted = false;
 
   function playSound(name, volScale){
@@ -141,14 +148,12 @@
       audioCache[name] = a;
     }
     try{
-      a.pause();
-      a.currentTime = 0;
+      a.pause(); a.currentTime = 0;
       a.volume = Math.min(1, baseVol * (volScale || 1));
       const p = a.play();
       if(p && p.catch) p.catch(()=>{});
     }catch(e){}
   }
-
   muteBtn.addEventListener('click', ()=>{
     muted = !muted;
     muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
@@ -160,48 +165,26 @@
   let currentPose = 'idle', currentBrainPose = 'awake';
   let buildMul = 1, recoverMul = 1;
 
-  function freshCounts(){
-    const c = {};
-    Object.keys(FOODS).forEach(k => c[k] = 0);
-    return c;
-  }
-  function freshSatiety(){
-    const s = {};
-    Object.keys(FOODS).forEach(k => s[k] = 0);
-    return s;
-  }
+  function freshCounts(){ const c={}; Object.keys(FOODS).forEach(k=>c[k]=0); return c; }
+  function freshSatiety(){ const s={}; Object.keys(FOODS).forEach(k=>s[k]=0); return s; }
 
   let state = {
-    totalBites: 0,
-    foodBites: freshCounts(),
-    fullness: 0,
-    timeSince: 24,
-    firstBite: 100,
-    isDragging: false,
-    drag: null,
-    currentFood: null,
-    lastReward: 100,
-    giftOpen: false,
-    sick: false,
-    packetOpened: false,
-    switchDiscovered: false,
-    lastFoodEaten: null,
-    trays: {},          // foodKey -> DOM element (grid wrapper)
-    giftFood: null,
-    resetConfirm: false,
-    resetTimer: null,
-    mapTouched: false
+    totalBites:0, foodBites:freshCounts(), fullness:0,
+    timeSince:24, firstBite:100,
+    isDragging:false, drag:null,
+    currentFood:null, lastReward:100,
+    giftOpen:false, sick:false, packetOpened:false,
+    switchDiscovered:false, lastFoodEaten:null,
+    trays:{}, giftFood:null,
+    resetConfirm:false, resetTimer:null,
+    mapTouched:false, logCount:0
   };
-
-  // satiety channel per food (0..100)
   let satiety = freshSatiety();
 
   // ---------- PRELOAD ----------
-  function preload(){
-    ['girl','boy'].forEach(g => POSES.forEach(p => { new Image().src = `${g}-${p}.svg`; }));
-    BRAIN_POSES.forEach(p => { new Image().src = `brain-${p}.svg`; });
-    ['packet','packet-torn','chocolate','lemon','clock-hand'].forEach(n => { new Image().src = `${n}.svg`; });
-  }
+  ['girl','boy'].forEach(g => POSES.forEach(p => { new Image().src = `${g}-${p}.svg`; }));
+  BRAIN_POSES.forEach(p => { new Image().src = `brain-${p}.svg`; });
+  ['packet','packet-torn','chocolate','lemon','clock-hand'].forEach(n => { new Image().src = `${n}.svg`; });
 
   // ---------- POSE HELPERS ----------
   function setPose(pose){
@@ -209,25 +192,18 @@
     if(currentPose === pose) return;
     currentPose = pose;
     faceImg.classList.add('swapping');
-    setTimeout(()=>{
-      faceImg.src = `${gender}-${pose}.svg`;
-      faceImg.classList.remove('swapping');
-    }, 90);
+    setTimeout(()=>{ faceImg.src = `${gender}-${pose}.svg`; faceImg.classList.remove('swapping'); }, 90);
   }
   function setBrainPose(pose){
     if(currentBrainPose === pose) return;
     currentBrainPose = pose;
     brainImg.classList.add('swapping');
-    setTimeout(()=>{
-      brainImg.src = `brain-${pose}.svg`;
-      brainImg.classList.remove('swapping');
-    }, 90);
+    setTimeout(()=>{ brainImg.src = `brain-${pose}.svg`; brainImg.classList.remove('swapping'); }, 90);
   }
 
   // ---------- SPEECH (typewriter) ----------
   let speechTimer, typeTimer;
-  function say(text, ms){
-    ms = ms || 1500;
+  function say(text, ms=1500){
     clearTimeout(speechTimer); clearInterval(typeTimer);
     speech.textContent = '';
     speech.classList.add('show');
@@ -236,12 +212,20 @@
       if(i >= text.length){ clearInterval(typeTimer); return; }
       speech.textContent += text.charAt(i++);
     }, 22);
-    speechTimer = setTimeout(()=>{
-      clearInterval(typeTimer);
-      speech.classList.remove('show');
-    }, ms + text.length * 22);
+    speechTimer = setTimeout(()=>{ clearInterval(typeTimer); speech.classList.remove('show'); }, ms + text.length*22);
   }
-  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  // ---------- LOG (Layer 6) ----------
+  function logLine(html){
+    const el = document.createElement('div');
+    el.className = 'logLine';
+    el.innerHTML = html;
+    logList.appendChild(el);
+    logList.scrollTop = logList.scrollHeight;
+    state.logCount++;
+    if(logList.children.length > 12) logList.removeChild(logList.firstChild);
+  }
 
   // ---------- HUD ----------
   function updateHud(reward){
@@ -253,7 +237,7 @@
     }
     const f = Math.min(130, state.fullness);
     fullnessValEl.textContent = Math.round(f) + '%';
-    fullnessBar.style.width = Math.min(100, (f/100)*100) + '%';
+    fullnessBar.style.width = Math.min(100, f) + '%';
     fullnessPill.classList.toggle('over', f > 90);
   }
 
@@ -268,49 +252,26 @@
     setBrainPose(pose);
     brain.classList.toggle('dim', pose === 'asleep');
     zzz.classList.toggle('show', pose === 'asleep');
-    sweat.classList.toggle('show', pose === 'dim' || pose === 'bored');
+    sweat.classList.toggle('show', pose === 'dim');
   }
 
-  // ---------- REWARD MATH ----------
+  // ---------- REWARD ----------
   function rewardFor(foodKey, biteNum){
     const f = FOODS[foodKey];
-    // satiety-driven: satiety is built by bites, scaled by buildMul
-    const sat = satiety[foodKey]; // 0..100
+    const sat = satiety[foodKey];
     const hunger = Math.max(10, 100 - state.fullness * 0.7);
     const freshness = Math.max(0.02, 1 - sat / 100);
     let r = f.peak * (hunger/100) * freshness;
-    // tiny extra decay so it never lingers
     r *= Math.exp(-f.decayK * 0.15 * (biteNum - 1));
     return Math.max(2, Math.round(r));
   }
-  function recovery(hours){
-    return 100 * (1 - Math.exp(-(hours / 4) * recoverMul));
-  }
+  function recovery(hours){ return 100 * (1 - Math.exp(-(hours/4) * recoverMul)); }
   function mouthCenter(){
     const r = mouthTarget.getBoundingClientRect();
-    return {x:r.left + r.width/2, y:r.top + r.height/2, w:r.width, h:r.height};
+    return {x:r.left+r.width/2, y:r.top+r.height/2, w:r.width, h:r.height};
   }
 
-  // ---------- BRAIN MAP UI ----------
-  function foodThumbHTML(key){
-    const f = FOODS[key];
-    if(f.thumbType === 'file'){
-      return `<img src="${f.thumb}" alt="">`;
-    }
-    // inline foods prefer stage-full file if it exists, else inline svg
-    if(f.stagePrefix){
-      return `<img src="${f.thumb}" alt="" onerror="this.style.display='none';this.parentNode.innerHTML='${f.svg.replace(/'/g,"\\'")}';">`;
-    }
-    return f.svg;
-  }
-  // simpler thumb for map/tabs (avoid inline-onerror mess): try file, fallback svg
-  function thumbSimple(key){
-    const f = FOODS[key];
-    if(f.thumbType === 'file') return `<img src="${f.thumb}" alt="">`;
-    return `<img src="${f.stagePrefix}-full.svg" alt="" onerror="this.onerror=null;this.outerHTML=this.dataset.fb;" data-fb='${encodeURIComponent(f.svg)}'><script>0</script>`;
-  }
-
-  // Build Brain Map channels
+  // ---------- BRAIN MAP ----------
   function buildBrainMap(){
     brainMap.innerHTML = '';
     Object.keys(FOODS).forEach(key => {
@@ -318,8 +279,11 @@
       const ch = document.createElement('div');
       ch.className = 'channel';
       ch.dataset.food = key;
+      const ico = f.thumbType === 'file'
+        ? `<img src="${f.thumb}" alt="">`
+        : (f.stagePrefix ? `<img src="${f.stagePrefix}-full.svg" alt="">` : f.svg);
       ch.innerHTML = `
-        <div class="chIco">${f.thumbType === 'file' ? `<img src="${f.thumb}" alt="">` : (f.stagePrefix ? `<img src="${f.stagePrefix}-full.svg" alt="">` : f.svg)}</div>
+        <div class="chIco">${ico}</div>
         <div class="chName">${f.name}</div>
         <div class="chBar"><i style="background:${f.color}"></i></div>
         <div class="chVal">0%</div>
@@ -332,19 +296,15 @@
     brainMap.querySelectorAll('.channel').forEach(ch => {
       const key = ch.dataset.food;
       const sat = Math.round(satiety[key]);
-      const bar = ch.querySelector('.chBar > i');
-      const val = ch.querySelector('.chVal');
-      if(bar) bar.style.width = sat + '%';
-      if(val) val.textContent = sat + '%';
+      ch.querySelector('.chBar > i').style.width = sat + '%';
+      ch.querySelector('.chVal').textContent = sat + '%';
       ch.classList.toggle('active', key === state.currentFood);
     });
-    // live equation
     if(state.currentFood){
       const f = FOODS[state.currentFood];
       const hunger = Math.round(Math.max(10, 100 - state.fullness * 0.7));
       const fresh = Math.round(100 - satiety[state.currentFood]);
-      const rew = state.lastReward;
-      eqReadout.innerHTML = `hunger <b>${hunger}%</b> × ${f.name.toLowerCase()} freshness <b>${fresh}%</b> → reward <b>${Math.round(rew)}</b>`;
+      eqReadout.innerHTML = `hunger <b>${hunger}%</b> × ${f.name.toLowerCase()} freshness <b>${fresh}%</b> → reward <b>${Math.round(state.lastReward)}</b>`;
     } else {
       eqReadout.textContent = 'reward = hunger × (1 − satiety of this food)';
     }
@@ -352,23 +312,43 @@
   function pulseChannel(foodKey){
     const ch = brainMap.querySelector(`.channel[data-food="${foodKey}"]`);
     if(!ch) return;
-    ch.classList.remove('pulse');
-    void ch.offsetWidth;
-    ch.classList.add('pulse');
+    ch.classList.remove('pulse'); void ch.offsetWidth; ch.classList.add('pulse');
   }
 
-  // ---------- SLIDERS (Satiety Recipe) ----------
+  // ---------- SLIDERS + PRESETS (Layer 7) ----------
+  const PRESETS = {
+    you:    { build:1.0, rec:1.0, note:"You: balanced satiation and recovery." },
+    snacker:{ build:2.0, rec:0.6, note:"Snacker: gets bored instantly, slow recovery. Loves switching foods." },
+    enjoyer:{ build:0.45, rec:2.0, note:"Enjoyer: slow satiation, fast recovery. Can eat a lot of the same food." }
+  };
+  function applyPreset(name){
+    const p = PRESETS[name];
+    buildSlider.value = p.build; recSlider.value = p.rec;
+    buildMul = p.build; recoverMul = p.rec;
+    buildLabel.textContent = p.build.toFixed(2) + '×';
+    recLabel.textContent = p.rec.toFixed(2) + '×';
+    presetRow.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    mapHint.textContent = p.note;
+    satiety = freshSatiety();
+    refreshBrainMap();
+    markMapTouched();
+    logLine('profile → <b>' + name + '</b>');
+    playSound('clock-tick', 0.6);
+  }
+  presetRow.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', ()=> applyPreset(b.dataset.preset));
+  });
   buildSlider.addEventListener('input', ()=>{
     buildMul = parseFloat(buildSlider.value);
     buildLabel.textContent = buildMul.toFixed(2) + '×';
-    markMapTouched();
-    playSound('clock-tick', 0.6);
+    presetRow.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    markMapTouched(); playSound('clock-tick', 0.6);
   });
   recSlider.addEventListener('input', ()=>{
     recoverMul = parseFloat(recSlider.value);
     recLabel.textContent = recoverMul.toFixed(2) + '×';
-    markMapTouched();
-    playSound('clock-tick', 0.6);
+    presetRow.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    markMapTouched(); playSound('clock-tick', 0.6);
   });
   function markMapTouched(){
     if(state.mapTouched) return;
@@ -376,8 +356,8 @@
     mapHint.textContent = "That's the mechanism. You're now holding the wheel of the whole machine.";
   }
 
-  // ---------- PACKET OPEN ----------
-  packet.addEventListener('pointerdown', (e)=>{
+  // ---------- PACKET ----------
+  packet.addEventListener('pointerdown', e => {
     if(state.packetOpened) return;
     e.preventDefault();
     state.packetOpened = true;
@@ -385,6 +365,7 @@
     setPose('anticipating');
     say('chocolate!!', 900);
     playSound('packet-tear');
+    logLine('packet opened → <b>chocolate</b>');
     setTimeout(()=>{
       packetImg.src = 'packet-torn.svg';
       setTimeout(()=>{
@@ -400,6 +381,19 @@
   });
 
   // ---------- TRAYS ----------
+  function pieceHTML(foodKey, remaining){
+    const f = FOODS[foodKey];
+    if(f.stagePrefix){
+      const stages = f.bites;
+      let stage = 0;
+      const step = Math.max(1, Math.floor(stages/4));
+      stage = Math.min(3, Math.floor((stages - remaining) / step));
+      const file = stage === 0 ? `${f.stagePrefix}-full.svg` : `${f.stagePrefix}-bite${stage}.svg`;
+      const fallback = f.thumbType === 'file' ? f.thumb : `${f.stagePrefix}-full.svg`;
+      return `<img src="${file}" alt="" onerror="this.onerror=null;this.src='${fallback}';">`;
+    }
+    return f.thumbType === 'file' ? `<img src="${f.thumb}" alt="">` : f.svg;
+  }
   function makeTrayEl(foodKey){
     const f = FOODS[foodKey];
     const grid = document.createElement('div');
@@ -409,78 +403,45 @@
       const seg = document.createElement('div');
       seg.className = 'segment';
       seg.innerHTML = pieceHTML(foodKey, f.bites - i);
-      seg.addEventListener('pointerdown', (e)=>{
+      seg.addEventListener('pointerdown', e => {
         if(seg.classList.contains('eaten')) return;
-        e.preventDefault();
-        startDrag(e, foodKey, seg);
+        e.preventDefault(); startDrag(e, foodKey, seg);
       });
       grid.appendChild(seg);
     }
     return grid;
   }
-  // progressive bite-stage HTML for a piece: remaining = number left in tray including this one
-  function pieceHTML(foodKey, remaining){
-    const f = FOODS[foodKey];
-    if(f.stagePrefix){
-      // choose stage: remaining goes from f.bites..1
-      const stages = f.bites; // e.g. 6
-      // map remaining -> stage index (0=full ... up to 3)
-      let stage = 0;
-      if(remaining <= stages) stage = Math.min(3, Math.floor((stages - remaining) / Math.max(1, Math.floor(stages/4))));
-      // We'll try -biteN.svg, fallback gracefully
-      const stageFile = stage === 0 ? `${f.stagePrefix}-full.svg` : `${f.stagePrefix}-bite${Math.min(3, stage)}.svg`;
-      return `<img src="${stageFile}" alt="" onerror="this.onerror=null;this.src='${f.stagePrefix}-full.svg';">`;
-    }
-    if(f.thumbType === 'file'){
-      return `<img src="${f.thumb}" alt="">`;
-    }
-    return f.svg;
-  }
-  function ensureTray(foodKey){
-    if(!state.trays[foodKey]){
-      state.trays[foodKey] = makeTrayEl(foodKey);
-    }
-  }
+  function ensureTray(foodKey){ if(!state.trays[foodKey]) state.trays[foodKey] = makeTrayEl(foodKey); }
   function trayRemaining(foodKey){
-    const grid = state.trays[foodKey];
-    if(!grid) return FOODS[foodKey].bites;
-    return grid.querySelectorAll('.segment:not(.eaten)').length;
+    const g = state.trays[foodKey];
+    return g ? g.querySelectorAll('.segment:not(.eaten)').length : FOODS[foodKey].bites;
   }
   function refreshPieceStages(foodKey){
-    const grid = state.trays[foodKey];
-    if(!grid) return;
-    const segs = grid.querySelectorAll('.segment:not(.eaten)');
+    const g = state.trays[foodKey];
+    if(!g) return;
+    const segs = g.querySelectorAll('.segment:not(.eaten)');
     const n = segs.length;
-    segs.forEach((seg, idx)=>{
-      // remaining = n - idx
-      seg.innerHTML = pieceHTML(foodKey, n - idx);
-    });
+    segs.forEach((seg, idx) => { seg.innerHTML = pieceHTML(foodKey, n - idx); });
   }
-
   function buildTrayTabs(){
     trayTabs.innerHTML = '';
-    Object.keys(state.trays).forEach(k=>{
+    Object.keys(state.trays).forEach(k => {
       const rem = trayRemaining(k);
       if(rem <= 0) return;
       const f = FOODS[k];
       const btn = document.createElement('button');
       btn.className = 'trayTab' + (k === state.currentFood ? ' active' : '');
-      btn.innerHTML = `<span class="ico">${f.thumbType==='file'?`<img src="${f.thumb}">`:f.svg}</span>${f.name}<span style="opacity:.6">×${rem}</span>`;
+      const ico = f.thumbType === 'file' ? `<img src="${f.thumb}">` : (f.stagePrefix ? `<img src="${f.stagePrefix}-full.svg">` : f.svg);
+      btn.innerHTML = `<span class="ico">${ico}</span>${f.name}<span style="opacity:.6">×${rem}</span>`;
       btn.addEventListener('click', ()=> showTray(k));
       trayTabs.appendChild(btn);
     });
   }
-
   function showTray(foodKey){
-    // find a non-empty tray if requested is empty
     if(trayRemaining(foodKey) <= 0){
-      const available = Object.keys(state.trays).filter(k => trayRemaining(k) > 0);
-      if(available.length){
-        foodKey = available[0];
-      } else {
-        showGiftBox();
-        return;
-      }
+      const avail = Object.keys(state.trays).filter(k => trayRemaining(k) > 0);
+      if(avail.length) foodKey = avail[0];
+      else { showGiftBox(); return; }
     }
     state.currentFood = foodKey;
     trayTitle.textContent = FOODS[foodKey].name;
@@ -496,7 +457,6 @@
     hint.textContent = `drag a ${FOODS[foodKey].name.toLowerCase()} piece to your mouth`;
     hint.classList.add('show');
   }
-
   function showGiftBox(){
     trayWrap.classList.remove('show');
     giftBox.classList.remove('spent');
@@ -530,31 +490,44 @@
       }, 280);
     }, 280);
   }
+  function thumbForPlate(foodKey){
+    const f = FOODS[foodKey];
+    if(f.thumbType === 'file') return `<img src="${f.thumb}" alt="">`;
+    if(f.stagePrefix){
+      return `<img src="${f.stagePrefix}-full.svg" alt="" onerror="this.onerror=null;this.parentNode.innerHTML=f.svg;">`;
+    }
+    return f.svg;
+  }
   function revealFoodFromGift(foodKey){
     const f = FOODS[foodKey];
-    plateFood.innerHTML = f.thumbType==='file'?`<img src="${f.thumb}">`:(f.stagePrefix?`<img src="${f.stagePrefix}-full.svg" onerror="this.onerror=null;this.src='${f.thumb}';this.onerror=function(){this.parentNode.innerHTML='${f.svg.replace(/'/g,"\\'")}';}">`:f.svg);
+    plateFood.innerHTML = f.thumbType === 'file'
+      ? `<img src="${f.thumb}" alt="">`
+      : (f.stagePrefix ? `<img src="${f.stagePrefix}-full.svg" alt="">` : f.svg);
     plate.classList.add('show');
     playSound('reveal-magic');
     setTimeout(()=>plate.classList.remove('show'), 900);
 
     const isLemonHate = (foodKey === 'lemon' && state.lastFoodEaten && state.lastFoodEaten !== 'lemon' && state.foodBites.lemon === 0);
-    const isBoredOfThis = state.foodBites[foodKey] >= 3;
+    const isBored = state.foodBites[foodKey] >= 3;
 
     if(isLemonHate){
       setPose('bored');
       say("ew sour?? I'll pass", 1800);
       narrLabel.className = 'after';
       narrText.textContent = `Ew, ${f.name.toLowerCase()}? Your brain says no. But you can still try to feed it...`;
-    } else if(isBoredOfThis){
+      logLine('lemon detected → <b>no thanks</b>');
+    } else if(isBored){
       setPose('bored');
       say("again? nah I'm over this", 1800);
       narrLabel.className = 'after';
       narrText.textContent = `You've already had ${state.foodBites[foodKey]} bites of ${f.name.toLowerCase()}. Your brain is bored of it.`;
+      logLine('gift reveal → <b>' + foodKey + '</b> (already bored)');
     } else {
       setPose('idle');
       say(`${f.name}!`, 900);
       narrLabel.className = '';
       narrText.textContent = `It's ${f.name.toLowerCase()}! Drag a piece to your mouth.`;
+      logLine('gift reveal → <b>' + foodKey + '</b>');
     }
 
     ensureTray(foodKey);
@@ -566,7 +539,7 @@
       playSound('gift-reopen');
     }, 900);
   }
-  giftBox.addEventListener('pointerdown', (e)=>{
+  giftBox.addEventListener('pointerdown', e => {
     e.preventDefault();
     if(state.giftOpen || giftBox.classList.contains('spent')) return;
     openGift();
@@ -577,7 +550,9 @@
     state.isDragging = true;
     sourceEl.style.opacity = '0';
     const f = FOODS[foodKey];
-    dragPiece.innerHTML = f.thumbType==='file'?`<img src="${f.thumb}">`:(f.stagePrefix?`<img src="${f.stagePrefix}-full.svg" onerror="this.onerror=null;this.src='${f.thumb}';this.onerror=function(){this.parentNode.innerHTML='${f.svg.replace(/'/g,"\\'")}';}">`:f.svg);
+    dragPiece.innerHTML = f.thumbType === 'file'
+      ? `<img src="${f.thumb}">`
+      : (f.stagePrefix ? `<img src="${f.stagePrefix}-full.svg" onerror="this.onerror=null;this.parentNode.innerHTML=f.svg;">` : f.svg);
     dragPiece.classList.add('show');
     dragPiece.style.left = e.clientX + 'px';
     dragPiece.style.top = e.clientY + 'px';
@@ -585,7 +560,6 @@
     faceWrap.classList.add('squash');
     setTimeout(()=>faceWrap.classList.remove('squash'), 150);
     playSound('pickup');
-
     state.drag = {foodKey, sourceEl, lastX:e.clientX, lastTime:performance.now(), velX:0};
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
@@ -593,20 +567,17 @@
   }
   function onPointerMove(e){
     if(!state.drag) return;
-    const d = state.drag;
-    const now = performance.now();
+    const d = state.drag, now = performance.now();
     const dt = Math.max(1, now - d.lastTime);
-    const dx = e.clientX - d.lastX;
-    d.velX = dx / dt * 16;
+    d.velX = (e.clientX - d.lastX) / dt * 16;
     d.lastX = e.clientX; d.lastTime = now;
-    const tilt = Math.max(-18, Math.min(18, d.velX * 1.4));
+    const tilt = Math.max(-18, Math.min(18, d.velX*1.4));
     dragPiece.style.left = e.clientX + 'px';
     dragPiece.style.top = e.clientY + 'px';
     dragPiece.style.transform = `translate(-50%,-50%) scale(1.1) rotate(${tilt}deg)`;
-
     const mc = mouthCenter();
     const dist = Math.hypot(e.clientX - mc.x, e.clientY - mc.y);
-    if(dist < mc.w * 0.72) setPose('open');
+    if(dist < mc.w*0.72) setPose('open');
     else if(currentPose === 'open') setPose(state.sick ? 'sick' : 'anticipating');
   }
   function onPointerUp(e){
@@ -633,11 +604,8 @@
   // ---------- CONSUME ----------
   function consumeFood(foodKey){
     const f = FOODS[foodKey];
-    if(state.sick){
-      say("no—I can't...", 1100);
-      return;
-    }
-    // Lemon hate force-feed
+    if(state.sick){ say("no—I can't...", 1100); return; }
+
     const isLemonHate = (foodKey === 'lemon' && state.lastFoodEaten && state.lastFoodEaten !== 'lemon' && state.foodBites.lemon === 0);
     if(isLemonHate){
       state.sick = true;
@@ -660,24 +628,23 @@
       buildTrayTabs();
       faceWrap.classList.add('tremble');
       vignette.style.opacity = '0.5';
+      logLine('force-fed lemon → <b>sick</b>');
       return;
     }
 
     state.foodBites[foodKey]++;
     state.totalBites++;
-
-    // satiety builds per bite, scaled by buildMul
     satiety[foodKey] = Math.min(100, satiety[foodKey] + (100 / f.bites) * 1.15 * buildMul);
     pulseChannel(foodKey);
 
     const reward = rewardFor(foodKey, state.foodBites[foodKey]);
     state.lastReward = reward;
     updateHud(reward);
+    logLine(`${foodKey} bite #${state.foodBites[foodKey]} → reward <b>${reward}</b> (satiety ${Math.round(satiety[foodKey])}%)`);
 
     state.fullness = Math.min(130, state.fullness + f.fill);
     updateHud();
 
-    // reveal
     const switchedFood = state.lastFoodEaten && state.lastFoodEaten !== foodKey;
     if(switchedFood && reward > 50 && !state.switchDiscovered){
       state.switchDiscovered = true;
@@ -690,12 +657,12 @@
         rvMain.innerHTML = `You weren't full. You were just bored of <b>${FOODS[state.lastFoodEaten].name.toLowerCase()}</b>.`;
         revealCard.classList.add('show');
         playSound('reveal-ding');
+        logLine('switch → <b>reveal</b>: new food wakes reward up');
         setTimeout(()=>revealCard.classList.remove('show'), 2600);
       }, 400);
     }
     state.lastFoodEaten = foodKey;
 
-    // face + sound
     setPose('open');
     playSound(f.sound);
     setTimeout(()=>{
@@ -711,6 +678,7 @@
           updateBrainForReward(5);
           faceWrap.classList.add('tremble');
           vignette.style.opacity = '0.55';
+          logLine('overfed → <b>sick</b>');
           return;
         }
         if(reward > 65){
@@ -758,7 +726,6 @@
     buildTrayTabs();
     refreshBrainMap();
 
-    // if tray emptied -> next available or gift box
     if(trayRemaining(foodKey) <= 0){
       const others = Object.keys(state.trays).filter(k => trayRemaining(k) > 0);
       setTimeout(()=>{
@@ -767,9 +734,8 @@
           hint.classList.add('show');
           return;
         }
-        if(others.length){
-          showTray(others[0]);
-        } else {
+        if(others.length) showTray(others[0]);
+        else {
           showGiftBox();
           hint.textContent = 'tap the gift box for the next food';
           hint.classList.add('show');
@@ -781,12 +747,10 @@
     }
   }
 
-  // ---------- CHARACTER CLICK: recover + poke ----------
+  // ---------- CHARACTER CLICK ----------
   faceWrap.addEventListener('click', ()=>{
     if(state.isDragging) return;
-    faceWrap.classList.remove('poked');
-    void faceWrap.offsetWidth;
-    faceWrap.classList.add('poked');
+    faceWrap.classList.remove('poked'); void faceWrap.offsetWidth; faceWrap.classList.add('poked');
     setTimeout(()=>faceWrap.classList.remove('poked'), 600);
 
     if(state.sick){
@@ -804,6 +768,7 @@
       }
       updateHud(state.lastReward);
       refreshBrainMap();
+      logLine('recovered → satiety down, fullness down');
       if(!state.currentFood || trayRemaining(state.currentFood) <= 0){
         const others = Object.keys(state.trays).filter(k => trayRemaining(k) > 0);
         if(others.length) showTray(others[0]);
@@ -824,10 +789,7 @@
     setBrainPose('poked');
     say("hey! that's my job", 1100);
     playSound('brain-poke');
-    setTimeout(()=>{
-      brain.classList.remove('poked');
-      updateBrainForReward(state.lastReward);
-    }, 850);
+    setTimeout(()=>{ brain.classList.remove('poked'); updateBrainForReward(state.lastReward); }, 850);
   });
 
   // ---------- FX ----------
@@ -840,8 +802,7 @@
     for(let i=0;i<p;i++){
       const ang = Math.random()*Math.PI*2;
       const dist = radius*(0.45 + Math.random()*0.75);
-      const dx = Math.cos(ang)*dist;
-      const dy = Math.sin(ang)*dist - 6;
+      const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 6;
       const size = sizeBase*(0.5 + Math.random()*0.8);
       const el = document.createElement('div');
       el.className = 'burst-particle';
@@ -879,16 +840,11 @@
 
   // ---------- RECOVERY CLOCK ----------
   function updateClockAndBrain(hours){
-    const deg = (hours / 24) * 360;
+    const deg = (hours/24)*360;
     clockHand.style.transform = `translate(-50%,0) rotate(${deg}deg)`;
     const rec = recovery(hours);
-    firstBiteValue.textContent = hours >= 23.5
-      ? '24 h — fully recovered'
-      : `${hours} h — first bite ~${Math.round(rec)}`;
-    // drain satiety proportionally to recovery
-    Object.keys(satiety).forEach(k=>{
-      satiety[k] = Math.max(0, satiety[k] * (1 - rec/100 * 0.9));
-    });
+    firstBiteValue.textContent = hours >= 23.5 ? '24 h — fully recovered' : `${hours} h — first bite ~${Math.round(rec)}`;
+    Object.keys(satiety).forEach(k => { satiety[k] = Math.max(0, satiety[k] * (1 - rec/100 * 0.9)); });
     refreshBrainMap();
     if(!state.sick) updateBrainForReward(rec);
     state.firstBite = Math.max(15, rec);
@@ -906,7 +862,7 @@
     updateClockAndBrain(state.timeSince);
   }
 
-  // ---------- RESET (double-tap confirm) ----------
+  // ---------- RESET ----------
   resetBtn.addEventListener('click', ()=>{
     if(!state.resetConfirm){
       state.resetConfirm = true;
@@ -979,23 +935,81 @@
     plate.classList.remove('show');
     refreshBrainMap();
     mapHint.textContent = "Drag the sliders — you're holding the wheel of the whole machine.";
+    logList.innerHTML = '';
+    applyPreset('you');
   }
 
-  // ---------- GENDER TOGGLE ----------
+  // ---------- GENDER ----------
   $('girlBtn').addEventListener('click', function(){
-    this.classList.add('active');
-    $('boyBtn').classList.remove('active');
-    gender = 'girl';
-    faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
+    this.classList.add('active'); $('boyBtn').classList.remove('active');
+    gender = 'girl'; faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
   });
   $('boyBtn').addEventListener('click', function(){
-    this.classList.add('active');
-    $('girlBtn').classList.remove('active');
-    gender = 'boy';
-    faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
+    this.classList.add('active'); $('girlBtn').classList.remove('active');
+    gender = 'boy'; faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
   });
 
-  // ---------- BLINK LOOP ----------
+  // ---------- SCIENCE PANEL ----------
+  let sciIndex = 0;
+  const sciLines = [
+    {line:'Every bite sends the same signal: "food!"', glow:0.95, bar:95},
+    {line:'Your taste buds fire, and dopamine floods the reward circuit.', glow:0.75, bar:72},
+    {line:'But with each repeated bite of the same food, the brain responds less — satiety builds.', glow:0.45, bar:42},
+    {line:'A new food wakes the reward circuit right back up.', glow:0.9, bar:88},
+    {line:'That\'s sensory-specific satiety: you weren\'t full, you were just bored of that food.', glow:0.3, bar:28}
+  ];
+  function renderSci(){
+    const s = sciLines[sciIndex];
+    sciLine.classList.add('swap');
+    setTimeout(()=>{ sciLine.textContent = s.line; sciLine.classList.remove('swap'); }, 200);
+    sciBrainGlow.style.setProperty('--glow', s.glow);
+    sciBarFill.style.height = s.bar + '%';
+    sciStep.textContent = (sciIndex+1) + ' / ' + sciLines.length;
+  }
+  $('sciNext').addEventListener('click', ()=>{ sciIndex = (sciIndex+1) % sciLines.length; renderSci(); });
+  $('sciPrev').addEventListener('click', ()=>{ sciIndex = (sciIndex-1 + sciLines.length) % sciLines.length; renderSci(); });
+
+  scienceBtn.addEventListener('click', ()=>{
+    const isOpen = sciencePanel.classList.toggle('expanded');
+    scienceBtn.classList.toggle('open', isOpen);
+    scienceBtn.querySelector('.lbl').textContent = isOpen ? 'Hide the science' : 'The science behind it';
+  });
+
+  // mini-demo
+  sciMiniBtn.addEventListener('click', ()=>{
+    if(sciMiniBtn.disabled) return;
+    sciMiniBtn.disabled = true;
+    sciMiniBtn.textContent = 'Running…';
+    miniDemo.style.display = 'flex';
+    demoChocoBar.style.height = '0%'; demoChocoVal.textContent = '0';
+    demoLemonBar.style.height = '0%'; demoLemonVal.textContent = '0';
+    let i = 0;
+    const chocoRewards = [];
+    let chocoSatiety = 0;
+    const tick = setInterval(()=>{
+      if(i < 5){
+        chocoSatiety = Math.min(100, chocoSatiety + 20);
+        const r = Math.round(100 * Math.max(0.03, 1 - chocoSatiety/100));
+        chocoRewards.push(r);
+        demoChocoBar.style.height = r + '%';
+        demoChocoVal.textContent = r;
+        i++;
+      } else {
+        // lemon bite — fresh channel
+        const rL = 92;
+        demoLemonBar.style.height = rL + '%';
+        demoLemonVal.textContent = rL;
+        clearInterval(tick);
+        setTimeout(()=>{
+          sciMiniBtn.disabled = false;
+          sciMiniBtn.textContent = '▶ Run mini-demo';
+        }, 2400);
+      }
+    }, 420);
+  });
+  renderSci();
+
+  // ---------- BLINK ----------
   setInterval(()=>{
     if(state.isDragging || state.sick) return;
     if(currentPose !== 'idle' && currentPose !== 'anticipating') return;
@@ -1005,7 +1019,6 @@
   }, 4200);
 
   // ---------- INIT ----------
-  preload();
   buildBrainMap();
   updateBrainForReward(100);
   setPose('idle');
