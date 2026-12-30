@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+  <path d="M40,24 C46,8 62,8 62,20 C56,26 46,27 40,24 Z" fill="#68a84e" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Half eaten lemon body -->
+  <path d="M14,44 C10,44 10,36 16,35 C24,20 42,18 50,18 C52,18 54,18.2 56,19 C50,28 50,54 56,65 C54,65.5 52,66 50,66 C34,66 20,58 14,44 Z" fill="#f7d547" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Exposed pulp cross-section -->
+  <ellipse cx="56" cy="42" rx="16" ry="23" fill="#fff7cc" stroke="#2b1a0e" stroke-width="3.5"/>
+  <ellipse cx="56" cy="42" rx="12" ry="18" fill="#f7d547"/>
+  <!-- Pulp triangles -->
+  <path d="M56,42 L56,25 A12,18 0 0,1 65,30 Z" fill="#ffe66d" stroke="#fff7cc" stroke-width="2"/>
+  <path d="M56,42 L67,34 A12,18 0 0,1 67,50 Z" fill="#ffe66d" stroke="#fff7cc" stroke-width="2"/>
+  <path d="M56,42 L65,54 A12,18 0 0,1 56,59 Z" fill="#ffe66d" stroke="#fff7cc" stroke-width="2"/>
+  <path d="M56,42 L56,59 A12,18 0 0,1 47,54 Z" fill="#ffe66d" stroke="#fff7cc" stroke-width="2"/>
+  <path d="M56,42 L45,50 A12,18 0 0,1 45,34 Z" fill="#ffe66d" stroke="#fff7cc" stroke-width="2"/>
+  <path d="M56,42 L47,30 A12,18 0 0,1 56,25 Z" fill="#ffe66d" stroke="#fff7cc" stroke-width="2"/>
+  <circle cx="56" cy="42" r="2.2" fill="#fff7cc"/>
+  <ellipse cx="32" cy="31" rx="8" ry="3.5" transform="rotate(-18 32 31)" fill="#ffffff" opacity="0.6"/>
+</svg>

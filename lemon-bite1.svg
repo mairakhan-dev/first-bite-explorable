@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+  <path d="M50,24 C56,8 74,6 76,18 C70,26 56,28 50,24 Z" fill="#68a84e" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M52,23 C60,18 66,17 72,18" fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round"/>
+  <!-- Lemon body with bite cut out of top-right -->
+  <path d="M14,44 C10,44 10,36 16,35 C24,20 42,18 50,18 C55,18 60,19 64,21 C61,26 63,31 68,31 C68,36 72,40 78,39 C80,43 82,45 84,46 C76,62 60,66 50,66 C34,66 20,58 14,44 Z" fill="#f7d547" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Pale pith & pulp peeking in bite -->
+  <path d="M64,21 C61,26 63,31 68,31 C68,36 72,40 78,39 C75,32 70,25 64,21 Z" fill="#fff7cc" stroke="#2b1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="38" cy="30" rx="11" ry="4.5" transform="rotate(-14 38 30)" fill="#ffffff" opacity="0.65"/>
+  <!-- Juice droplets -->
+  <path d="M84,22 C84,18 88,12 88,12 C88,12 92,18 92,22 C92,25 90,27 88,27 C86,27 84,25 84,22 Z" fill="#ffe066" stroke="#2b1a0e" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="80" cy="14" r="2.2" fill="#ffe066" stroke="#2b1a0e" stroke-width="1.5"/>
+</svg>

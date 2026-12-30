@@ -1,0 +1,8 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Half slice left, crust prominent -->
+  <path d="M20,28 L29,48 C36,42 44,42 50,48 C56,42 64,42 71,48 L80,28 Z" fill="#ffd54f" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Crust -->
+  <path d="M14,24 C28,10 72,10 86,24 C88,31 84,37 78,35 C60,26 40,26 22,35 C16,37 12,31 14,24 Z" fill="#d99b5e" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- One tiny pepperoni edge -->
+  <circle cx="50" cy="36" r="5" fill="#d94f3d" stroke="#2b1a0e" stroke-width="2.5"/>
+</svg>

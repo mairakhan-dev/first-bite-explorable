@@ -1,0 +1,9 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Stalk more exposed -->
+  <path d="M38,44 L36,86 C36,90 42,92 50,92 C58,92 64,90 64,86 L62,46 Z" fill="#a3d177" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Branch stub exposed on right -->
+  <path d="M58,52 L68,42 L62,36 L52,46" fill="#a3d177" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Left half of floret remaining -->
+  <path d="M24,54 C14,50 14,34 26,30 C26,18 40,12 50,18 C52,26 48,34 52,42 C48,48 52,54 48,58 C38,62 28,60 24,54 Z" fill="#589e4c" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32,38 C34,32 42,32 44,38" fill="none" stroke="#3e7a3c" stroke-width="3" stroke-linecap="round"/>
+</svg>

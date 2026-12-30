@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Half gone strawberry (bottom bitten away) -->
+  <path d="M50,24 C24,24 19,44 26,56 C32,51 40,51 46,56 C52,50 60,50 66,56 C72,50 76,50 78,44 C78,32 68,24 50,24 Z" fill="#f05a67" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Pale pink interior edge -->
+  <path d="M26,56 C32,51 40,51 46,56 C52,50 60,50 66,56 C71,52 74,50 76,48 C68,45 36,45 26,56 Z" fill="#ffd1d6" stroke="#2b1a0e" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Seeds remaining + scattered -->
+  <ellipse cx="38" cy="40" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="52" cy="42" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="64" cy="40" rx="2" ry="3" fill="#ffe082"/>
+  <!-- Scattered seeds below -->
+  <ellipse cx="36" cy="70" rx="2" ry="3" transform="rotate(-25 36 70)" fill="#ffe082" stroke="#2b1a0e" stroke-width="1"/>
+  <ellipse cx="54" cy="76" rx="2" ry="3" transform="rotate(20 54 76)" fill="#ffe082" stroke="#2b1a0e" stroke-width="1"/>
+  <ellipse cx="68" cy="68" rx="2" ry="3" transform="rotate(-15 68 68)" fill="#ffe082" stroke="#2b1a0e" stroke-width="1"/>
+  <!-- Leaves -->
+  <path d="M50,26 C44,18 32,18 26,26 C34,30 42,30 46,36 C48,30 52,30 54,36 C58,30 66,30 74,26 C68,18 56,18 50,26 Z" fill="#68a84e" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M50,22 L50,11" stroke="#2b1a0e" stroke-width="4" stroke-linecap="round"/>
+</svg>

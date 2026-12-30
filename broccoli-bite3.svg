@@ -1,0 +1,7 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Small stump -->
+  <path d="M38,68 C44,64 56,64 62,68 L64,86 C64,90 58,92 50,92 C42,92 36,90 36,86 Z" fill="#a3d177" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="50" cy="68" rx="12" ry="4" fill="#c7e8a4" stroke="#2b1a0e" stroke-width="2.5"/>
+  <!-- Tiny green crumb -->
+  <circle cx="72" cy="76" r="3" fill="#589e4c" stroke="#2b1a0e" stroke-width="1.5"/>
+</svg>

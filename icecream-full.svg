@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Waffle Cone -->
+  <path d="M34,54 L50,94 L66,54 Z" fill="#d99b5e" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M39,62 L61,62 M43,72 L57,72 M46,82 L54,82" stroke="#b87a3d" stroke-width="2" stroke-linecap="round"/>
+  <!-- Bottom Scoop (Vanilla) -->
+  <path d="M28,50 C28,36 72,36 72,50 C74,56 66,60 58,56 C54,60 46,60 42,56 C34,60 26,56 28,50 Z" fill="#f3e7d7" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Top Scoop (Strawberry) -->
+  <path d="M32,32 C32,12 68,12 68,32 C71,38 63,42 56,38 C52,42 48,42 44,38 C37,42 29,38 32,32 Z" fill="#f5a3b0" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="22" rx="5" ry="3" fill="#ffffff" opacity="0.5"/>
+  <!-- Cute cherry on top -->
+  <circle cx="50" cy="12" r="5" fill="#e94f5a" stroke="#2b1a0e" stroke-width="2.5"/>
+</svg>

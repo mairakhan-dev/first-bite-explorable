@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Cheese slice triangle -->
+  <path d="M20,28 L50,90 L80,28 Z" fill="#ffd54f" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Cheese drip on left -->
+  <path d="M26,42 C24,52 30,52 30,44" fill="#ffd54f" stroke="#2b1a0e" stroke-width="3" stroke-linecap="round"/>
+  <!-- Crust -->
+  <path d="M16,24 C28,12 72,12 84,24 C86,30 82,36 76,34 C60,26 40,26 24,34 C18,36 14,30 16,24 Z" fill="#d99b5e" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Pepperoni spots -->
+  <circle cx="40" cy="44" r="6" fill="#d94f3d" stroke="#2b1a0e" stroke-width="2.5"/>
+  <circle cx="60" cy="46" r="6" fill="#d94f3d" stroke="#2b1a0e" stroke-width="2.5"/>
+  <circle cx="50" cy="64" r="5.5" fill="#d94f3d" stroke="#2b1a0e" stroke-width="2.5"/>
+</svg>

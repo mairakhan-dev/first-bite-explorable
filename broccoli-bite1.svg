@@ -1,0 +1,11 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Stalk -->
+  <path d="M39,54 L36,86 C36,90 42,92 50,92 C58,92 64,90 64,86 L61,54 Z" fill="#a3d177" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M46,62 L44,82" stroke="#589e4c" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <!-- Floret Cloud with top-right bump bitten off -->
+  <path d="M24,54 C14,50 14,34 26,30 C26,18 40,12 50,18 C54,15 58,15 62,17 C57,22 59,30 66,30 C67,36 73,39 80,36 C84,42 82,51 76,54 C72,62 60,64 50,60 C40,64 28,62 24,54 Z" fill="#589e4c" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Inner light green cut -->
+  <path d="M62,17 C57,22 59,30 66,30 C67,36 73,39 80,36 C76,28 70,21 62,17 Z" fill="#a3d177" stroke="#2b1a0e" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M34,36 C36,30 44,30 46,36" fill="none" stroke="#3e7a3c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M42,48 C46,44 54,44 58,48" fill="none" stroke="#3e7a3c" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Berry Body with scalloped bite on right -->
+  <path d="M50,24 C24,24 18,46 28,68 C35,84 44,92 50,92 C56,92 64,85 71,70 C62,68 60,59 66,54 C60,48 63,39 71,36 C67,28 60,24 50,24 Z" fill="#f05a67" stroke="#2b1a0e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Pale pink interior inside bite -->
+  <path d="M71,36 C63,39 60,48 66,54 C60,59 62,68 71,70 C65,61 65,45 71,36 Z" fill="#ffd1d6" stroke="#2b1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Soft Highlight -->
+  <ellipse cx="36" cy="46" rx="5.5" ry="10" transform="rotate(-15 36 46)" fill="#ffffff" opacity="0.35"/>
+  <!-- Seeds -->
+  <ellipse cx="42" cy="44" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="52" cy="42" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="48" cy="54" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="35" cy="58" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="43" cy="68" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="55" cy="70" rx="2" ry="3" fill="#ffe082"/>
+  <ellipse cx="50" cy="79" rx="2" ry="3" fill="#ffe082"/>
+  <!-- Leaves -->
+  <path d="M50,26 C44,18 32,18 26,26 C34,30 42,30 46,36 C48,30 52,30 54,36 C58,30 66,30 74,26 C68,18 56,18 50,26 Z" fill="#68a84e" stroke="#2b1a0e" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M50,22 L50,11" stroke="#2b1a0e" stroke-width="4" stroke-linecap="round"/>
+</svg>
