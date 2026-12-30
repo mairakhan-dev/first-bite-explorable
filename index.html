@@ -10,8 +10,9 @@
     --choc:#5a3a22; --choc-dark:#3d2414; --choc-light:#7a5433;
     --cream:#f3e7d7; --cream-dim:#b9a88f;
     --warm:#ffb45e; --accent:#d9915b;
-    --lemon:#ffe04a; --berry:#ff6b8a; --broc:#6fbf4a; --ice:#a8dcff; --coffee:#a9744f;
-    --ink:#2b1a0e;
+    --lemon:#ffe04a; --berry:#ff6b8a; --broc:#6fbf4a; --ice:#a8dcff;
+    --pizza:#ff9d5c;
+    --ink:#2b1a0e; --danger:#ff6b5e;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{
@@ -19,434 +20,219 @@
     background:radial-gradient(ellipse at 50% 18%,var(--bg-soft),var(--bg) 75%);
     color:var(--cream);
     font-family:Georgia,'Times New Roman',serif;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
   }
-  body{
-    display:flex;flex-direction:column;align-items:center;
-    min-height:100vh;padding:clamp(18px,3.5vh,40px) 16px 90px;
-  }
+  body{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:clamp(18px,3.5vh,40px) 16px 90px;}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  h1{font-size:clamp(1.1rem,3.2vw,1.6rem);font-weight:400;letter-spacing:.02em;text-align:center;max-width:32ch;line-height:1.2;margin-bottom:clamp(10px,2vh,20px);opacity:0;animation:fadeUp .9s ease .1s forwards;}
 
-  h1{
-    font-size:clamp(1.1rem,3.2vw,1.6rem);font-weight:400;
-    letter-spacing:.02em;text-align:center;max-width:32ch;line-height:1.2;
-    margin-bottom:clamp(10px,2vh,20px);
-    opacity:0;animation:fadeUp .9s ease .1s forwards;
-  }
+  /* TOP BAR */
+  #topBar{width:min(94vw,780px);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;opacity:0;animation:fadeUp .9s ease .2s forwards;}
+  #hud{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;}
+  .pill{display:flex;flex-direction:column;gap:3px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);min-width:86px;font-family:Helvetica,Arial,sans-serif;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);}
+  .pill .val{font-family:Georgia,serif;font-size:1rem;font-weight:700;letter-spacing:0;color:var(--warm);line-height:1;}
+  .pill.bites .val{color:var(--cream)}
+  .pill.fullness .val{color:var(--pizza)}
+  .pill.fullness.over .val{color:var(--danger)}
+  .pill .bar{width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:2px;}
+  .pill .bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--warm));border-radius:2px;transition:width .35s cubic-bezier(.3,1.1,.4,1);}
+  .pill.fullness .bar > i{background:linear-gradient(90deg,#ff9d5c,#ff6b5e);}
+  .pill.pleasure.pulse{animation:pillPulse 1s ease-in-out infinite;}
+  @keyframes pillPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,94,.35)}50%{box-shadow:0 0 0 6px rgba(255,180,94,0)}}
 
-  #hud{
-    width:min(94vw,740px);display:flex;justify-content:space-between;
-    align-items:baseline;font-family:Helvetica,Arial,sans-serif;
-    font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--cream-dim);opacity:0;animation:fadeUp .9s ease .25s forwards;
-    gap:10px;flex-wrap:wrap;
-  }
-  #hud strong{font-family:Georgia,serif;font-size:1.05rem;letter-spacing:0;
-    color:var(--warm);font-weight:700;}
-  #hud .hud-item{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
-  #hud .hud-item.right{align-items:flex-end}
+  #topControls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+  .miniBtn{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:var(--cream-dim);font-family:Helvetica,Arial,sans-serif;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s ease;display:inline-flex;align-items:center;gap:6px;}
+  .miniBtn:hover{color:var(--cream);border-color:rgba(255,255,255,.35);}
+  .miniBtn.danger:hover{color:#fff;border-color:var(--danger);background:rgba(255,107,94,.15);}
+  .miniBtn.confirm{background:var(--danger);color:#fff;border-color:var(--danger);}
+  .miniBtn.active{background:var(--cream);color:var(--bg);border-color:var(--cream);}
 
-  #charToggle{
-    display:flex;gap:6px;margin-top:8px;
-    font-family:Helvetica,Arial,sans-serif;font-size:.68rem;
-    letter-spacing:.1em;text-transform:uppercase;
-    opacity:0;animation:fadeUp .9s ease .3s forwards;
-  }
-  #charToggle button{
-    padding:6px 14px;border:1px solid rgba(255,255,255,.15);
-    border-radius:999px;background:transparent;color:var(--cream-dim);
-    cursor:pointer;transition:background .25s ease,color .25s ease;
-  }
-  #charToggle button.active{background:var(--cream);color:var(--bg)}
-  #charToggle button:not(.active):hover{color:var(--cream)}
+  #charToggle{display:flex;gap:4px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.12);}
+  #charToggle button{padding:5px 12px;border-radius:999px;border:none;background:transparent;color:var(--cream-dim);font-family:Helvetica,Arial,sans-serif;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s ease;}
+  #charToggle button.active{background:var(--cream);color:var(--bg);}
 
-  #stage{
-    position:relative;width:min(94vw,740px);
-    display:flex;align-items:flex-start;justify-content:space-between;
-    gap:10px;
-    margin-top:clamp(10px,2vh,18px);
-    min-height:440px;
-    opacity:0;animation:fadeUp .9s ease .35s forwards;
-    touch-action:none;
-  }
+  /* STAGE */
+  #stage{position:relative;width:min(94vw,780px);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:clamp(14px,2.4vh,22px);min-height:460px;opacity:0;animation:fadeUp .9s ease .35s forwards;touch-action:none;}
 
-  /* ---------- CHARACTER ---------- */
-  #faceWrap{
-    position:relative;width:170px;height:220px;flex:0 0 auto;
-    z-index:5;cursor:pointer;
-    transform-origin:50% 75%;
-    will-change:transform;
-    animation:breath 3.4s ease-in-out infinite;
-    margin-top:20px;
-  }
-  @keyframes breath{
-    0%,100%{transform:scaleY(1) translateY(0)}
-    50%{transform:scaleY(1.018) translateY(-2px)}
-  }
-  #faceWrap.squash{animation:none;transform:scale(1.06,0.92)}
-  #faceWrap.stretch{animation:none;transform:scale(0.96,1.06)}
-  #faceWrap.poked{animation:pokeBounce .6s cubic-bezier(.3,1.4,.5,1)}
-  @keyframes pokeBounce{
-    0%{transform:scale(1)}
-    30%{transform:scale(0.92,1.06) rotate(-2deg)}
-    60%{transform:scale(1.04,0.96) rotate(1deg)}
-    100%{transform:scale(1)}
-  }
+  #faceWrap{position:relative;width:180px;height:240px;flex:0 0 auto;z-index:5;cursor:pointer;transform-origin:50% 80%;will-change:transform;animation:breath 3.4s ease-in-out infinite;margin-top:10px;}
+  @keyframes breath{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.018) translateY(-2px)}}
+  #faceWrap.squash{animation:none;transform:scale(1.06,0.92);}
+  #faceWrap.poked{animation:pokeBounce .55s cubic-bezier(.3,1.4,.5,1);}
+  @keyframes pokeBounce{0%{transform:scale(1)}30%{transform:scale(0.92,1.06) rotate(-2deg)}60%{transform:scale(1.04,0.96) rotate(1deg)}100%{transform:scale(1)}}
+  #faceWrap.tremble{animation:tremble .18s linear infinite;}
+  @keyframes tremble{0%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}100%{transform:translate(0,0)}}
+  #faceImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transition:opacity .1s ease;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));}
+  #faceImg.swapping{opacity:0;}
+  #mouthTarget{position:absolute;left:50%;top:55%;width:104px;height:104px;transform:translate(-50%,-50%);border-radius:50%;z-index:6;pointer-events:none;}
 
-  #faceImg{
-    position:absolute;inset:0;width:100%;height:100%;
-    object-fit:contain;object-position:center bottom;
-    transition:opacity .1s ease;
-    pointer-events:none;user-select:none;-webkit-user-drag:none;
-    filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));
-  }
-  #faceImg.swapping{opacity:0}
+  /* CENTER */
+  #centerCol{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;max-width:400px;min-width:280px;min-height:360px;}
 
-  #mouthTarget{
-    position:absolute;left:50%;top:55%;width:100px;height:100px;
-    transform:translate(-50%,-50%);border-radius:50%;
-    z-index:6;pointer-events:none;
-  }
-
-  /* ---------- CENTER COLUMN ---------- */
-  #centerCol{
-    position:relative;flex:1 1 auto;
-    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-    gap:12px;max-width:380px;min-width:260px;
-    min-height:360px;
-  }
-
-  /* PACKET */
-  #packet{
-    position:relative;width:240px;
-    cursor:pointer;user-select:none;
-    transition:transform .5s cubic-bezier(.3,1.1,.4,1),opacity .5s ease,height .4s ease;
-    animation:packetBob 3s ease-in-out infinite;
-  }
+  #packet{position:relative;width:250px;cursor:pointer;user-select:none;transition:transform .5s cubic-bezier(.3,1.1,.4,1),opacity .5s ease;animation:packetBob 3s ease-in-out infinite;}
   @keyframes packetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  #packet.opened{display:none}
-  #packetImg{width:100%;height:auto;display:block;pointer-events:none;user-select:none;
-    filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
-  #packet.tearing #packetImg{animation:tearShake .45s ease-in-out}
+  #packet.opened{display:none;}
+  #packetImg{width:100%;height:auto;display:block;pointer-events:none;user-select:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6));}
+  #packet.tearing #packetImg{animation:tearShake .45s ease-in-out;}
   @keyframes tearShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 
-  /* GIFT BOX — always visible */
-  #giftBox{
-    position:relative;width:160px;height:160px;
-    cursor:pointer;user-select:none;
-    display:flex;align-items:center;justify-content:center;
-    animation:giftBob 2.6s ease-in-out infinite;
-    transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .4s ease,width .3s ease,height .3s ease;
-    touch-action:none;
-    flex:0 0 auto;
-  }
+  /* GIFT */
+  #giftBox{position:relative;width:170px;height:170px;cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:center;animation:giftBob 2.6s ease-in-out infinite;transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .4s ease,width .3s ease,height .3s ease;touch-action:none;flex:0 0 auto;}
   @keyframes giftBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
-  #giftBox.opening{animation:giftShake .5s ease-in-out}
+  #giftBox:hover:not(.spent){transform:scale(1.06);animation:none;}
+  #giftBox.opening{animation:giftShake .5s ease-in-out;}
   @keyframes giftShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(6deg) scale(1.05)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
-  #giftBox.spent{opacity:.2;pointer-events:none;animation:none;width:90px;height:90px}
+  #giftBox.spent{opacity:.22;pointer-events:none;animation:none;width:96px;height:96px;filter:grayscale(.6);}
+  #giftSvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55));}
+  #giftBox .ribbon{transition:transform .5s cubic-bezier(.3,1.3,.4,1),opacity .4s ease;transform-origin:50% 50%;}
+  #giftBox.untied .ribbon{transform:translateY(-90px) rotate(25deg);opacity:0;}
+  #giftBox .lid{transition:transform .5s cubic-bezier(.3,1.3,.4,1);transform-origin:50% 100%;}
+  #giftBox.opened .lid{transform:translateY(-100px) rotate(-14deg);opacity:0;}
+  #giftBox .box-body{transition:transform .4s ease,opacity .4s ease;}
+  #giftBox.opened .box-body{transform:scale(.85);opacity:0;}
+  .giftSparkle{position:absolute;width:14px;height:14px;pointer-events:none;animation:sparkleFloat 2s ease-in-out infinite;opacity:0;}
+  .giftSparkle.s1{top:8%;left:12%;animation-delay:.2s}
+  .giftSparkle.s2{top:12%;right:14%;animation-delay:.7s}
+  .giftSparkle.s3{bottom:16%;left:8%;animation-delay:1.1s}
+  .giftSparkle.s4{bottom:12%;right:10%;animation-delay:1.6s}
+  @keyframes sparkleFloat{0%,100%{opacity:0;transform:scale(.4) translateY(0)}50%{opacity:.9;transform:scale(1) translateY(-6px)}}
 
-  #giftSvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
-  #giftBox .ribbon{transition:transform .5s cubic-bezier(.3,1.3,.4,1),opacity .4s ease;transform-origin:50% 50%}
-  #giftBox.untied .ribbon{transform:translateY(-90px) rotate(25deg);opacity:0}
-  #giftBox .lid{transition:transform .5s cubic-bezier(.3,1.3,.4,1);transform-origin:50% 100%}
-  #giftBox.opened .lid{transform:translateY(-100px) rotate(-14deg);opacity:0}
-  #giftBox .box-body{transition:transform .4s ease,opacity .4s ease}
-  #giftBox.opened .box-body{transform:scale(.85);opacity:0}
-
-  /* PLATE for brief reveal preview */
-  #plate{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.4);
-    width:150px;height:130px;
-    display:flex;align-items:center;justify-content:center;
-    opacity:0;pointer-events:none;
-    transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.4,.5,1);
-  }
-  #plate.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  #plateFood{
-    width:110px;height:110px;display:flex;align-items:center;justify-content:center;
-    filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));
-    animation:foodWiggle 2s ease-in-out infinite;
-  }
+  /* PLATE */
+  #plate{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.4);width:160px;height:140px;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.4,.5,1);}
+  #plate.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  #plateFood{width:120px;height:120px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));animation:foodWiggle 2s ease-in-out infinite;}
   @keyframes foodWiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-  #plateFood svg,#plateFood img{width:100%;height:100%}
+  #plateFood svg,#plateFood img{width:100%;height:100%;}
 
-  /* BITE TRAY */
-  #trayWrap{
-    width:100%;
-    display:flex;flex-direction:column;align-items:center;gap:8px;
-    opacity:0;transform:translateY(12px);
-    transition:opacity .45s ease,transform .45s ease;
-    pointer-events:none;
-  }
-  #trayWrap.show{opacity:1;transform:translateY(0);pointer-events:auto}
-  #trayTitle{
-    font-family:Georgia,serif;font-style:italic;font-size:1.1rem;color:var(--warm);
-    text-shadow:0 2px 8px rgba(0,0,0,.55);white-space:nowrap;
-  }
-  #tray{
-    width:100%;
-    display:grid;
-    gap:7px;padding:12px;
-    background:linear-gradient(145deg,#2b1a0e,#1f1108);
-    border-radius:16px;
-    box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .segment{
-    position:relative;border-radius:7px;
-    cursor:grab;
-    transition:transform .16s ease,filter .2s ease,opacity .3s ease;
-    -webkit-tap-highlight-color:transparent;
-    touch-action:none;user-select:none;
-    background-position:center;background-repeat:no-repeat;background-size:contain;
-    filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));
-    aspect-ratio:1/1;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .segment:hover:not(.eaten){filter:brightness(1.15) drop-shadow(0 4px 6px rgba(0,0,0,.5));transform:scale(1.08) rotate(-2deg)}
-  .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0}
-  .segment svg,.segment img{width:88%;height:88%;pointer-events:none}
+  /* TRAY */
+  #trayWrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease;pointer-events:none;}
+  #trayWrap.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+  #trayTabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .trayTab{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:var(--cream-dim);font-family:Helvetica,Arial,sans-serif;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .2s ease;}
+  .trayTab .ico{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .trayTab .ico svg,.trayTab .ico img{width:100%;height:100%;}
+  .trayTab.active{background:var(--cream);color:var(--bg);border-color:var(--cream);}
+  .trayTab:hover:not(.active){color:var(--cream);border-color:rgba(255,255,255,.35);}
+  #trayTitle{font-family:Georgia,serif;font-style:italic;font-size:1.05rem;text-shadow:0 2px 8px rgba(0,0,0,.55);white-space:nowrap;}
+  #trayGrid{width:100%;display:grid;gap:7px;padding:12px;background:linear-gradient(145deg,#2b1a0e,#1f1108);border-radius:18px;border:2px solid transparent;box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .3s ease,box-shadow .3s ease;}
+  #trayGrid.glow{border-color:rgba(255,180,94,.4);box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06),0 0 22px -8px rgba(255,180,94,.5);}
+  .segment{position:relative;border-radius:8px;cursor:grab;transition:transform .16s ease,filter .2s ease,opacity .3s ease;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;}
+  .segment:hover:not(.eaten){filter:brightness(1.15) drop-shadow(0 4px 6px rgba(0,0,0,.5));transform:scale(1.08) rotate(-2deg);}
+  .segment:active:not(.eaten){transform:scale(.95);}
+  .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0;}
+  .segment svg,.segment img{width:88%;height:88%;pointer-events:none;}
 
-  /* Switch tray bar */
-  #traySwitch{
-    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
-    margin-top:4px;
-  }
-  #traySwitch button{
-    padding:6px 14px;border-radius:999px;
-    border:1px solid rgba(255,255,255,.15);background:transparent;
-    color:var(--cream-dim);font-family:Helvetica,Arial,sans-serif;
-    font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;
-    cursor:pointer;transition:all .2s ease;
-  }
-  #traySwitch button.active{background:var(--cream);color:var(--bg);border-color:var(--cream)}
-  #traySwitch button:hover:not(.active){color:var(--cream)}
+  #dragPiece{position:fixed;z-index:85;pointer-events:none;width:76px;height:76px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 14px 20px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(255,180,94,.45));opacity:0;will-change:transform,opacity;transition:opacity .12s ease;}
+  #dragPiece.show{opacity:1;}
+  #dragPiece svg,#dragPiece img{width:100%;height:100%;}
 
-  #dragPiece{
-    position:fixed;z-index:85;pointer-events:none;
-    width:70px;height:70px;
-    display:flex;align-items:center;justify-content:center;
-    filter:drop-shadow(0 14px 20px rgba(0,0,0,.65));
-    opacity:0;
-    will-change:transform,opacity;
-    transition:opacity .12s ease;
-  }
-  #dragPiece.show{opacity:1}
-  #dragPiece svg,#dragPiece img{width:100%;height:100%}
-
-  /* ---------- BRAIN ---------- */
-  #brain{
-    position:relative;width:150px;height:160px;flex:0 0 auto;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    z-index:4;cursor:pointer;margin-top:20px;
-  }
-  #brainImg{
-    width:130px;height:130px;object-fit:contain;
-    transition:opacity .12s ease;
-    pointer-events:none;user-select:none;
-    animation:brainBob 3.8s ease-in-out infinite;
-    filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));
-  }
+  /* BRAIN */
+  #brain{position:relative;width:150px;height:170px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:4;cursor:pointer;margin-top:10px;}
+  #brainImg{width:130px;height:130px;object-fit:contain;transition:opacity .12s ease;pointer-events:none;user-select:none;animation:brainBob 3.8s ease-in-out infinite;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));}
   @keyframes brainBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(1deg)}}
-  #brainImg.swapping{opacity:0}
-  #brain.poked #brainImg{animation:pokeWobble .6s ease}
+  #brainImg.swapping{opacity:0;}
+  #brain.poked #brainImg{animation:pokeWobble .6s ease;}
   @keyframes pokeWobble{0%{transform:scale(1)}30%{transform:scale(1.14) rotate(-6deg)}60%{transform:scale(.95) rotate(4deg)}100%{transform:scale(1)}}
-  #brainLabel{
-    margin-top:2px;font-family:Helvetica,Arial,sans-serif;font-size:.54rem;
-    letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);
-    text-align:center;line-height:1.3;
+  #brainLabel{margin-top:2px;font-family:Helvetica,Arial,sans-serif;font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);text-align:center;line-height:1.3;}
+  #brainLabel b{color:var(--warm);display:block;font-size:.72rem;margin-top:2px;}
+  .brainBubble{position:absolute;top:0;right:-4px;font-family:Georgia,serif;font-weight:700;font-size:1.1rem;color:var(--cream-dim);pointer-events:none;opacity:0;transition:opacity .3s ease;}
+  .brainBubble.show{opacity:.8;}
+  .brainBubble.zzz{animation:zzzFloat 2.4s ease-in-out infinite;}
+  @keyframes zzzFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .sweat{position:absolute;top:18px;left:24px;width:8px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#a8dcff;opacity:0;pointer-events:none;animation:sweatDrop 1.8s ease-in-out infinite;}
+  .sweat.show{opacity:.85;}
+  @keyframes sweatDrop{0%{transform:translateY(0) scale(.6);opacity:0}30%{opacity:.9}100%{transform:translateY(16px) scale(1);opacity:0}}
+
+  /* FX */
+  .burst-particle{position:fixed;border-radius:50%;pointer-events:none;z-index:75;will-change:transform,opacity;}
+  .float-num{position:fixed;z-index:78;pointer-events:none;font-family:Georgia,serif;font-weight:700;color:var(--warm);text-shadow:0 2px 8px rgba(0,0,0,.6);will-change:transform,opacity;}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:60;background:var(--warm);opacity:0;}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:58;opacity:0;transition:opacity .5s ease;box-shadow:inset 0 0 140px 30px rgba(255,60,40,.4);}
+
+  /* SPEECH */
+  #speech{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%) scale(.9);background:var(--cream);color:var(--ink);padding:8px 15px;border-radius:16px;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s ease,transform .2s ease;box-shadow:0 6px 14px rgba(0,0,0,.4);z-index:10;max-width:280px;text-align:center;line-height:1.25;min-width:60px;}
+  #speech::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:7px solid var(--cream);}
+  #speech.show{opacity:1;transform:translate(-50%,-100%) scale(1);}
+
+  /* NARRATION */
+  #narration{width:min(94vw,780px);min-height:84px;margin-top:clamp(18px,3vh,30px);padding:14px 18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:14px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px;opacity:0;animation:fadeUp .9s ease .45s forwards;transition:border-color .4s ease,background .4s ease;}
+  #narration.revealGlow{border-color:rgba(255,224,74,.5);background:rgba(255,224,74,.08);}
+  #narrLabel{font-family:Helvetica,Arial,sans-serif;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);transition:color .3s ease;}
+  #narrLabel.after{color:var(--warm);}
+  #narrLabel.lemon{color:var(--lemon);}
+  #narrText{font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;line-height:1.5;transition:opacity .4s ease,transform .4s ease;}
+  #narrText.swap{opacity:0;transform:translateY(6px);}
+
+  /* BRAIN MAP + RECIPE */
+  #mapPanel{width:min(94vw,780px);margin-top:14px;padding:16px 18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:16px;display:grid;grid-template-columns:1fr 220px;gap:16px;opacity:0;animation:fadeUp .9s ease .55s forwards;}
+  @media(max-width:680px){#mapPanel{grid-template-columns:1fr;}}
+  .mapTitle{font-family:Helvetica,Arial,sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+  #brainMap{display:flex;flex-direction:column;gap:8px;}
+  .channel{display:flex;align-items:center;gap:8px;font-family:Helvetica,Arial,sans-serif;font-size:.68rem;color:var(--cream-dim);border-radius:6px;padding:2px 4px;transition:background .3s ease;}
+  .channel .chIco{width:24px;height:24px;border-radius:50%;flex:0 0 auto;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .channel .chIco svg,.channel .chIco img{width:100%;height:100%;}
+  .channel .chName{width:78px;flex:0 0 auto;letter-spacing:.06em;text-transform:uppercase;font-size:.58rem;}
+  .channel .chBar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;}
+  .channel .chBar > i{display:block;height:100%;width:0%;border-radius:4px;transition:width .35s cubic-bezier(.3,1.1,.4,1);}
+  .channel .chVal{width:38px;text-align:right;font-family:Georgia,serif;font-size:.78rem;color:var(--cream);flex:0 0 auto;}
+  .channel.active .chName{color:var(--warm);}
+  .channel.pulse{animation:chPulse .5s ease;}
+  @keyframes chPulse{0%{background:rgba(255,180,94,.18)}100%{background:transparent}}
+  #eqReadout{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.1);font-family:Georgia,serif;font-style:italic;font-size:.8rem;color:var(--cream-dim);line-height:1.4;}
+  #eqReadout b{color:var(--warm);font-style:normal;}
+  #recipePanel{display:flex;flex-direction:column;gap:12px;}
+  .sliderBlock{display:flex;flex-direction:column;gap:6px;}
+  .sliderBlock label{font-family:Helvetica,Arial,sans-serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);display:flex;justify-content:space-between;}
+  .sliderBlock label b{color:var(--warm);font-family:Georgia,serif;letter-spacing:0;font-size:.78rem;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:rgba(255,255,255,.15);border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--warm);border:3px solid var(--bg);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);cursor:grab;}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--warm);border:3px solid var(--bg);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);cursor:grab;}
+  #mapHint{font-family:Georgia,serif;font-style:italic;font-size:.8rem;color:var(--warm);margin-top:6px;min-height:2.4em;line-height:1.4;}
+
+  /* REPLAY */
+  #replayPanel{width:min(94vw,600px);margin-top:clamp(18px,3.5vh,32px);padding:clamp(18px,4vw,28px);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .8s ease,transform .8s ease;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+  #replayPanel.visible{opacity:1;transform:translateY(0);pointer-events:auto;}
+  #replayLine{font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;line-height:1.5;}
+  #clockWrap{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center;}
+  #clockFace{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b1a0e,#1a0f08);border:3px solid rgba(255,255,255,.12);box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 8px 20px rgba(0,0,0,.5);position:relative;}
+  #clockFace::before{content:"12";position:absolute;top:4px;left:50%;transform:translateX(-50%);font-family:Helvetica,Arial,sans-serif;font-size:.56rem;color:var(--cream-dim);}
+  #clockFace::after{content:"6";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-family:Helvetica,Arial,sans-serif;font-size:.56rem;color:var(--cream-dim);}
+  #clockHand{position:absolute;left:50%;bottom:50%;width:46px;height:46px;transform-origin:50% 100%;transform:translate(-50%,0) rotate(0deg);pointer-events:none;transition:transform .15s ease-out;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));}
+  .sliderRow{width:100%;display:flex;flex-direction:column;gap:10px;}
+  .sliderHead{display:flex;justify-content:space-between;align-items:baseline;font-family:Helvetica,Arial,sans-serif;font-size:.76rem;letter-spacing:.06em;color:var(--cream-dim);}
+  #firstBiteValue{font-family:Georgia,serif;font-size:1.05rem;font-weight:700;color:var(--warm);}
+  .rangeLabels{display:flex;justify-content:space-between;font-family:Helvetica,Arial,sans-serif;font-size:.66rem;color:rgba(185,168,143,.7);}
+
+  #finalLine{margin-top:clamp(18px,3.5vh,30px);font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;color:var(--warm);text-align:center;opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none;max-width:600px;}
+  #finalLine.visible{opacity:1;transform:translateY(0);}
+
+  /* REVEAL TITLE CARD */
+  #revealCard{
+    position:fixed;left:50%;bottom:14%;transform:translate(-50%,40px);
+    z-index:95;pointer-events:none;
+    padding:16px 26px;border-radius:18px;
+    background:linear-gradient(145deg,#2b1a0e,#1a0f08);
+    border:2px solid var(--warm);
+    box-shadow:0 18px 40px -10px rgba(0,0,0,.8),0 0 40px -10px rgba(255,180,94,.5);
+    text-align:center;max-width:90vw;
+    opacity:0;transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.2,.4,1);
   }
-  #brainLabel b{color:var(--warm);display:block;font-size:.72rem;margin-top:2px}
+  #revealCard.show{opacity:1;transform:translate(-50%,0);}
+  #revealCard .rv-top{font-family:Helvetica,Arial,sans-serif;font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--lemon);margin-bottom:6px;}
+  #revealCard .rv-main{font-family:Georgia,serif;font-style:italic;font-size:clamp(1rem,2.8vw,1.25rem);color:var(--cream);line-height:1.35;}
+  #revealCard .rv-main b{color:var(--warm);}
 
-  /* ---------- FX ---------- */
-  .burst-particle{position:fixed;border-radius:50%;pointer-events:none;z-index:75;will-change:transform,opacity}
-  .float-num{
-    position:fixed;z-index:78;pointer-events:none;
-    font-family:Georgia,serif;font-weight:700;color:var(--warm);
-    text-shadow:0 2px 8px rgba(0,0,0,.6);will-change:transform,opacity;
-  }
-  #flash{position:fixed;inset:0;pointer-events:none;z-index:60;background:var(--warm);opacity:0}
+  /* HINT */
+  #hint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:999px;background:rgba(255,180,94,.14);border:1px solid rgba(255,180,94,.4);color:var(--warm);font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.05em;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease;animation:hintPulse 2s ease-in-out infinite;text-align:center;max-width:90vw;}
+  #hint.show{opacity:1;}
+  @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,94,.3)}50%{box-shadow:0 0 0 8px rgba(255,180,94,0)}}
 
-  /* ---------- Speech bubble ---------- */
-  #speech{
-    position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%) scale(.9);
-    background:var(--cream);color:var(--ink);
-    padding:7px 14px;border-radius:14px;
-    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:700;
-    pointer-events:none;
-    opacity:0;transition:opacity .2s ease,transform .2s ease;
-    box-shadow:0 6px 14px rgba(0,0,0,.4);
-    z-index:10;max-width:280px;text-align:center;line-height:1.2;
-  }
-  #speech::after{
-    content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
-    width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
-    border-top:7px solid var(--cream);
-  }
-  #speech.show{opacity:1;transform:translate(-50%,-100%) scale(1)}
-
-  /* ---------- Narration ---------- */
-  #narration{
-    width:min(94vw,740px);min-height:84px;margin-top:clamp(18px,3vh,30px);
-    padding:14px 18px;background:rgba(255,255,255,.045);
-    border:1px solid rgba(255,255,255,.08);border-radius:14px;
-    text-align:center;display:flex;flex-direction:column;justify-content:center;
-    gap:6px;opacity:0;animation:fadeUp .9s ease .45s forwards;
-    transition:border-color .4s ease,background .4s ease;
-  }
-  #narration.revealGlow{border-color:rgba(255,224,74,.5);background:rgba(255,224,74,.08)}
-  #narrLabel{font-family:Helvetica,Arial,sans-serif;font-size:.62rem;
-    letter-spacing:.22em;text-transform:uppercase;color:var(--accent);transition:color .3s ease;}
-  #narrLabel.after{color:var(--warm)}
-  #narrLabel.lemon{color:var(--lemon)}
-  #narrText{font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;line-height:1.5;
-    transition:opacity .4s ease,transform .4s ease}
-  #narrText.swap{opacity:0;transform:translateY(6px)}
-
-  /* ---------- Replay ---------- */
-  #replayPanel{
-    width:min(94vw,600px);margin-top:clamp(18px,3.5vh,32px);
-    padding:clamp(18px,4vw,28px);background:rgba(255,255,255,.04);
-    border:1px solid rgba(255,255,255,.08);border-radius:16px;
-    opacity:0;transform:translateY(16px);pointer-events:none;
-    transition:opacity .8s ease,transform .8s ease;
-    display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;
-  }
-  #replayPanel.visible{opacity:1;transform:translateY(0);pointer-events:auto}
-  #replayLine{font-size:clamp(.95rem,2.6vw,1.1rem);font-style:italic;line-height:1.5}
-
-  #clockWrap{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center}
-  #clockFace{
-    width:92px;height:92px;border-radius:50%;
-    background:radial-gradient(circle at 40% 35%,#2b1a0e,#1a0f08);
-    border:3px solid rgba(255,255,255,.12);
-    box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 8px 20px rgba(0,0,0,.5);
-    position:relative;
-  }
-  #clockFace::before{content:"12";position:absolute;top:4px;left:50%;transform:translateX(-50%);
-    font-family:Helvetica,Arial,sans-serif;font-size:.56rem;color:var(--cream-dim);}
-  #clockFace::after{content:"6";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
-    font-family:Helvetica,Arial,sans-serif;font-size:.56rem;color:var(--cream-dim);}
-  #clockHand{
-    position:absolute;left:50%;bottom:50%;width:46px;height:46px;
-    transform-origin:50% 100%;
-    transform:translate(-50%,0) rotate(0deg);
-    pointer-events:none;transition:transform .15s ease-out;
-    filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));
-  }
-
-  .sliderRow{width:100%;display:flex;flex-direction:column;gap:10px}
-  .sliderHead{display:flex;justify-content:space-between;align-items:baseline;
-    font-family:Helvetica,Arial,sans-serif;font-size:.76rem;
-    letter-spacing:.06em;color:var(--cream-dim)}
-  #firstBiteValue{font-family:Georgia,serif;font-size:1.05rem;font-weight:700;color:var(--warm)}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;
-    background:rgba(255,255,255,.15);border-radius:2px;outline:none;cursor:pointer}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;
-    border-radius:50%;background:var(--warm);border:3px solid var(--bg);
-    box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);cursor:grab}
-  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
-    background:var(--warm);border:3px solid var(--bg);
-    box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);cursor:grab}
-  .rangeLabels{display:flex;justify-content:space-between;
-    font-family:Helvetica,Arial,sans-serif;font-size:.66rem;color:rgba(185,168,143,.7)}
-
-  .btnRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  #replayBtn{padding:12px 28px;border-radius:999px;
-    font-family:Helvetica,Arial,sans-serif;font-size:.84rem;font-weight:700;
-    letter-spacing:.05em;cursor:pointer;transition:all .2s ease;
-    border:none;background:var(--warm);color:#2b1a0e;box-shadow:0 6px 18px -6px rgba(255,180,94,.5)}
-  #replayBtn:hover{background:#ffc57e;transform:translateY(-2px)}
-
-  #finalLine{margin-top:clamp(18px,3.5vh,30px);font-size:clamp(.95rem,2.6vw,1.1rem);
-    font-style:italic;color:var(--warm);text-align:center;opacity:0;transform:translateY(8px);
-    transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none;max-width:580px}
-  #finalLine.visible{opacity:1;transform:translateY(0)}
-
-  /* ---------- Science ---------- */
-  #scienceBtn{margin-top:clamp(22px,4vh,38px);padding:12px 26px;
-    border:1px solid rgba(217,145,91,.5);border-radius:999px;background:transparent;
-    color:var(--accent);font-family:Helvetica,Arial,sans-serif;font-size:.8rem;
-    letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
-    transition:background .3s ease,color .3s ease,transform .2s ease;
-    opacity:0;animation:fadeUp .9s ease .7s forwards}
-  #scienceBtn:hover{background:var(--accent);color:var(--bg);transform:translateY(-2px)}
-  #sciencePanel{width:min(94vw,560px);margin-top:18px;padding:0 24px;
-    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
-    border-radius:18px;overflow:hidden;max-height:0;opacity:0;
-    transition:max-height .7s ease,opacity .7s ease,padding .7s ease,margin .7s ease}
-  #sciencePanel.expanded{max-height:900px;opacity:1;padding:24px}
-  #sciencePanel h2{font-size:clamp(1rem,2.8vw,1.15rem);font-weight:400;
-    text-align:center;margin-bottom:16px;color:var(--cream)}
-  #sciScene{position:relative;height:180px;border-radius:14px;
-    background:rgba(0,0,0,.25);overflow:hidden}
-  .sci-tongue{position:absolute;left:6%;top:50%;transform:translateY(-50%);
-    width:70px;height:70px;background:radial-gradient(circle at 40% 35%,#e88a90,#bf4a58 70%);
-    border-radius:50%;box-shadow:inset 0 -6px 12px rgba(0,0,0,.3)}
-  .sci-tongue .bud{position:absolute;width:8px;height:8px;background:#f6d3ae;border-radius:50%;
-    animation:budPulse 1.6s ease-in-out infinite}
-  .sci-tongue .bud:nth-child(1){top:22%;left:30%}
-  .sci-tongue .bud:nth-child(2){top:55%;left:20%;animation-delay:.3s}
-  .sci-tongue .bud:nth-child(3){top:40%;left:55%;animation-delay:.6s}
-  .sci-tongue .bud:nth-child(4){top:68%;left:48%;animation-delay:.9s}
-  @keyframes budPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.4);opacity:1}}
-  .sci-path{position:absolute;left:24%;right:36%;top:50%;height:2px;
-    background:rgba(255,255,255,.12);transform:translateY(-50%)}
-  .sig{position:absolute;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;
-    background:var(--warm);box-shadow:0 0 8px rgba(255,180,94,.8);
-    animation:sigTravel 1.3s linear infinite}
-  @keyframes sigTravel{0%{left:24%;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:64%;opacity:0}}
-  .sci-brain{position:absolute;right:6%;top:50%;transform:translateY(-50%);
-    width:88px;height:78px;background:radial-gradient(ellipse at 45% 40%,#f0a8b8,#d4728a 70%);
-    border-radius:58% 42% 55% 45% / 50% 55% 45% 50%}
-  .sci-brain::before,.sci-brain::after{content:"";position:absolute;
-    border:3px solid rgba(90,40,60,.45);border-radius:50%}
-  .sci-brain::before{top:18%;left:20%;width:34%;height:30%;border-bottom:none}
-  .sci-brain::after{top:42%;left:38%;width:40%;height:34%;border-top:none}
-  .sci-brain .glow{position:absolute;inset:-12px;
-    background:radial-gradient(ellipse,rgba(255,200,120,.65),transparent 70%);
-    border-radius:50%;opacity:var(--glow,0);transition:opacity .6s ease}
-  .sci-response{position:absolute;right:4%;bottom:8px;width:12px;height:74px;
-    background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;
-    display:flex;align-items:flex-end}
-  #sciBarFill{width:100%;height:0%;background:linear-gradient(180deg,var(--warm),var(--accent));
-    border-radius:6px;transition:height .9s cubic-bezier(.3,1.2,.4,1)}
-  .sci-tags{position:absolute;top:8px;font-family:Helvetica,Arial,sans-serif;
-    font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cream-dim)}
-  .sci-tags.t{left:6%}.sci-tags.b{right:5%}
-  #sciLine{margin:16px auto 0;min-height:3.2em;max-width:42ch;text-align:center;
-    font-size:clamp(.9rem,2.4vw,1.05rem);font-style:italic;line-height:1.5;
-    transition:opacity .3s ease}
-  #sciLine.swap{opacity:0}
-  .sci-nav{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:18px}
-  .sci-nav button{padding:8px 18px;border:1px solid rgba(255,255,255,.2);
-    border-radius:999px;background:transparent;color:var(--cream);
-    font-family:Helvetica,Arial,sans-serif;font-size:.74rem;letter-spacing:.06em;
-    cursor:pointer;transition:background .25s ease,color .25s ease}
-  .sci-nav button:hover{background:var(--cream);color:var(--bg)}
-  #sciStep{font-family:Helvetica,Arial,sans-serif;font-size:.7rem;
-    letter-spacing:.12em;color:var(--cream-dim)}
-
-  /* ---------- Hint ---------- */
-  #hint{
-    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
-    padding:10px 22px;border-radius:999px;background:rgba(255,180,94,.14);
-    border:1px solid rgba(255,180,94,.4);color:var(--warm);
-    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.05em;
-    z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease;
-    animation:hintPulse 2s ease-in-out infinite;text-align:center;max-width:90vw;
-  }
-  #hint.show{opacity:1}
-  @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,94,.3)}
-    50%{box-shadow:0 0 0 8px rgba(255,180,94,0)}}
-
-  @media (max-width:680px){
-    #stage{flex-wrap:wrap;justify-content:center;min-height:auto}
-    #faceWrap{width:110px;height:145px;margin-top:0}
-    #brain{width:90px;height:105px;margin-top:0}
-    #brainImg{width:74px;height:74px}
-    #brainLabel{font-size:.42rem}
-    #centerCol{order:3;flex-basis:100%;max-width:340px;min-height:260px}
+  @media(max-width:680px){
+    #stage{flex-wrap:wrap;justify-content:center;min-height:auto;}
+    #faceWrap{width:110px;height:150px;margin-top:0;}
+    #brain{width:90px;height:105px;margin-top:0;}
+    #brainImg{width:74px;height:74px;}
+    #brainLabel{font-size:.42rem;}
+    #centerCol{order:3;flex-basis:100%;max-width:340px;min-height:260px;}
   }
 </style>
 </head>
@@ -454,24 +240,20 @@
 
 <h1>Why does the first bite taste better?</h1>
 
-<div id="hud">
-  <div class="hud-item">
-    <span>Total bites</span>
-    <strong id="biteCount">0</strong>
+<div id="topBar">
+  <div id="hud">
+    <div class="pill bites"><span>Total bites</span><span class="val" id="biteCount">0</span></div>
+    <div class="pill pleasure" id="pleasurePill"><span>Pleasure</span><span class="val" id="pleasureNow">—</span><div class="bar"><i id="pleasureBar"></i></div></div>
+    <div class="pill fullness" id="fullnessPill"><span>Fullness</span><span class="val" id="fullnessVal">0%</span><div class="bar"><i id="fullnessBar"></i></div></div>
   </div>
-  <div class="hud-item right">
-    <span>Pleasure right now</span>
-    <strong id="pleasureNow">—</strong>
+  <div id="topControls">
+    <div id="charToggle">
+      <button id="girlBtn" class="active">Girl</button>
+      <button id="boyBtn">Boy</button>
+    </div>
+    <button id="muteBtn" class="miniBtn" title="Toggle sound">🔊 Sound</button>
+    <button id="resetBtn" class="miniBtn danger" title="Reset everything">↺ Reset</button>
   </div>
-  <div class="hud-item right">
-    <span>Fullness</span>
-    <strong id="fullnessVal">0%</strong>
-  </div>
-</div>
-
-<div id="charToggle">
-  <button id="girlBtn" class="active">Girl</button>
-  <button id="boyBtn">Boy</button>
 </div>
 
 <div id="stage">
@@ -482,45 +264,45 @@
   </div>
 
   <div id="centerCol">
-    <!-- PACKET (visible at start, fades away after opened) -->
     <div id="packet">
       <img id="packetImg" src="packet.svg" alt="chocolate packet" draggable="false">
     </div>
 
-    <!-- GIFT BOX (ALWAYS visible, sits right next to the packet) -->
     <div id="giftBox">
+      <svg class="giftSparkle s1" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#ffe04a"/></svg>
+      <svg class="giftSparkle s2" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#ffe04a"/></svg>
+      <svg class="giftSparkle s3" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#ff9d5c"/></svg>
+      <svg class="giftSparkle s4" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#ff9d5c"/></svg>
       <svg id="giftSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
         <g class="box-body">
-          <rect x="34" y="92" width="132" height="88" rx="10" fill="#d9915b" stroke="#2b1a0e" stroke-width="5"/>
-          <rect x="34" y="92" width="132" height="22" fill="#c77d47" stroke="#2b1a0e" stroke-width="5"/>
+          <rect x="34" y="92" width="132" height="88" rx="14" fill="#d9915b" stroke="#2b1a0e" stroke-width="6"/>
+          <rect x="34" y="92" width="132" height="24" rx="12" fill="#c77d47" stroke="#2b1a0e" stroke-width="5"/>
           <rect x="90" y="92" width="20" height="88" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
         </g>
         <g class="lid">
-          <rect x="26" y="70" width="148" height="32" rx="8" fill="#e6a26b" stroke="#2b1a0e" stroke-width="5"/>
-          <rect x="90" y="70" width="20" height="32" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
+          <rect x="24" y="66" width="152" height="36" rx="12" fill="#e6a26b" stroke="#2b1a0e" stroke-width="6"/>
+          <rect x="90" y="66" width="20" height="36" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
         </g>
         <g class="ribbon">
-          <path d="M100 68 C78 40 52 48 58 70 C64 86 86 82 100 68 Z" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
-          <path d="M100 68 C122 40 148 48 142 70 C136 86 114 82 100 68 Z" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="4"/>
-          <circle cx="100" cy="68" r="10" fill="#ff8fa6" stroke="#2b1a0e" stroke-width="4"/>
+          <path d="M100 64 C74 32 46 44 54 68 C62 88 86 84 100 64 Z" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="5"/>
+          <path d="M100 64 C126 32 154 44 146 68 C138 88 114 84 100 64 Z" fill="#ff6b8a" stroke="#2b1a0e" stroke-width="5"/>
+          <circle cx="100" cy="64" r="11" fill="#ff8fa6" stroke="#2b1a0e" stroke-width="5"/>
         </g>
       </svg>
     </div>
 
-    <!-- PLATE (brief reveal preview) -->
-    <div id="plate">
-      <div id="plateFood"></div>
-    </div>
+    <div id="plate"><div id="plateFood"></div></div>
 
-    <!-- BITE TRAY -->
     <div id="trayWrap">
+      <div id="trayTabs"></div>
       <div id="trayTitle"></div>
-      <div id="tray"></div>
-      <div id="traySwitch"></div>
+      <div id="trayGrid"></div>
     </div>
   </div>
 
   <div id="brain">
+    <span class="sweat" id="sweat"></span>
+    <span class="brainBubble zzz" id="zzz">z z z</span>
     <img id="brainImg" src="brain-awake.svg" alt="brain" draggable="false">
     <div id="brainLabel">your brain's<br>reward response<b id="brainGlowVal">100%</b></div>
   </div>
@@ -529,6 +311,26 @@
 <div id="narration">
   <div id="narrLabel">Your brain, right now</div>
   <div id="narrText">Open the chocolate packet — or tap the gift box for a mystery food!</div>
+</div>
+
+<div id="mapPanel">
+  <div>
+    <div class="mapTitle">Inside your brain — satiety channels</div>
+    <div id="brainMap"></div>
+    <div id="eqReadout">reward = hunger × (1 − satiety of this food)</div>
+  </div>
+  <div id="recipePanel">
+    <div class="mapTitle">Satiety recipe</div>
+    <div class="sliderBlock">
+      <label>How fast you bore <b id="buildLabel">1.0×</b></label>
+      <input type="range" id="buildSlider" min="0.3" max="2.5" step="0.05" value="1">
+    </div>
+    <div class="sliderBlock">
+      <label>How fast you recover <b id="recLabel">1.0×</b></label>
+      <input type="range" id="recSlider" min="0.3" max="2.5" step="0.05" value="1">
+    </div>
+    <div id="mapHint">Drag the sliders — you're holding the wheel of the whole machine.</div>
+  </div>
 </div>
 
 <div id="replayPanel">
@@ -545,888 +347,20 @@
     <input type="range" id="timeSlider" min="0" max="24" step="0.5" value="24">
     <div class="rangeLabels"><span>0 min</span><span>12 h</span><span>24 h</span></div>
   </div>
-  <div class="btnRow">
-    <button id="replayBtn">Reset everything</button>
-  </div>
 </div>
 
 <div id="finalLine">The food didn't change. Your brain's response did.</div>
 
-<button id="scienceBtn">The science behind this</button>
-<div id="sciencePanel">
-  <h2>Sensory-specific satiety, step by step</h2>
-  <div id="sciScene">
-    <div class="sci-tags t">tongue</div>
-    <div class="sci-tags b">brain's reward</div>
-    <div class="sci-tongue"><div class="bud"></div><div class="bud"></div><div class="bud"></div><div class="bud"></div></div>
-    <div class="sci-path"><div class="sig"></div></div>
-    <div class="sci-brain"><div class="glow"></div></div>
-    <div class="sci-response"><div id="sciBarFill"></div></div>
-  </div>
-  <div id="sciLine">Every bite sends the same signal: "food!"</div>
-  <div class="sci-nav">
-    <button id="sciPrev">← Back</button>
-    <span id="sciStep">1 / 4</span>
-    <button id="sciNext">Next →</button>
-  </div>
+<div id="revealCard">
+  <div class="rv-top">THE REVEAL</div>
+  <div class="rv-main" id="rvMain">You weren't full. You were just bored of chocolate.</div>
 </div>
 
 <div id="flash"></div>
+<div id="vignette"></div>
 <div id="dragPiece"></div>
 <div id="hint" class="show">open the chocolate packet or tap the gift box</div>
 
-<script>
-(function(){
-  const faceWrap = document.getElementById('faceWrap');
-  const faceImg = document.getElementById('faceImg');
-  const speech = document.getElementById('speech');
-  const brain = document.getElementById('brain');
-  const brainImg = document.getElementById('brainImg');
-  const brainGlowVal = document.getElementById('brainGlowVal');
-  const mouthTarget = document.getElementById('mouthTarget');
-  const biteCountEl = document.getElementById('biteCount');
-  const pleasureNowEl = document.getElementById('pleasureNow');
-  const fullnessValEl = document.getElementById('fullnessVal');
-  const narration = document.getElementById('narration');
-  const narrText = document.getElementById('narrText');
-  const narrLabel = document.getElementById('narrLabel');
-  const replayPanel = document.getElementById('replayPanel');
-  const finalLine = document.getElementById('finalLine');
-  const hint = document.getElementById('hint');
-  const flash = document.getElementById('flash');
-  const dragPiece = document.getElementById('dragPiece');
-  const clockHand = document.getElementById('clockHand');
-  const timeSlider = document.getElementById('timeSlider');
-  const firstBiteValue = document.getElementById('firstBiteValue');
-  const packet = document.getElementById('packet');
-  const packetImg = document.getElementById('packetImg');
-  const giftBox = document.getElementById('giftBox');
-  const trayWrap = document.getElementById('trayWrap');
-  const trayTitle = document.getElementById('trayTitle');
-  const tray = document.getElementById('tray');
-  const traySwitch = document.getElementById('traySwitch');
-  const plate = document.getElementById('plate');
-  const plateFood = document.getElementById('plateFood');
-
-  const POSES = ['idle','blink','anticipating','open','chew','delight','bored','sick'];
-  const BRAIN_POSES = ['awake','content','dim','asleep','poked','confused'];
-
-  const FOODS = {
-    chocolate: {
-      name: 'Chocolate',
-      peak: 100,
-      decayK: 0.62,
-      bites: 10,
-      gridCols: 5,
-      fillRate: 10,
-      svgType: 'chocolate',
-      reactions: {
-        love: ['Mmm!!', 'best thing ever', 'oh YES'],
-        meh: ['ok...', 'still good?', 'hmm'],
-        bored: ['why does it taste... less good?', "I'm over it", 'meh.'],
-        sick: ['too much chocolate...', 'ugh. no more.']
-      },
-      hungryText: "That's a strong hit of pleasure. Your brain is paying full attention.",
-      boredText: 'Same chocolate. Almost no response. What changed?'
-    },
-    lemon: {
-      name: 'Lemon',
-      peak: 92,
-      decayK: 0.85,
-      bites: 6,
-      gridCols: 3,
-      fillRate: 9,
-      svgType: 'lemon',
-      reactions: {
-        love: ['WHOA—SOUR!', 'my face is tingling', 'electric!!'],
-        meh: ['ooh sour', 'pucker up', 'still zingy'],
-        bored: ['okay my mouth is tired', 'no more lemon', 'acid overload'],
-        sick: ['my tongue hurts', 'too sourrr', 'ow.']
-      },
-      hungryText: 'Bright, sharp, electric. Your mouth wakes up!',
-      boredText: 'Even lemon gets old after a few bites.'
-    },
-    strawberry: {
-      name: 'Strawberry',
-      peak: 84,
-      decayK: 0.52,
-      bites: 6,
-      gridCols: 3,
-      fillRate: 9,
-      svgType: 'svg',
-      svg: `<svg viewBox="0 0 100 100"><path d="M50 12 C30 12 22 30 24 52 C26 74 42 90 50 92 C58 90 74 74 76 52 C78 30 70 12 50 12 Z" fill="#ff5b78" stroke="#2b1a0e" stroke-width="4"/><path d="M35 12 Q50 2 65 12 Q58 18 50 18 Q42 18 35 12 Z" fill="#4caf50" stroke="#2b1a0e" stroke-width="3"/><g fill="#fff5cc"><circle cx="38" cy="38" r="2"/><circle cx="60" cy="36" r="2"/><circle cx="48" cy="52" r="2"/><circle cx="66" cy="56" r="2"/><circle cx="36" cy="64" r="2"/><circle cx="52" cy="74" r="2"/></g></svg>`,
-      reactions: {
-        love: ['sweet!!', 'so juicy', 'i love berries'],
-        meh: ['mmm berries', 'nice', 'not bad'],
-        bored: ["berries don't hit anymore", 'ok done', 'meh.'],
-        sick: ['too many seeds...', 'blah.']
-      },
-      hungryText: 'Sweet and gentle. Your brain likes this one.',
-      boredText: 'Strawberry holds on a little longer than chocolate.'
-    },
-    broccoli: {
-      name: 'Broccoli',
-      peak: 58,
-      decayK: 0.24,
-      bites: 6,
-      gridCols: 3,
-      fillRate: 6,
-      svgType: 'svg',
-      svg: `<svg viewBox="0 0 100 100"><rect x="42" y="60" width="16" height="30" rx="4" fill="#8bc34a" stroke="#2b1a0e" stroke-width="4"/><circle cx="34" cy="42" r="16" fill="#4caf50" stroke="#2b1a0e" stroke-width="4"/><circle cx="66" cy="42" r="16" fill="#4caf50" stroke="#2b1a0e" stroke-width="4"/><circle cx="50" cy="32" r="18" fill="#66bb6a" stroke="#2b1a0e" stroke-width="4"/></svg>`,
-      reactions: {
-        love: ['crunchy!', 'actually good', 'green energy'],
-        meh: ['mmm broccoli', 'healthy...', 'crunch crunch'],
-        bored: ['this is just okay', 'meh. veggies.', 'why am I eating this'],
-        sick: ['no more greens', 'bleh.']
-      },
-      hungryText: "Not a huge hit — but your brain barely gets bored of it.",
-      boredText: "Broccoli never hits big, so it never drops hard either."
-    },
-    icecream: {
-      name: 'Ice cream',
-      peak: 100,
-      decayK: 0.56,
-      bites: 5,
-      gridCols: 3,
-      fillRate: 10,
-      svgType: 'svg',
-      svg: `<svg viewBox="0 0 100 100"><path d="M35 55 L50 92 L65 55 Z" fill="#d49a5e" stroke="#2b1a0e" stroke-width="4"/><circle cx="50" cy="42" r="22" fill="#fff0f5" stroke="#2b1a0e" stroke-width="4"/><circle cx="40" cy="38" r="12" fill="#ffc0cb" stroke="#2b1a0e" stroke-width="3"/><circle cx="60" cy="38" r="12" fill="#ffd9b3" stroke="#2b1a0e" stroke-width="3"/><circle cx="50" cy="30" r="10" fill="#a8dcff" stroke="#2b1a0e" stroke-width="3"/></svg>`,
-      reactions: {
-        love: ['COLD SWEET!!', 'brain freeze!!', 'yes yes yes'],
-        meh: ['so creamy', 'mm cold', 'nice'],
-        bored: ['brain freeze...', "too cold now", 'done'],
-        sick: ['my head hurts', 'no more cold', 'ugh.']
-      },
-      hungryText: 'Rich, cold, intense — huge hit.',
-      boredText: 'Even ice cream eventually loses its shine.'
-    },
-    coffee: {
-      name: 'Coffee',
-      peak: 70,
-      decayK: 0.7,
-      bites: 4,
-      gridCols: 2,
-      fillRate: 2,
-      svgType: 'svg',
-      svg: `<svg viewBox="0 0 100 100"><path d="M25 34 H70 V66 Q70 82 52 82 H42 Q25 82 25 66 Z" fill="#6d4c41" stroke="#2b1a0e" stroke-width="4"/><path d="M70 42 Q86 42 86 56 Q86 70 70 70" fill="none" stroke="#2b1a0e" stroke-width="4"/><ellipse cx="47" cy="40" rx="18" ry="6" fill="#8d6e63" stroke="#2b1a0e" stroke-width="3"/></svg>`,
-      reactions: {
-        love: ['BUZZZ!', 'wired!!', 'oh i feel alive'],
-        meh: ['bitter...', 'hmm caffeine', 'okay'],
-        bored: ['jitters...', 'too much coffee', 'my hands are shaking'],
-        sick: ["i think i'm dying", 'palpitations...', 'no more coffee.']
-      },
-      hungryText: "Coffee is its own signal — it doesn't obey normal satiety.",
-      boredText: "Coffee doesn't fade like food. It's a different reward."
-    }
-  };
-
-  function freshCounts(){
-    const c = {};
-    Object.keys(FOODS).forEach(k=> c[k]=0);
-    return c;
-  }
-
-  let gender = 'girl';
-  let currentPose = 'idle';
-  let currentBrainPose = 'awake';
-
-  let state = {
-    totalBites: 0,
-    foodBites: freshCounts(),
-    fullness: 0,
-    timeSince: 24,
-    firstBite: 100,
-    isDragging: false,
-    drag: null,
-    currentFood: null,
-    currentTrayLeft: 0,
-    lastReward: 100,
-    giftOpen: false,
-    sick: false,
-    packetOpened: false,
-    chocolateTrayLeft: 10,
-    switchDiscovered: false,
-    lastFoodEaten: null,
-    trays: {}, // store tray segment DOM per food so we can switch between foods
-    giftFood: null,
-    giftConsumed: false
-  };
-
-  function preload(){
-    ['girl','boy'].forEach(g=>POSES.forEach(p=>{ const i=new Image(); i.src=`${g}-${p}.svg`; }));
-    BRAIN_POSES.forEach(p=>{ const i=new Image(); i.src=`brain-${p}.svg`; });
-    ['chocolate','lemon','clock-hand','packet','packet-torn'].forEach(n=>{ const i=new Image(); i.src=`${n}.svg`; });
-  }
-  preload();
-
-  function setPose(pose){
-    if(state.sick && pose !== 'sick' && pose !== 'idle' && pose !== 'blink') return;
-    if(currentPose === pose) return;
-    currentPose = pose;
-    faceImg.classList.add('swapping');
-    setTimeout(()=>{
-      faceImg.src = `${gender}-${pose}.svg`;
-      faceImg.classList.remove('swapping');
-    }, 90);
-  }
-  function setBrainPose(pose){
-    if(currentBrainPose === pose) return;
-    currentBrainPose = pose;
-    brainImg.classList.add('swapping');
-    setTimeout(()=>{
-      brainImg.src = `brain-${pose}.svg`;
-      brainImg.classList.remove('swapping');
-    }, 90);
-  }
-
-  let speechTimer;
-  function say(text, ms=1500){
-    speech.textContent = text;
-    speech.classList.add('show');
-    clearTimeout(speechTimer);
-    speechTimer = setTimeout(()=>speech.classList.remove('show'), ms);
-  }
-  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-
-  function updateBrainForReward(reward){
-    brainGlowVal.textContent = Math.round(reward) + '%';
-    let pose;
-    if(reward > 70) pose = 'awake';
-    else if(reward > 45) pose = 'content';
-    else if(reward > 18) pose = 'dim';
-    else pose = 'asleep';
-    setBrainPose(pose);
-    brain.classList.toggle('dim', pose === 'asleep');
-  }
-
-  function rewardFor(foodKey, biteNum){
-    const f = FOODS[foodKey];
-    const base = f.peak * Math.exp(-f.decayK * (biteNum - 1));
-    return Math.max(2, base);
-  }
-  function recovery(hours){
-    return 100 * (1 - Math.exp(-hours / 4));
-  }
-  function mouthCenter(){
-    const r = mouthTarget.getBoundingClientRect();
-    return {x: r.left + r.width/2, y: r.top + r.height/2, w: r.width, h: r.height};
-  }
-
-  // ---- PACKET OPEN ----
-  packet.addEventListener('pointerdown', (e)=>{
-    if(state.packetOpened) return;
-    e.preventDefault();
-    state.packetOpened = true;
-    packet.classList.add('tearing');
-    setPose('anticipating');
-    say('chocolate!!', 900);
-    setTimeout(()=>{
-      packetImg.src = 'packet-torn.svg';
-      setTimeout(()=>{
-        packet.classList.add('opened');
-        // Create chocolate tray and show it
-        state.trays.chocolate = makeTrayEl('chocolate');
-        state.currentFood = 'chocolate';
-        showTray('chocolate');
-        narrText.textContent = 'Take a piece. Drag it to your mouth — or tap the gift box for a mystery food!';
-        hint.textContent = 'drag a chocolate piece to your mouth';
-        hint.classList.add('show');
-        setPose('idle');
-      }, 350);
-    }, 420);
-  });
-
-  // ---- TRAY CREATION & SWITCHING ----
-  function foodThumb(key){
-    const f = FOODS[key];
-    if(f.svgType === 'chocolate') return `<img src="chocolate.svg" alt="">`;
-    if(f.svgType === 'lemon') return `<img src="lemon.svg" alt="">`;
-    return f.svg;
-  }
-
-  function makeTrayEl(foodKey){
-    const f = FOODS[foodKey];
-    const wrap = document.createElement('div');
-    wrap.dataset.food = foodKey;
-    wrap.style.display = 'none';
-    const title = document.createElement('div');
-    title.className = 'trayTitle';
-    title.textContent = f.name;
-    title.style.cssText = 'font-family:Georgia,serif;font-style:italic;font-size:1.05rem;color:'+f.color+';margin-bottom:6px;text-align:center;';
-    wrap.appendChild(title);
-    const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;gap:7px;padding:12px;background:linear-gradient(145deg,#2b1a0e,#1f1108);border-radius:16px;box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);';
-    grid.style.gridTemplateColumns = `repeat(${f.gridCols}, 1fr)`;
-    for(let i=0;i<f.bites;i++){
-      const seg = document.createElement('div');
-      seg.className = 'segment';
-      seg.innerHTML = foodThumb(foodKey);
-      seg.addEventListener('pointerdown', (e)=>{
-        if(seg.classList.contains('eaten')) return;
-        e.preventDefault();
-        startDrag(e, foodKey, seg);
-      });
-      grid.appendChild(seg);
-    }
-    wrap.appendChild(grid);
-    return wrap;
-  }
-
-  function showTray(foodKey){
-    tray.innerHTML = '';
-    traySwitch.innerHTML = '';
-
-    // List all available trays
-    const available = Object.keys(state.trays).filter(k => {
-      const wrap = state.trays[k];
-      const eatenCount = wrap.querySelectorAll('.segment.eaten').length;
-      const total = FOODS[k].bites;
-      return eatenCount < total; // still has pieces
-    });
-
-    // If current food tray is empty, pick another or show gift
-    if(!available.includes(foodKey)){
-      if(available.length){
-        foodKey = available[0];
-      } else {
-        showGiftBox();
-        return;
-      }
-    }
-    state.currentFood = foodKey;
-    tray.appendChild(state.trays[foodKey]);
-    state.trays[foodKey].style.display = '';
-    // hide others
-    Object.keys(state.trays).forEach(k=>{
-      if(k !== foodKey) state.trays[k].style.display = 'none';
-    });
-    // Add switch buttons
-    if(available.length > 1){
-      available.forEach(k=>{
-        const btn = document.createElement('button');
-        btn.textContent = FOODS[k].name;
-        if(k === foodKey) btn.classList.add('active');
-        btn.addEventListener('click', ()=> showTray(k));
-        traySwitch.appendChild(btn);
-      });
-    }
-    // Show current tray + hint
-    trayWrap.classList.add('show');
-    // Hide gift box while viewing a tray, but keep it available in DOM
-    giftBox.classList.add('spent');
-    // Count remaining
-    const wrap = state.trays[foodKey];
-    state.currentTrayLeft = FOODS[foodKey].bites - wrap.querySelectorAll('.segment.eaten').length;
-  }
-
-  function showGiftBox(){
-    trayWrap.classList.remove('show');
-    tray.innerHTML = '';
-    traySwitch.innerHTML = '';
-    giftBox.classList.remove('spent');
-  }
-
-  // ---- GIFT BOX ----
-  function pickRandomFood(){
-    const keys = Object.keys(FOODS).filter(k => k !== 'chocolate'); // gift box gives non-chocolate
-    // Prefer untried foods
-    const untried = keys.filter(k => state.foodBites[k] === 0);
-    if(untried.length && Math.random() < 0.75) return pick(untried);
-    return pick(keys);
-  }
-
-  function openGift(){
-    if(state.giftOpen || giftBox.classList.contains('spent')) return;
-    state.giftOpen = true;
-    giftBox.classList.add('opening');
-    say('ooh what is it??', 900);
-    setPose('anticipating');
-    setTimeout(()=>{
-      giftBox.classList.add('untied');
-      setTimeout(()=>{
-        giftBox.classList.add('opened');
-        setTimeout(()=>{
-          const key = pickRandomFood();
-          state.giftFood = key;
-          revealFoodFromGift(key);
-        }, 380);
-      }, 280);
-    }, 280);
-  }
-
-  function revealFoodFromGift(foodKey){
-    const f = FOODS[foodKey];
-    // Brief plate reveal
-    plateFood.innerHTML = foodThumb(foodKey);
-    plate.classList.add('show');
-    setTimeout(()=>plate.classList.remove('show'), 900);
-
-    const isLemonHate = (foodKey === 'lemon' && state.lastFoodEaten && state.lastFoodEaten !== 'lemon' && state.foodBites.lemon === 0);
-    const isBoredOfThis = state.foodBites[foodKey] >= 3;
-
-    if(isLemonHate){
-      setPose('bored');
-      say("ew sour?? I'll pass", 1800);
-      narrLabel.className = 'after';
-      narrText.textContent = `Ew, ${f.name.toLowerCase()}? Your brain says no. But you can still try to feed it...`;
-    } else if(isBoredOfThis){
-      setPose('bored');
-      say("again? nah I'm over this", 1800);
-      narrLabel.className = 'after';
-      narrText.textContent = `You've already had ${state.foodBites[foodKey]} bites of ${f.name.toLowerCase()}. Your brain is bored of it.`;
-    } else {
-      setPose('idle');
-      say(`${f.name}!`, 900);
-      narrLabel.className = '';
-      narrText.textContent = `It's ${f.name.toLowerCase()}! Drag a piece to your mouth.`;
-    }
-
-    // Create tray and show it
-    state.trays[foodKey] = makeTrayEl(foodKey);
-    state.giftConsumed = true;
-    setTimeout(()=>{
-      // Reset gift box for next time
-      giftBox.classList.remove('opened','untied','opening');
-      giftBox.classList.add('spent');
-      state.giftOpen = false;
-      showTray(foodKey);
-    }, 900);
-  }
-
-  giftBox.addEventListener('pointerdown', (e)=>{
-    e.preventDefault();
-    if(state.giftOpen || giftBox.classList.contains('spent')) return;
-    openGift();
-  });
-
-  // ---- DRAG ----
-  function startDrag(e, foodKey, sourceEl){
-    state.isDragging = true;
-    sourceEl.style.opacity = '0';
-
-    dragPiece.innerHTML = foodThumb(foodKey);
-    dragPiece.classList.add('show');
-    dragPiece.style.left = e.clientX + 'px';
-    dragPiece.style.top = e.clientY + 'px';
-    dragPiece.style.transform = 'translate(-50%,-50%) scale(1.1) rotate(0deg)';
-
-    faceWrap.classList.add('squash');
-    setTimeout(()=>faceWrap.classList.remove('squash'), 150);
-
-    state.drag = {foodKey, sourceEl, lastX: e.clientX, lastTime: performance.now(), velX: 0};
-
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
-  }
-
-  function onPointerMove(e){
-    if(!state.drag) return;
-    const d = state.drag;
-    const now = performance.now();
-    const dt = Math.max(1, now - d.lastTime);
-    const dx = e.clientX - d.lastX;
-    d.velX = dx / dt * 16;
-    d.lastX = e.clientX;
-    d.lastTime = now;
-    const tilt = Math.max(-18, Math.min(18, d.velX * 1.4));
-    dragPiece.style.left = e.clientX + 'px';
-    dragPiece.style.top = e.clientY + 'px';
-    dragPiece.style.transform = `translate(-50%,-50%) scale(1.1) rotate(${tilt}deg)`;
-
-    const mc = mouthCenter();
-    const dist = Math.hypot(e.clientX - mc.x, e.clientY - mc.y);
-    if(dist < mc.w * 0.72){
-      setPose('open');
-    } else if(currentPose === 'open'){
-      setPose(state.sick ? 'sick' : 'anticipating');
-    }
-  }
-
-  function onPointerUp(e){
-    if(!state.drag) return;
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', onPointerUp);
-    window.removeEventListener('pointercancel', onPointerUp);
-
-    const d = state.drag;
-    const mc = mouthCenter();
-    const dist = Math.hypot(e.clientX - mc.x, e.clientY - mc.y);
-    const threshold = Math.max(mc.w, mc.h) * 0.6;
-
-    dragPiece.classList.remove('show');
-
-    if(dist < threshold){
-      d.sourceEl.classList.add('eaten');
-      consumeFood(d.foodKey);
-    } else {
-      d.sourceEl.style.opacity = '1';
-      setPose(state.sick ? 'sick' : 'idle');
-    }
-    state.drag = null;
-    state.isDragging = false;
-  }
-
-  // ---- CONSUME ----
-  function consumeFood(foodKey){
-    const f = FOODS[foodKey];
-    if(state.sick){
-      say("no—I can't...", 1100);
-      return;
-    }
-
-    // Lemon hate force-feed
-    const isLemonHate = (foodKey === 'lemon' && state.lastFoodEaten && state.lastFoodEaten !== 'lemon' && state.foodBites.lemon === 0);
-    if(isLemonHate){
-      state.sick = true;
-      setPose('sick');
-      say('EWW NO— my face!!', 2000);
-      narrLabel.className = 'after';
-      narrText.textContent = "They told you they didn't want it. Tap them to help them recover.";
-      state.fullness = Math.min(130, state.fullness + 20);
-      fullnessValEl.textContent = Math.round(state.fullness) + '%';
-      updateBrainForReward(8);
-      state.foodBites.lemon = 1;
-      state.totalBites++;
-      biteCountEl.textContent = state.totalBites;
-      pleasureNowEl.textContent = '5';
-      const mc = mouthCenter();
-      fireBurst(mc.x, mc.y, 10, foodKey);
-      floatNumber(mc.x, mc.y - 30, 5);
-      return;
-    }
-
-    state.foodBites[foodKey]++;
-    state.totalBites++;
-    biteCountEl.textContent = state.totalBites;
-
-    const reward = rewardFor(foodKey, state.foodBites[foodKey]);
-    state.lastReward = reward;
-    pleasureNowEl.textContent = Math.round(reward);
-
-    state.fullness = Math.min(130, state.fullness + f.fillRate);
-    fullnessValEl.textContent = Math.round(state.fullness) + '%';
-
-    const switchedFood = state.lastFoodEaten && state.lastFoodEaten !== foodKey;
-    if(switchedFood && reward > 50 && !state.switchDiscovered){
-      state.switchDiscovered = true;
-      setTimeout(()=>{
-        narrLabel.className = 'lemon';
-        narrText.textContent = `You weren't full. You were just bored of ${FOODS[state.lastFoodEaten].name.toLowerCase()}. That's sensory-specific satiety.`;
-        finalLine.textContent = "You weren't full. You were bored of the same food.";
-        finalLine.classList.add('visible');
-        narration.classList.add('revealGlow');
-      }, 400);
-    }
-    state.lastFoodEaten = foodKey;
-
-    setPose('open');
-    setTimeout(()=>{
-      setPose('chew');
-      setTimeout(()=>{
-        if(state.fullness > 105 || reward < 6){
-          state.sick = true;
-          setPose('sick');
-          say(pick(f.reactions.sick), 1600);
-          narrLabel.className = 'after';
-          narrText.textContent = "Too much. Tap them to help them recover — or leave them be.";
-          updateBrainForReward(5);
-          return;
-        }
-        if(reward > 65){
-          setPose('delight');
-          say(pick(f.reactions.love), 1100);
-        } else if(reward > 35){
-          setPose('idle');
-          say(pick(f.reactions.meh), 900);
-        } else if(reward > 12){
-          setPose('bored');
-          say(pick(f.reactions.bored), 1100);
-        } else {
-          state.sick = true;
-          setPose('sick');
-          say(pick(f.reactions.sick), 1400);
-        }
-      }, 340);
-    }, 140);
-
-    const mc = mouthCenter();
-    fireBurst(mc.x, mc.y, reward, foodKey);
-    floatNumber(mc.x, mc.y - 30, reward);
-    doFlash(reward);
-    updateBrainForReward(reward);
-
-    if(!(switchedFood && reward > 50 && state.switchDiscovered)){
-      narrText.classList.add('swap');
-      setTimeout(()=>{
-        if(reward > 65){
-          narrLabel.className = '';
-          narrText.textContent = f.hungryText;
-        } else if(reward > 35){
-          narrLabel.className = '';
-          narrText.textContent = 'Still good — but the signal is already a little quieter.';
-        } else if(reward > 12){
-          narrLabel.className = '';
-          narrText.textContent = 'Same food, same taste. Your brain is responding less.';
-        } else {
-          narrLabel.className = 'after';
-          narrText.textContent = f.boredText;
-        }
-        narrText.classList.remove('swap');
-      }, 300);
-    }
-
-    if(state.totalBites === 1){
-      hint.classList.remove('show');
-    }
-
-    // After bite: if this tray is empty, try next tray or show gift box
-    const wrap = state.trays[foodKey];
-    const eatenCount = wrap.querySelectorAll('.segment.eaten').length;
-    const total = f.bites;
-    if(eatenCount >= total){
-      const others = Object.keys(state.trays).filter(k => {
-        if(k === foodKey) return false;
-        const w = state.trays[k];
-        return w.querySelectorAll('.segment.eaten').length < FOODS[k].bites;
-      });
-      if(others.length){
-        setTimeout(()=> showTray(others[0]), 1500);
-      } else if(!state.sick){
-        setTimeout(()=> showGiftBox(), 1500);
-      }
-    }
-
-    if(state.totalBites >= 6 && !replayPanel.classList.contains('visible')){
-      setTimeout(showReplay, 1800);
-    }
-  }
-
-  // ---- Character click: recover + poke ----
-  faceWrap.addEventListener('click', ()=>{
-    if(state.isDragging) return;
-    faceWrap.classList.remove('poked');
-    void faceWrap.offsetWidth;
-    faceWrap.classList.add('poked');
-    setTimeout(()=>faceWrap.classList.remove('poked'), 600);
-
-    if(state.sick){
-      state.sick = false;
-      setPose('idle');
-      say("ugh... ok I'm okay now", 1400);
-      narrLabel.className = '';
-      narrText.textContent = "Recovered! Try a different food — or take a break.";
-      state.fullness = Math.max(0, state.fullness - 25);
-      fullnessValEl.textContent = Math.round(state.fullness) + '%';
-      if(state.lastFoodEaten && state.foodBites[state.lastFoodEaten] > 1){
-        state.foodBites[state.lastFoodEaten] = Math.max(1, state.foodBites[state.lastFoodEaten] - 2);
-      }
-      if(!state.currentFood || !state.trays[state.currentFood]){
-        showGiftBox();
-        hint.textContent = 'tap the gift box for a new food';
-      } else {
-        hint.textContent = `drag a ${FOODS[state.currentFood].name.toLowerCase()} piece to your mouth`;
-      }
-      hint.classList.add('show');
-      return;
-    }
-
-    const reactions = ['Hehe!', 'Boop!', "Don't poke me!", 'Again?', ':3', "I'm still hungry...", 'hi :3'];
-    say(pick(reactions), 900);
-  });
-
-  // ---- Brain poke ----
-  brain.addEventListener('click', ()=>{
-    brain.classList.add('poked');
-    setBrainPose('poked');
-    say("hey! that's my job", 1100);
-    setTimeout(()=>{
-      brain.classList.remove('poked');
-      updateBrainForReward(state.lastReward);
-    }, 850);
-  });
-
-  // ---- FX ----
-  function fireBurst(x, y, reward, foodKey){
-    const p = Math.max(3, Math.round(reward/100 * 28));
-    const sizeBase = 3 + (reward/100)*8;
-    const radius = 28 + (reward/100)*62;
-    const hueMap = { chocolate:28, lemon:52, strawberry:345, broccoli:110, icecream:200, coffee:28 };
-    const baseHue = hueMap[foodKey] || 28;
-    for(let i=0;i<p;i++){
-      const ang = Math.random()*Math.PI*2;
-      const dist = radius*(0.45 + Math.random()*0.75);
-      const dx = Math.cos(ang)*dist;
-      const dy = Math.sin(ang)*dist - 6;
-      const size = sizeBase*(0.5 + Math.random()*0.8);
-      const el = document.createElement('div');
-      el.className = 'burst-particle';
-      el.style.background = `hsl(${baseHue + (Math.random()*20-10)} 82% ${55+Math.random()*15}%)`;
-      el.style.width = size+'px'; el.style.height = size+'px';
-      el.style.left = x+'px'; el.style.top = y+'px';
-      document.body.appendChild(el);
-      const anim = el.animate([
-        {transform:'translate(-50%,-50%) scale(1)', opacity:1},
-        {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2)`, opacity:0}
-      ], {duration: 520 + Math.random()*260, easing:'cubic-bezier(.15,.7,.3,1)'});
-      anim.onfinish = ()=> el.remove();
-    }
-  }
-  function floatNumber(x, y, reward){
-    const el = document.createElement('div');
-    el.className = 'float-num';
-    el.textContent = '+' + Math.round(reward);
-    el.style.left = x+'px'; el.style.top = y+'px';
-    const scale = 0.85 + (reward/100)*0.85;
-    el.style.fontSize = (14*scale)+'px';
-    document.body.appendChild(el);
-    const anim = el.animate([
-      {transform:'translate(-50%,-50%) scale(0.6)', opacity:0},
-      {transform:'translate(-50%,-70%) scale(1)', opacity:1, offset:0.25},
-      {transform:'translate(-50%,-160%) scale(1)', opacity:0}
-    ], {duration: 900, easing:'cubic-bezier(.2,.7,.3,1)'});
-    anim.onfinish = ()=> el.remove();
-  }
-  function doFlash(reward){
-    const op = Math.min(0.28, (reward/100)*0.2);
-    flash.style.transition = 'none';
-    flash.style.opacity = op;
-    requestAnimationFrame(()=>{
-      flash.style.transition = 'opacity .5s ease';
-      flash.style.opacity = 0;
-    });
-  }
-
-  // ---- Recovery Clock ----
-  function updateClockAndBrain(hours){
-    const deg = (hours / 24) * 360;
-    clockHand.style.transform = `translate(-50%,0) rotate(${deg}deg)`;
-    const rec = recovery(hours);
-    firstBiteValue.textContent = hours >= 23.5
-      ? '24 h — fully recovered'
-      : `${hours} h — first bite ~${Math.round(rec)}`;
-    updateBrainForReward(rec);
-    state.firstBite = Math.max(15, rec);
-  }
-  timeSlider.addEventListener('input', function(){
-    state.timeSince = parseFloat(this.value);
-    updateClockAndBrain(state.timeSince);
-    if(state.timeSince >= 12 && currentPose !== 'open' && !state.sick) setPose('delight');
-    else if(state.timeSince < 6 && currentPose !== 'open' && !state.sick) setPose('bored');
-    if(state.totalBites >= 1) finalLine.classList.add('visible');
-  });
-  function showReplay(){
-    replayPanel.classList.add('visible');
-    updateClockAndBrain(state.timeSince);
-  }
-
-  // ---- Reset ----
-  document.getElementById('replayBtn').addEventListener('click', resetAll);
-  function resetAll(){
-    state.totalBites = 0;
-    state.foodBites = freshCounts();
-    state.fullness = 0;
-    state.timeSince = parseFloat(timeSlider.value);
-    state.firstBite = Math.max(15, recovery(state.timeSince));
-    state.currentFood = null;
-    state.currentTrayLeft = 0;
-    state.lastReward = 100;
-    state.giftOpen = false;
-    state.sick = false;
-    state.packetOpened = false;
-    state.chocolateTrayLeft = 10;
-    state.switchDiscovered = false;
-    state.lastFoodEaten = null;
-    state.trays = {};
-    state.giftFood = null;
-    state.giftConsumed = false;
-
-    biteCountEl.textContent = '0';
-    pleasureNowEl.textContent = '—';
-    fullnessValEl.textContent = '0%';
-    replayPanel.classList.remove('visible');
-    narration.classList.remove('revealGlow');
-    narrLabel.className = '';
-    narrText.textContent = "Open the chocolate packet — or tap the gift box for a mystery food!";
-    hint.textContent = 'open the chocolate packet or tap the gift box';
-    hint.classList.add('show');
-    finalLine.textContent = "The food didn't change. Your brain's response did.";
-    finalLine.classList.remove('visible');
-    currentPose = '';
-    setPose('idle');
-    updateBrainForReward(state.firstBite);
-    clockHand.style.transform = `translate(-50%,0) rotate(${(state.timeSince/24)*360}deg)`;
-
-    packet.classList.remove('opened','tearing');
-    packetImg.src = 'packet.svg';
-    packet.style.display = '';
-    giftBox.classList.remove('opened','untied','opening','spent');
-    trayWrap.classList.remove('show');
-    tray.innerHTML = '';
-    traySwitch.innerHTML = '';
-    plate.classList.remove('show');
-  }
-
-  // ---- Gender toggle ----
-  document.getElementById('girlBtn').addEventListener('click', function(){
-    this.classList.add('active');
-    document.getElementById('boyBtn').classList.remove('active');
-    gender = 'girl';
-    faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
-  });
-  document.getElementById('boyBtn').addEventListener('click', function(){
-    this.classList.add('active');
-    document.getElementById('girlBtn').classList.remove('active');
-    gender = 'boy';
-    faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
-  });
-
-  // ---- Science ----
-  const sciBtn = document.getElementById('scienceBtn');
-  const sciPanel = document.getElementById('sciencePanel');
-  sciBtn.addEventListener('click', ()=>{
-    sciPanel.classList.toggle('expanded');
-    sciBtn.textContent = sciPanel.classList.contains('expanded') ? 'Hide the science' : 'The science behind this';
-  });
-  const sciLines = [
-    {line:'Every bite sends the same signal: "food!"', glow:0.95, bar:95},
-    {line:'Your taste buds fire, and dopamine floods the reward circuit.', glow:0.75, bar:72},
-    {line:'But with each repeated bite of the same food, the brain responds less.', glow:0.45, bar:42},
-    {line:'A new food wakes the reward circuit right back up — you weren\'t full, you were just bored!', glow:0.9, bar:88}
-  ];
-  let sciIndex = 0;
-  const sciLine = document.getElementById('sciLine');
-  const sciBarFill = document.getElementById('sciBarFill');
-  const sciStep = document.getElementById('sciStep');
-  const sciBrainGlow = document.querySelector('.sci-brain .glow');
-  function renderSci(){
-    const s = sciLines[sciIndex];
-    sciLine.classList.add('swap');
-    setTimeout(()=>{ sciLine.textContent = s.line; sciLine.classList.remove('swap'); }, 200);
-    sciBrainGlow.style.setProperty('--glow', s.glow);
-    sciBarFill.style.height = s.bar + '%';
-    sciStep.textContent = (sciIndex+1) + ' / ' + sciLines.length;
-  }
-  document.getElementById('sciNext').addEventListener('click', ()=>{ sciIndex = (sciIndex+1) % sciLines.length; renderSci(); });
-  document.getElementById('sciPrev').addEventListener('click', ()=>{ sciIndex = (sciIndex-1 + sciLines.length) % sciLines.length; renderSci(); });
-  renderSci();
-
-  // ---- Blink ----
-  setInterval(()=>{
-    if(state.isDragging) return;
-    if(state.sick) return;
-    if(currentPose !== 'idle' && currentPose !== 'anticipating') return;
-    const prev = currentPose;
-    setPose('blink');
-    setTimeout(()=>{ if(currentPose === 'blink') setPose(prev === 'blink' ? 'idle' : prev); }, 130);
-  }, 4200);
-
-  // Init
-  updateBrainForReward(100);
-  setPose('idle');
-  // Gift box is VISIBLE from the start now, no hidden class!
-  trayWrap.classList.remove('show');
-})();
-</script>
+<script src="game.js"></script>
 </body>
 </html>
