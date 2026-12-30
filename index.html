@@ -36,7 +36,7 @@
   }
 
   #hud{
-    width:min(94vw,720px);display:flex;justify-content:space-between;
+    width:min(94vw,740px);display:flex;justify-content:space-between;
     align-items:baseline;font-family:Helvetica,Arial,sans-serif;
     font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
     color:var(--cream-dim);opacity:0;animation:fadeUp .9s ease .25s forwards;
@@ -62,11 +62,11 @@
   #charToggle button:not(.active):hover{color:var(--cream)}
 
   #stage{
-    position:relative;width:min(94vw,720px);
+    position:relative;width:min(94vw,740px);
     display:flex;align-items:flex-start;justify-content:space-between;
     gap:10px;
     margin-top:clamp(10px,2vh,18px);
-    min-height:420px;
+    min-height:440px;
     opacity:0;animation:fadeUp .9s ease .35s forwards;
     touch-action:none;
   }
@@ -113,15 +113,15 @@
   #centerCol{
     position:relative;flex:1 1 auto;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-    gap:14px;max-width:360px;min-width:240px;
-    min-height:340px;
+    gap:12px;max-width:380px;min-width:260px;
+    min-height:360px;
   }
 
   /* PACKET */
   #packet{
-    position:relative;width:260px;
+    position:relative;width:240px;
     cursor:pointer;user-select:none;
-    transition:transform .5s cubic-bezier(.3,1.1,.4,1),opacity .5s ease;
+    transition:transform .5s cubic-bezier(.3,1.1,.4,1),opacity .5s ease,height .4s ease;
     animation:packetBob 3s ease-in-out infinite;
   }
   @keyframes packetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -131,19 +131,20 @@
   #packet.tearing #packetImg{animation:tearShake .45s ease-in-out}
   @keyframes tearShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 
-  /* GIFT BOX */
+  /* GIFT BOX — always visible */
   #giftBox{
-    position:relative;width:190px;height:190px;
+    position:relative;width:160px;height:160px;
     cursor:pointer;user-select:none;
     display:flex;align-items:center;justify-content:center;
     animation:giftBob 2.6s ease-in-out infinite;
-    transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .4s ease;
+    transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .4s ease,width .3s ease,height .3s ease;
     touch-action:none;
+    flex:0 0 auto;
   }
   @keyframes giftBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
   #giftBox.opening{animation:giftShake .5s ease-in-out}
   @keyframes giftShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(6deg) scale(1.05)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
-  #giftBox.hidden{display:none}
+  #giftBox.spent{opacity:.2;pointer-events:none;animation:none;width:90px;height:90px}
 
   #giftSvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
   #giftBox .ribbon{transition:transform .5s cubic-bezier(.3,1.3,.4,1),opacity .4s ease;transform-origin:50% 50%}
@@ -153,7 +154,24 @@
   #giftBox .box-body{transition:transform .4s ease,opacity .4s ease}
   #giftBox.opened .box-body{transform:scale(.85);opacity:0}
 
-  /* BITE TRAY (grid of segments for any revealed food) */
+  /* PLATE for brief reveal preview */
+  #plate{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.4);
+    width:150px;height:130px;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;
+    transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.4,.5,1);
+  }
+  #plate.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #plateFood{
+    width:110px;height:110px;display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));
+    animation:foodWiggle 2s ease-in-out infinite;
+  }
+  @keyframes foodWiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  #plateFood svg,#plateFood img{width:100%;height:100%}
+
+  /* BITE TRAY */
   #trayWrap{
     width:100%;
     display:flex;flex-direction:column;align-items:center;gap:8px;
@@ -163,9 +181,8 @@
   }
   #trayWrap.show{opacity:1;transform:translateY(0);pointer-events:auto}
   #trayTitle{
-    font-family:Georgia,serif;font-style:italic;font-size:1.15rem;color:var(--warm);
-    text-shadow:0 2px 8px rgba(0,0,0,.55);
-    white-space:nowrap;
+    font-family:Georgia,serif;font-style:italic;font-size:1.1rem;color:var(--warm);
+    text-shadow:0 2px 8px rgba(0,0,0,.55);white-space:nowrap;
   }
   #tray{
     width:100%;
@@ -190,27 +207,24 @@
   .segment.eaten{pointer-events:none;transform:scale(.1) rotate(12deg);opacity:0}
   .segment svg,.segment img{width:88%;height:88%;pointer-events:none}
 
-  /* PLATE for the gift-revealed food preview (used briefly on reveal) */
-  #plate{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.4);
-    width:150px;height:130px;
-    display:flex;align-items:center;justify-content:center;
-    opacity:0;
-    transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.4,.5,1);
-    pointer-events:none;
+  /* Switch tray bar */
+  #traySwitch{
+    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+    margin-top:4px;
   }
-  #plate.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  #plateFood{
-    width:110px;height:110px;display:flex;align-items:center;justify-content:center;
-    filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));
-    animation:foodWiggle 2s ease-in-out infinite;
+  #traySwitch button{
+    padding:6px 14px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.15);background:transparent;
+    color:var(--cream-dim);font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;
+    cursor:pointer;transition:all .2s ease;
   }
-  @keyframes foodWiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-  #plateFood svg,#plateFood img{width:100%;height:100%}
+  #traySwitch button.active{background:var(--cream);color:var(--bg);border-color:var(--cream)}
+  #traySwitch button:hover:not(.active){color:var(--cream)}
 
   #dragPiece{
     position:fixed;z-index:85;pointer-events:none;
-    width:68px;height:68px;
+    width:70px;height:70px;
     display:flex;align-items:center;justify-content:center;
     filter:drop-shadow(0 14px 20px rgba(0,0,0,.65));
     opacity:0;
@@ -259,21 +273,21 @@
     background:var(--cream);color:var(--ink);
     padding:7px 14px;border-radius:14px;
     font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:700;
-    white-space:nowrap;pointer-events:none;
+    pointer-events:none;
     opacity:0;transition:opacity .2s ease,transform .2s ease;
     box-shadow:0 6px 14px rgba(0,0,0,.4);
-    z-index:10;max-width:260px;text-align:center;
+    z-index:10;max-width:280px;text-align:center;line-height:1.2;
   }
   #speech::after{
     content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
     width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
     border-top:7px solid var(--cream);
   }
-  #speech.show{opacity:1;transform:translate(-50%,-100%) scale(1);white-space:normal;line-height:1.2}
+  #speech.show{opacity:1;transform:translate(-50%,-100%) scale(1)}
 
   /* ---------- Narration ---------- */
   #narration{
-    width:min(94vw,720px);min-height:84px;margin-top:clamp(18px,3vh,30px);
+    width:min(94vw,740px);min-height:84px;margin-top:clamp(18px,3vh,30px);
     padding:14px 18px;background:rgba(255,255,255,.045);
     border:1px solid rgba(255,255,255,.08);border-radius:14px;
     text-align:center;display:flex;flex-direction:column;justify-content:center;
@@ -468,13 +482,13 @@
   </div>
 
   <div id="centerCol">
-    <!-- CHOCOLATE PACKET -->
+    <!-- PACKET (visible at start, fades away after opened) -->
     <div id="packet">
       <img id="packetImg" src="packet.svg" alt="chocolate packet" draggable="false">
     </div>
 
-    <!-- GIFT BOX -->
-    <div id="giftBox" class="hidden">
+    <!-- GIFT BOX (ALWAYS visible, sits right next to the packet) -->
+    <div id="giftBox">
       <svg id="giftSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
         <g class="box-body">
           <rect x="34" y="92" width="132" height="88" rx="10" fill="#d9915b" stroke="#2b1a0e" stroke-width="5"/>
@@ -493,15 +507,16 @@
       </svg>
     </div>
 
+    <!-- PLATE (brief reveal preview) -->
+    <div id="plate">
+      <div id="plateFood"></div>
+    </div>
+
     <!-- BITE TRAY -->
     <div id="trayWrap">
       <div id="trayTitle"></div>
       <div id="tray"></div>
-    </div>
-
-    <!-- PLATE (reveal preview only) -->
-    <div id="plate">
-      <div id="plateFood"></div>
+      <div id="traySwitch"></div>
     </div>
   </div>
 
@@ -513,7 +528,7 @@
 
 <div id="narration">
   <div id="narrLabel">Your brain, right now</div>
-  <div id="narrText">Open the chocolate packet first — tap it.</div>
+  <div id="narrText">Open the chocolate packet — or tap the gift box for a mystery food!</div>
 </div>
 
 <div id="replayPanel">
@@ -558,7 +573,7 @@
 
 <div id="flash"></div>
 <div id="dragPiece"></div>
-<div id="hint" class="show">tap the chocolate packet to open it</div>
+<div id="hint" class="show">open the chocolate packet or tap the gift box</div>
 
 <script>
 (function(){
@@ -589,6 +604,7 @@
   const trayWrap = document.getElementById('trayWrap');
   const trayTitle = document.getElementById('trayTitle');
   const tray = document.getElementById('tray');
+  const traySwitch = document.getElementById('traySwitch');
   const plate = document.getElementById('plate');
   const plateFood = document.getElementById('plateFood');
 
@@ -716,7 +732,7 @@
 
   let state = {
     totalBites: 0,
-    foodBites: freshCounts(),  // bites of each food eaten
+    foodBites: freshCounts(),
     fullness: 0,
     timeSince: 24,
     firstBite: 100,
@@ -728,11 +744,12 @@
     giftOpen: false,
     sick: false,
     packetOpened: false,
-    chocolateTrayOpen: false,
+    chocolateTrayLeft: 10,
     switchDiscovered: false,
     lastFoodEaten: null,
-    // brain boredom state per food (based on how many bites so far)
-    boredOf: {}
+    trays: {}, // store tray segment DOM per food so we can switch between foods
+    giftFood: null,
+    giftConsumed: false
   };
 
   function preload(){
@@ -742,7 +759,6 @@
   }
   preload();
 
-  // ---- Pose helpers ----
   function setPose(pose){
     if(state.sick && pose !== 'sick' && pose !== 'idle' && pose !== 'blink') return;
     if(currentPose === pose) return;
@@ -783,8 +799,6 @@
     brain.classList.toggle('dim', pose === 'asleep');
   }
 
-  // ---- Reward ----
-  // Each food has its OWN bite-number counter, but the "bored of" state persists across the whole session.
   function rewardFor(foodKey, biteNum){
     const f = FOODS[foodKey];
     const base = f.peak * Math.exp(-f.decayK * (biteNum - 1));
@@ -810,11 +824,11 @@
       packetImg.src = 'packet-torn.svg';
       setTimeout(()=>{
         packet.classList.add('opened');
-        // Show chocolate tray
+        // Create chocolate tray and show it
+        state.trays.chocolate = makeTrayEl('chocolate');
         state.currentFood = 'chocolate';
-        state.chocolateTrayOpen = true;
-        buildTray('chocolate');
-        narrText.textContent = 'Take a piece. Drag it to your mouth.';
+        showTray('chocolate');
+        narrText.textContent = 'Take a piece. Drag it to your mouth — or tap the gift box for a mystery food!';
         hint.textContent = 'drag a chocolate piece to your mouth';
         hint.classList.add('show');
         setPose('idle');
@@ -822,7 +836,7 @@
     }, 420);
   });
 
-  // ---- BUILD TRAY (for any food) ----
+  // ---- TRAY CREATION & SWITCHING ----
   function foodThumb(key){
     const f = FOODS[key];
     if(f.svgType === 'chocolate') return `<img src="chocolate.svg" alt="">`;
@@ -830,53 +844,99 @@
     return f.svg;
   }
 
-  function buildTray(foodKey){
+  function makeTrayEl(foodKey){
     const f = FOODS[foodKey];
-    trayTitle.textContent = f.name;
-    trayTitle.style.color = f.color;
-    tray.style.gridTemplateColumns = `repeat(${f.gridCols}, 1fr)`;
-    tray.innerHTML = '';
-    state.currentTrayLeft = f.bites;
+    const wrap = document.createElement('div');
+    wrap.dataset.food = foodKey;
+    wrap.style.display = 'none';
+    const title = document.createElement('div');
+    title.className = 'trayTitle';
+    title.textContent = f.name;
+    title.style.cssText = 'font-family:Georgia,serif;font-style:italic;font-size:1.05rem;color:'+f.color+';margin-bottom:6px;text-align:center;';
+    wrap.appendChild(title);
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;gap:7px;padding:12px;background:linear-gradient(145deg,#2b1a0e,#1f1108);border-radius:16px;box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);';
+    grid.style.gridTemplateColumns = `repeat(${f.gridCols}, 1fr)`;
     for(let i=0;i<f.bites;i++){
       const seg = document.createElement('div');
       seg.className = 'segment';
-      seg.dataset.food = foodKey;
       seg.innerHTML = foodThumb(foodKey);
       seg.addEventListener('pointerdown', (e)=>{
         if(seg.classList.contains('eaten')) return;
         e.preventDefault();
         startDrag(e, foodKey, seg);
       });
-      tray.appendChild(seg);
+      grid.appendChild(seg);
     }
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function showTray(foodKey){
+    tray.innerHTML = '';
+    traySwitch.innerHTML = '';
+
+    // List all available trays
+    const available = Object.keys(state.trays).filter(k => {
+      const wrap = state.trays[k];
+      const eatenCount = wrap.querySelectorAll('.segment.eaten').length;
+      const total = FOODS[k].bites;
+      return eatenCount < total; // still has pieces
+    });
+
+    // If current food tray is empty, pick another or show gift
+    if(!available.includes(foodKey)){
+      if(available.length){
+        foodKey = available[0];
+      } else {
+        showGiftBox();
+        return;
+      }
+    }
+    state.currentFood = foodKey;
+    tray.appendChild(state.trays[foodKey]);
+    state.trays[foodKey].style.display = '';
+    // hide others
+    Object.keys(state.trays).forEach(k=>{
+      if(k !== foodKey) state.trays[k].style.display = 'none';
+    });
+    // Add switch buttons
+    if(available.length > 1){
+      available.forEach(k=>{
+        const btn = document.createElement('button');
+        btn.textContent = FOODS[k].name;
+        if(k === foodKey) btn.classList.add('active');
+        btn.addEventListener('click', ()=> showTray(k));
+        traySwitch.appendChild(btn);
+      });
+    }
+    // Show current tray + hint
     trayWrap.classList.add('show');
-    // Hide gift box if visible
-    giftBox.classList.add('hidden');
+    // Hide gift box while viewing a tray, but keep it available in DOM
+    giftBox.classList.add('spent');
+    // Count remaining
+    const wrap = state.trays[foodKey];
+    state.currentTrayLeft = FOODS[foodKey].bites - wrap.querySelectorAll('.segment.eaten').length;
+  }
+
+  function showGiftBox(){
+    trayWrap.classList.remove('show');
+    tray.innerHTML = '';
+    traySwitch.innerHTML = '';
+    giftBox.classList.remove('spent');
   }
 
   // ---- GIFT BOX ----
-  function showGiftBox(){
-    giftBox.classList.remove('hidden','opened','untied','opening');
-    trayWrap.classList.remove('show');
-    tray.innerHTML = '';
-    state.currentFood = null;
-    state.giftOpen = false;
-  }
-
   function pickRandomFood(){
-    const keys = Object.keys(FOODS).filter(k => k !== 'chocolate' || state.packetOpened);
-    const untried = keys.filter(k => state.foodBites[k] === 0 && k !== state.lastFoodEaten);
-    // If we've never had lemon yet, give it a higher chance to appear so the "eww sour" reaction can happen
-    if(!state.foodBites.lemon && Math.random() < 0.4 && state.lastFoodEaten && state.lastFoodEaten !== 'lemon'){
-      return 'lemon';
-    }
-    if(untried.length && Math.random() < 0.7) return pick(untried);
-    const opts = keys.filter(k => k !== state.lastFoodEaten);
-    return pick(opts.length ? opts : keys);
+    const keys = Object.keys(FOODS).filter(k => k !== 'chocolate'); // gift box gives non-chocolate
+    // Prefer untried foods
+    const untried = keys.filter(k => state.foodBites[k] === 0);
+    if(untried.length && Math.random() < 0.75) return pick(untried);
+    return pick(keys);
   }
 
   function openGift(){
-    if(state.giftOpen) return;
+    if(state.giftOpen || giftBox.classList.contains('spent')) return;
     state.giftOpen = true;
     giftBox.classList.add('opening');
     say('ooh what is it??', 900);
@@ -887,6 +947,7 @@
         giftBox.classList.add('opened');
         setTimeout(()=>{
           const key = pickRandomFood();
+          state.giftFood = key;
           revealFoodFromGift(key);
         }, 380);
       }, 280);
@@ -900,12 +961,10 @@
     plate.classList.add('show');
     setTimeout(()=>plate.classList.remove('show'), 900);
 
-    // Brain's reaction to the food
     const isLemonHate = (foodKey === 'lemon' && state.lastFoodEaten && state.lastFoodEaten !== 'lemon' && state.foodBites.lemon === 0);
     const isBoredOfThis = state.foodBites[foodKey] >= 3;
 
     if(isLemonHate){
-      // "ew sour?? I'll pass"
       setPose('bored');
       say("ew sour?? I'll pass", 1800);
       narrLabel.className = 'after';
@@ -922,16 +981,21 @@
       narrText.textContent = `It's ${f.name.toLowerCase()}! Drag a piece to your mouth.`;
     }
 
-    // Build the tray for this food
-    state.currentFood = foodKey;
-    buildTray(foodKey);
-    hint.textContent = `drag a ${f.name.toLowerCase()} piece to your mouth`;
-    hint.classList.add('show');
+    // Create tray and show it
+    state.trays[foodKey] = makeTrayEl(foodKey);
+    state.giftConsumed = true;
+    setTimeout(()=>{
+      // Reset gift box for next time
+      giftBox.classList.remove('opened','untied','opening');
+      giftBox.classList.add('spent');
+      state.giftOpen = false;
+      showTray(foodKey);
+    }, 900);
   }
 
   giftBox.addEventListener('pointerdown', (e)=>{
-    if(state.giftOpen) return;
     e.preventDefault();
+    if(state.giftOpen || giftBox.classList.contains('spent')) return;
     openGift();
   });
 
@@ -1006,14 +1070,12 @@
   // ---- CONSUME ----
   function consumeFood(foodKey){
     const f = FOODS[foodKey];
-
-    // If character is sick already → no more
     if(state.sick){
       say("no—I can't...", 1100);
       return;
     }
 
-    // SPECIAL: Force-feeding lemon when they said "ew sour?? I'll pass"
+    // Lemon hate force-feed
     const isLemonHate = (foodKey === 'lemon' && state.lastFoodEaten && state.lastFoodEaten !== 'lemon' && state.foodBites.lemon === 0);
     if(isLemonHate){
       state.sick = true;
@@ -1024,7 +1086,6 @@
       state.fullness = Math.min(130, state.fullness + 20);
       fullnessValEl.textContent = Math.round(state.fullness) + '%';
       updateBrainForReward(8);
-      // still count the bite so lemon is no longer "untried"
       state.foodBites.lemon = 1;
       state.totalBites++;
       biteCountEl.textContent = state.totalBites;
@@ -1037,18 +1098,15 @@
 
     state.foodBites[foodKey]++;
     state.totalBites++;
-    state.currentTrayLeft--;
     biteCountEl.textContent = state.totalBites;
 
     const reward = rewardFor(foodKey, state.foodBites[foodKey]);
     state.lastReward = reward;
     pleasureNowEl.textContent = Math.round(reward);
 
-    // Fullness
     state.fullness = Math.min(130, state.fullness + f.fillRate);
     fullnessValEl.textContent = Math.round(state.fullness) + '%';
 
-    // Detect food-switch discovery
     const switchedFood = state.lastFoodEaten && state.lastFoodEaten !== foodKey;
     if(switchedFood && reward > 50 && !state.switchDiscovered){
       state.switchDiscovered = true;
@@ -1062,7 +1120,6 @@
     }
     state.lastFoodEaten = foodKey;
 
-    // Reaction
     setPose('open');
     setTimeout(()=>{
       setPose('chew');
@@ -1099,7 +1156,6 @@
     doFlash(reward);
     updateBrainForReward(reward);
 
-    // Narration
     if(!(switchedFood && reward > 50 && state.switchDiscovered)){
       narrText.classList.add('swap');
       setTimeout(()=>{
@@ -1124,33 +1180,25 @@
       hint.classList.remove('show');
     }
 
-    // Handle finishing the tray
-    if(state.currentTrayLeft <= 0){
-      setTimeout(()=>{
-        if(state.sick){
-          hint.textContent = 'tap the character to help them recover';
-          hint.classList.add('show');
-          return;
-        }
-        // Show gift box for next food
-        trayWrap.classList.remove('show');
-        tray.innerHTML = '';
-        trayTitle.textContent = '';
-        showGiftBox();
-        hint.textContent = 'tap the mystery box for the next food';
-        hint.classList.add('show');
-        if(state.totalBites >= 6 && !replayPanel.classList.contains('visible')){
-          setTimeout(showReplay, 1400);
-        }
-      }, 1500);
-    } else {
-      // Still bits left in tray
-      setTimeout(()=>{
-        if(state.sick){
-          hint.textContent = 'tap the character to help them recover';
-          hint.classList.add('show');
-        }
-      }, 900);
+    // After bite: if this tray is empty, try next tray or show gift box
+    const wrap = state.trays[foodKey];
+    const eatenCount = wrap.querySelectorAll('.segment.eaten').length;
+    const total = f.bites;
+    if(eatenCount >= total){
+      const others = Object.keys(state.trays).filter(k => {
+        if(k === foodKey) return false;
+        const w = state.trays[k];
+        return w.querySelectorAll('.segment.eaten').length < FOODS[k].bites;
+      });
+      if(others.length){
+        setTimeout(()=> showTray(others[0]), 1500);
+      } else if(!state.sick){
+        setTimeout(()=> showGiftBox(), 1500);
+      }
+    }
+
+    if(state.totalBites >= 6 && !replayPanel.classList.contains('visible')){
+      setTimeout(showReplay, 1800);
     }
   }
 
@@ -1170,19 +1218,16 @@
       narrText.textContent = "Recovered! Try a different food — or take a break.";
       state.fullness = Math.max(0, state.fullness - 25);
       fullnessValEl.textContent = Math.round(state.fullness) + '%';
-      // Reset boredom a little
       if(state.lastFoodEaten && state.foodBites[state.lastFoodEaten] > 1){
         state.foodBites[state.lastFoodEaten] = Math.max(1, state.foodBites[state.lastFoodEaten] - 2);
       }
-      // If no tray is showing, put up the gift box
-      if(state.currentTrayLeft <= 0 || !trayWrap.classList.contains('show')){
+      if(!state.currentFood || !state.trays[state.currentFood]){
         showGiftBox();
-        hint.textContent = 'tap the mystery box for the next food';
-        hint.classList.add('show');
+        hint.textContent = 'tap the gift box for a new food';
       } else {
         hint.textContent = `drag a ${FOODS[state.currentFood].name.toLowerCase()} piece to your mouth`;
-        hint.classList.add('show');
       }
+      hint.classList.add('show');
       return;
     }
 
@@ -1289,9 +1334,12 @@
     state.giftOpen = false;
     state.sick = false;
     state.packetOpened = false;
-    state.chocolateTrayOpen = false;
+    state.chocolateTrayLeft = 10;
     state.switchDiscovered = false;
     state.lastFoodEaten = null;
+    state.trays = {};
+    state.giftFood = null;
+    state.giftConsumed = false;
 
     biteCountEl.textContent = '0';
     pleasureNowEl.textContent = '—';
@@ -1299,8 +1347,8 @@
     replayPanel.classList.remove('visible');
     narration.classList.remove('revealGlow');
     narrLabel.className = '';
-    narrText.textContent = "Open the chocolate packet first — tap it.";
-    hint.textContent = 'tap the chocolate packet to open it';
+    narrText.textContent = "Open the chocolate packet — or tap the gift box for a mystery food!";
+    hint.textContent = 'open the chocolate packet or tap the gift box';
     hint.classList.add('show');
     finalLine.textContent = "The food didn't change. Your brain's response did.";
     finalLine.classList.remove('visible');
@@ -1309,14 +1357,13 @@
     updateBrainForReward(state.firstBite);
     clockHand.style.transform = `translate(-50%,0) rotate(${(state.timeSince/24)*360}deg)`;
 
-    // Restore packet
     packet.classList.remove('opened','tearing');
     packetImg.src = 'packet.svg';
     packet.style.display = '';
-    giftBox.classList.add('hidden');
+    giftBox.classList.remove('opened','untied','opening','spent');
     trayWrap.classList.remove('show');
     tray.innerHTML = '';
-    trayTitle.textContent = '';
+    traySwitch.innerHTML = '';
     plate.classList.remove('show');
   }
 
@@ -1377,8 +1424,7 @@
   // Init
   updateBrainForReward(100);
   setPose('idle');
-  // Start: packet is visible, gift box is hidden
-  giftBox.classList.add('hidden');
+  // Gift box is VISIBLE from the start now, no hidden class!
   trayWrap.classList.remove('show');
 })();
 </script>
