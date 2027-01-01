@@ -3,6 +3,7 @@
 
   const $ = id => document.getElementById(id);
   const faceWrap = $('faceWrap'), faceImg = $('faceImg'), speech = $('speech');
+  const heldFood = $('heldFood');
   const brain = $('brain'), brainImg = $('brainImg'), brainGlowVal = $('brainGlowVal');
   const zzz = $('zzz'), sweat = $('sweat');
   const mouthTarget = $('mouthTarget');
@@ -16,7 +17,7 @@
   const timeSlider = $('timeSlider'), firstBiteValue = $('firstBiteValue');
   const packet = $('packet'), packetImg = $('packetImg'), giftBox = $('giftBox');
   const plate = $('plate'), plateFood = $('plateFood');
-  const trayWrap = $('trayWrap'), trayTabs = $('trayTabs'), trayTitle = $('trayTitle'), trayGrid = $('trayGrid');
+  const trayWrap = $('trayWrap'), trayTitle = $('trayTitle'), trayGrid = $('trayGrid');
   const muteBtn = $('muteBtn'), resetBtn = $('resetBtn');
   const revealCard = $('revealCard'), rvMain = $('rvMain');
   const brainMap = $('brainMap'), eqReadout = $('eqReadout'), mapHint = $('mapHint');
@@ -32,8 +33,7 @@
   const demoChocoBar = $('demoChocoBar'), demoChocoVal = $('demoChocoVal');
   const demoLemonBar = $('demoLemonBar'), demoLemonVal = $('demoLemonVal');
 
-  // ---------- FOODS ----------
-  const POSES = ['idle','blink','anticipating','open','chew','delight','bored','sick'];
+  const POSES = ['idle','blink','holding','anticipating','open','chew','delight','bored','sick'];
   const BRAIN_POSES = ['awake','content','dim','asleep','poked','confused'];
 
   const FOODS = {
@@ -121,7 +121,6 @@
     }
   };
 
-  // ---------- SOUND ----------
   const soundMap = {
     'packet-tear':0.7, 'gift-open':0.8, 'reveal-magic':0.7, 'pickup':0.45, 'drop-miss':0.5,
     'bite-crunch':0.7, 'bite-sour':0.7, 'bite-sweet':0.7, 'bite-veggie':0.7, 'bite-pizza':0.7,
@@ -160,7 +159,6 @@
     muteBtn.classList.toggle('active', muted);
   });
 
-  // ---------- STATE ----------
   let gender = 'girl';
   let currentPose = 'idle', currentBrainPose = 'awake';
   let buildMul = 1, recoverMul = 1;
@@ -175,18 +173,19 @@
     currentFood:null, lastReward:100,
     giftOpen:false, sick:false, packetOpened:false,
     switchDiscovered:false, lastFoodEaten:null,
-    trays:{}, giftFood:null,
+    chocolateTrayEl:null, chocolateRemaining:10,
+    giftFood:null,
     resetConfirm:false, resetTimer:null,
-    mapTouched:false, logCount:0
+    mapTouched:false,
+    heldFoodKey:null,
+    heldFoodLeft:0
   };
   let satiety = freshSatiety();
 
-  // ---------- PRELOAD ----------
   ['girl','boy'].forEach(g => POSES.forEach(p => { new Image().src = `${g}-${p}.svg`; }));
   BRAIN_POSES.forEach(p => { new Image().src = `brain-${p}.svg`; });
   ['packet','packet-torn','chocolate','lemon','clock-hand'].forEach(n => { new Image().src = `${n}.svg`; });
 
-  // ---------- POSE HELPERS ----------
   function setPose(pose){
     if(state.sick && pose !== 'sick' && pose !== 'idle' && pose !== 'blink') return;
     if(currentPose === pose) return;
@@ -201,7 +200,6 @@
     setTimeout(()=>{ brainImg.src = `brain-${pose}.svg`; brainImg.classList.remove('swapping'); }, 90);
   }
 
-  // ---------- SPEECH (typewriter) ----------
   let speechTimer, typeTimer;
   function say(text, ms=1500){
     clearTimeout(speechTimer); clearInterval(typeTimer);
@@ -216,18 +214,15 @@
   }
   function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
-  // ---------- LOG (Layer 6) ----------
   function logLine(html){
     const el = document.createElement('div');
     el.className = 'logLine';
     el.innerHTML = html;
     logList.appendChild(el);
     logList.scrollTop = logList.scrollHeight;
-    state.logCount++;
     if(logList.children.length > 12) logList.removeChild(logList.firstChild);
   }
 
-  // ---------- HUD ----------
   function updateHud(reward){
     biteCountEl.textContent = state.totalBites;
     if(reward !== undefined){
@@ -241,7 +236,6 @@
     fullnessPill.classList.toggle('over', f > 90);
   }
 
-  // ---------- BRAIN ----------
   function updateBrainForReward(reward){
     brainGlowVal.textContent = Math.round(reward) + '%';
     let pose;
@@ -255,7 +249,6 @@
     sweat.classList.toggle('show', pose === 'dim');
   }
 
-  // ---------- REWARD ----------
   function rewardFor(foodKey, biteNum){
     const f = FOODS[foodKey];
     const sat = satiety[foodKey];
@@ -271,7 +264,6 @@
     return {x:r.left+r.width/2, y:r.top+r.height/2, w:r.width, h:r.height};
   }
 
-  // ---------- BRAIN MAP ----------
   function buildBrainMap(){
     brainMap.innerHTML = '';
     Object.keys(FOODS).forEach(key => {
@@ -315,7 +307,6 @@
     ch.classList.remove('pulse'); void ch.offsetWidth; ch.classList.add('pulse');
   }
 
-  // ---------- SLIDERS + PRESETS (Layer 7) ----------
   const PRESETS = {
     you:    { build:1.0, rec:1.0, note:"You: balanced satiation and recovery." },
     snacker:{ build:2.0, rec:0.6, note:"Snacker: gets bored instantly, slow recovery. Loves switching foods." },
@@ -335,9 +326,7 @@
     logLine('profile → <b>' + name + '</b>');
     playSound('clock-tick', 0.6);
   }
-  presetRow.querySelectorAll('button').forEach(b => {
-    b.addEventListener('click', ()=> applyPreset(b.dataset.preset));
-  });
+  presetRow.querySelectorAll('button').forEach(b => b.addEventListener('click', ()=> applyPreset(b.dataset.preset)));
   buildSlider.addEventListener('input', ()=>{
     buildMul = parseFloat(buildSlider.value);
     buildLabel.textContent = buildMul.toFixed(2) + '×';
@@ -356,7 +345,7 @@
     mapHint.textContent = "That's the mechanism. You're now holding the wheel of the whole machine.";
   }
 
-  // ---------- PACKET ----------
+  // PACKET
   packet.addEventListener('pointerdown', e => {
     if(state.packetOpened) return;
     e.preventDefault();
@@ -370,8 +359,8 @@
       packetImg.src = 'packet-torn.svg';
       setTimeout(()=>{
         packet.classList.add('opened');
-        ensureTray('chocolate');
-        showTray('chocolate');
+        ensureChocolateTray();
+        showChocolateTray();
         narrText.textContent = 'Take a piece. Drag it to your mouth — or tap the gift box for a mystery food!';
         hint.textContent = 'drag a chocolate piece to your mouth';
         hint.classList.add('show');
@@ -380,91 +369,38 @@
     }, 420);
   });
 
-  // ---------- TRAYS ----------
-  function pieceHTML(foodKey, remaining){
-    const f = FOODS[foodKey];
-    if(f.stagePrefix){
-      const stages = f.bites;
-      let stage = 0;
-      const step = Math.max(1, Math.floor(stages/4));
-      stage = Math.min(3, Math.floor((stages - remaining) / step));
-      const file = stage === 0 ? `${f.stagePrefix}-full.svg` : `${f.stagePrefix}-bite${stage}.svg`;
-      const fallback = f.thumbType === 'file' ? f.thumb : `${f.stagePrefix}-full.svg`;
-      return `<img src="${file}" alt="" onerror="this.onerror=null;this.src='${fallback}';">`;
-    }
-    return f.thumbType === 'file' ? `<img src="${f.thumb}" alt="">` : f.svg;
-  }
-  function makeTrayEl(foodKey){
-    const f = FOODS[foodKey];
+  // CHOCOLATE TRAY ONLY
+  function ensureChocolateTray(){
+    if(state.chocolateTrayEl) return;
     const grid = document.createElement('div');
     grid.style.cssText = 'display:grid;gap:7px;padding:12px;background:linear-gradient(145deg,#2b1a0e,#1f1108);border-radius:16px;box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);';
-    grid.style.gridTemplateColumns = `repeat(${f.cols},1fr)`;
-    for(let i=0;i<f.bites;i++){
+    grid.style.gridTemplateColumns = `repeat(${FOODS.chocolate.cols},1fr)`;
+    for(let i=0;i<FOODS.chocolate.bites;i++){
       const seg = document.createElement('div');
       seg.className = 'segment';
-      seg.innerHTML = pieceHTML(foodKey, f.bites - i);
+      seg.innerHTML = `<img src="chocolate.svg" alt="">`;
       seg.addEventListener('pointerdown', e => {
         if(seg.classList.contains('eaten')) return;
-        e.preventDefault(); startDrag(e, foodKey, seg);
+        e.preventDefault(); startDrag(e, 'chocolate', seg);
       });
       grid.appendChild(seg);
     }
-    return grid;
+    state.chocolateTrayEl = grid;
   }
-  function ensureTray(foodKey){ if(!state.trays[foodKey]) state.trays[foodKey] = makeTrayEl(foodKey); }
-  function trayRemaining(foodKey){
-    const g = state.trays[foodKey];
-    return g ? g.querySelectorAll('.segment:not(.eaten)').length : FOODS[foodKey].bites;
-  }
-  function refreshPieceStages(foodKey){
-    const g = state.trays[foodKey];
-    if(!g) return;
-    const segs = g.querySelectorAll('.segment:not(.eaten)');
-    const n = segs.length;
-    segs.forEach((seg, idx) => { seg.innerHTML = pieceHTML(foodKey, n - idx); });
-  }
-  function buildTrayTabs(){
-    trayTabs.innerHTML = '';
-    Object.keys(state.trays).forEach(k => {
-      const rem = trayRemaining(k);
-      if(rem <= 0) return;
-      const f = FOODS[k];
-      const btn = document.createElement('button');
-      btn.className = 'trayTab' + (k === state.currentFood ? ' active' : '');
-      const ico = f.thumbType === 'file' ? `<img src="${f.thumb}">` : (f.stagePrefix ? `<img src="${f.stagePrefix}-full.svg">` : f.svg);
-      btn.innerHTML = `<span class="ico">${ico}</span>${f.name}<span style="opacity:.6">×${rem}</span>`;
-      btn.addEventListener('click', ()=> showTray(k));
-      trayTabs.appendChild(btn);
-    });
-  }
-  function showTray(foodKey){
-    if(trayRemaining(foodKey) <= 0){
-      const avail = Object.keys(state.trays).filter(k => trayRemaining(k) > 0);
-      if(avail.length) foodKey = avail[0];
-      else { showGiftBox(); return; }
-    }
-    state.currentFood = foodKey;
-    trayTitle.textContent = FOODS[foodKey].name;
-    trayTitle.style.color = FOODS[foodKey].color;
+  function showChocolateTray(){
+    trayTitle.textContent = FOODS.chocolate.name;
+    trayTitle.style.color = FOODS.chocolate.color;
     trayGrid.innerHTML = '';
-    trayGrid.appendChild(state.trays[foodKey]);
-    trayGrid.classList.add('glow');
+    trayGrid.appendChild(state.chocolateTrayEl);
     trayWrap.classList.add('show');
     giftBox.classList.add('spent');
-    buildTrayTabs();
     refreshBrainMap();
-    refreshPieceStages(foodKey);
-    hint.textContent = `drag a ${FOODS[foodKey].name.toLowerCase()} piece to your mouth`;
-    hint.classList.add('show');
   }
-  function showGiftBox(){
+  function hideChocolateTray(){
     trayWrap.classList.remove('show');
-    giftBox.classList.remove('spent');
-    state.currentFood = null;
-    refreshBrainMap();
   }
 
-  // ---------- GIFT ----------
+  // GIFT
   function pickRandomFood(){
     const keys = Object.keys(FOODS).filter(k => k !== 'chocolate');
     const untried = keys.filter(k => state.foodBites[k] === 0);
@@ -490,14 +426,33 @@
       }, 280);
     }, 280);
   }
-  function thumbForPlate(foodKey){
+
+  function heldHTML(foodKey, stage){
     const f = FOODS[foodKey];
-    if(f.thumbType === 'file') return `<img src="${f.thumb}" alt="">`;
     if(f.stagePrefix){
-      return `<img src="${f.stagePrefix}-full.svg" alt="" onerror="this.onerror=null;this.parentNode.innerHTML=f.svg;">`;
+      const file = stage === 0 ? `${f.stagePrefix}-full.svg` : `${f.stagePrefix}-bite${stage}.svg`;
+      const fallback = f.thumbType === 'file' ? f.thumb : `${f.stagePrefix}-full.svg`;
+      return `<img src="${file}" alt="" onerror="this.onerror=null;this.src='${fallback}';">`;
     }
-    return f.svg;
+    return f.thumbType === 'file' ? `<img src="${f.thumb}" alt="">` : f.svg;
   }
+  function renderHeldFood(foodKey, remaining){
+    const f = FOODS[foodKey];
+    let stage = 0;
+    if(f.stagePrefix){
+      const step = Math.max(1, Math.floor(f.bites / 4));
+      stage = Math.min(3, Math.floor((f.bites - remaining) / step));
+    }
+    heldFood.innerHTML = heldHTML(foodKey, stage);
+    heldFood.classList.remove('lemon','strawberry','broccoli','icecream','pizza','chocolate');
+    heldFood.classList.add(foodKey);
+    heldFood.classList.add('show');
+  }
+  function hideHeldFood(){
+    heldFood.classList.remove('show','lemon','strawberry','broccoli','icecream','pizza','chocolate');
+    heldFood.innerHTML = '';
+  }
+
   function revealFoodFromGift(foodKey){
     const f = FOODS[foodKey];
     plateFood.innerHTML = f.thumbType === 'file'
@@ -514,7 +469,7 @@
       setPose('bored');
       say("ew sour?? I'll pass", 1800);
       narrLabel.className = 'after';
-      narrText.textContent = `Ew, ${f.name.toLowerCase()}? Your brain says no. But you can still try to feed it...`;
+      narrText.textContent = `Ew, ${f.name.toLowerCase()}? Your brain says no. Tap them anyway if you want to try.`;
       logLine('lemon detected → <b>no thanks</b>');
     } else if(isBored){
       setPose('bored');
@@ -526,17 +481,25 @@
       setPose('idle');
       say(`${f.name}!`, 900);
       narrLabel.className = '';
-      narrText.textContent = `It's ${f.name.toLowerCase()}! Drag a piece to your mouth.`;
+      narrText.textContent = `It's ${f.name.toLowerCase()}! Tap the character to take a bite.`;
       logLine('gift reveal → <b>' + foodKey + '</b>');
     }
 
-    ensureTray(foodKey);
+    state.currentFood = foodKey;
+    state.heldFoodKey = foodKey;
+    state.heldFoodLeft = f.bites;
+    state.giftOpen = false;
+
     setTimeout(()=>{
       giftBox.classList.remove('opened','untied','opening');
       giftBox.classList.add('spent');
-      state.giftOpen = false;
-      showTray(foodKey);
-      playSound('gift-reopen');
+      // Hide chocolate tray so only the food in hand shows
+      hideChocolateTray();
+      renderHeldFood(foodKey, f.bites);
+      setPose('holding');
+      hint.textContent = 'tap the character to take a bite';
+      hint.classList.add('show');
+      refreshBrainMap();
     }, 900);
   }
   giftBox.addEventListener('pointerdown', e => {
@@ -545,14 +508,11 @@
     openGift();
   });
 
-  // ---------- DRAG ----------
+  // DRAG (chocolate only)
   function startDrag(e, foodKey, sourceEl){
     state.isDragging = true;
     sourceEl.style.opacity = '0';
-    const f = FOODS[foodKey];
-    dragPiece.innerHTML = f.thumbType === 'file'
-      ? `<img src="${f.thumb}">`
-      : (f.stagePrefix ? `<img src="${f.stagePrefix}-full.svg" onerror="this.onerror=null;this.parentNode.innerHTML=f.svg;">` : f.svg);
+    dragPiece.innerHTML = `<img src="${FOODS[foodKey].thumb}">`;
     dragPiece.classList.add('show');
     dragPiece.style.left = e.clientX + 'px';
     dragPiece.style.top = e.clientY + 'px';
@@ -601,7 +561,7 @@
     state.drag = null; state.isDragging = false;
   }
 
-  // ---------- CONSUME ----------
+  // CONSUME
   function consumeFood(foodKey){
     const f = FOODS[foodKey];
     if(state.sick){ say("no—I can't...", 1100); return; }
@@ -621,11 +581,14 @@
       state.totalBites++;
       biteCountEl.textContent = state.totalBites;
       pleasureNowEl.textContent = '5';
+      if(state.heldFoodKey === 'lemon'){
+        state.heldFoodLeft = Math.max(0, state.heldFoodLeft - 1);
+        if(state.heldFoodLeft > 0) renderHeldFood('lemon', state.heldFoodLeft);
+        else { hideHeldFood(); state.heldFoodKey = null; }
+      }
       const mc = mouthCenter();
       fireBurst(mc.x, mc.y, 10, foodKey);
       floatNumber(mc.x, mc.y - 30, 5);
-      refreshPieceStages('lemon');
-      buildTrayTabs();
       faceWrap.classList.add('tremble');
       vignette.style.opacity = '0.5';
       logLine('force-fed lemon → <b>sick</b>');
@@ -663,6 +626,13 @@
     }
     state.lastFoodEaten = foodKey;
 
+    // Held food: shrink stage if this food is in hand
+    if(state.heldFoodKey === foodKey){
+      state.heldFoodLeft = Math.max(0, state.heldFoodLeft - 1);
+      heldFood.classList.add('bite');
+      setTimeout(()=>heldFood.classList.remove('bite'), 180);
+    }
+
     setPose('open');
     playSound(f.sound);
     setTimeout(()=>{
@@ -679,6 +649,12 @@
           faceWrap.classList.add('tremble');
           vignette.style.opacity = '0.55';
           logLine('overfed → <b>sick</b>');
+          if(state.heldFoodKey === foodKey && state.heldFoodLeft > 0){
+            renderHeldFood(foodKey, state.heldFoodLeft);
+          } else {
+            hideHeldFood();
+            state.heldFoodKey = null;
+          }
           return;
         }
         if(reward > 65){
@@ -699,6 +675,26 @@
           playSound('sick');
           faceWrap.classList.add('tremble');
           vignette.style.opacity = '0.55';
+        }
+        // Held food: return to holding pose after reaction, or finish it
+        if(!state.sick && state.heldFoodKey === foodKey){
+          if(state.heldFoodLeft > 0){
+            renderHeldFood(foodKey, state.heldFoodLeft);
+            setTimeout(()=>{ if(!state.sick) setPose('holding'); }, 500);
+            hint.textContent = 'tap the character to take a bite';
+            hint.classList.add('show');
+          } else {
+            hideHeldFood();
+            state.heldFoodKey = null;
+            setTimeout(()=>{
+              if(state.sick) return;
+              giftBox.classList.remove('spent');
+              state.currentFood = null;
+              refreshBrainMap();
+              hint.textContent = 'tap the gift box for the next food';
+              hint.classList.add('show');
+            }, 600);
+          }
         }
       }, 340);
     }, 140);
@@ -722,32 +718,35 @@
 
     if(state.totalBites === 1) hint.classList.remove('show');
 
-    refreshPieceStages(foodKey);
-    buildTrayTabs();
-    refreshBrainMap();
-
-    if(trayRemaining(foodKey) <= 0){
-      const others = Object.keys(state.trays).filter(k => trayRemaining(k) > 0);
-      setTimeout(()=>{
-        if(state.sick){
-          hint.textContent = 'tap the character to help them recover';
-          hint.classList.add('show');
-          return;
-        }
-        if(others.length) showTray(others[0]);
-        else {
-          showGiftBox();
+    // Chocolate-specific cleanup
+    if(foodKey === 'chocolate'){
+      refreshBrainMap();
+      const remaining = state.chocolateTrayEl.querySelectorAll('.segment:not(.eaten)').length;
+      if(remaining <= 0){
+        setTimeout(()=>{
+          if(state.sick){
+            hint.textContent = 'tap the character to help them recover';
+            hint.classList.add('show');
+            return;
+          }
+          hideChocolateTray();
+          giftBox.classList.remove('spent');
           hint.textContent = 'tap the gift box for the next food';
           hint.classList.add('show');
-        }
-        if(state.totalBites >= 6 && !replayPanel.classList.contains('visible')){
-          setTimeout(showReplay, 1400);
-        }
-      }, 1500);
+          if(state.totalBites >= 6 && !replayPanel.classList.contains('visible')){
+            setTimeout(showReplay, 1400);
+          }
+        }, 1500);
+      }
+    } else {
+      refreshBrainMap();
+      if(state.totalBites >= 6 && !replayPanel.classList.contains('visible')){
+        setTimeout(showReplay, 1800);
+      }
     }
   }
 
-  // ---------- CHARACTER CLICK ----------
+  // CHARACTER CLICK
   faceWrap.addEventListener('click', ()=>{
     if(state.isDragging) return;
     faceWrap.classList.remove('poked'); void faceWrap.offsetWidth; faceWrap.classList.add('poked');
@@ -769,21 +768,29 @@
       updateHud(state.lastReward);
       refreshBrainMap();
       logLine('recovered → satiety down, fullness down');
-      if(!state.currentFood || trayRemaining(state.currentFood) <= 0){
-        const others = Object.keys(state.trays).filter(k => trayRemaining(k) > 0);
-        if(others.length) showTray(others[0]);
-        else { showGiftBox(); hint.textContent = 'tap the gift box for a new food'; hint.classList.add('show'); }
+      if(state.heldFoodKey && state.heldFoodLeft > 0){
+        renderHeldFood(state.heldFoodKey, state.heldFoodLeft);
+        setPose('holding');
+        hint.textContent = 'tap the character to take a bite';
+        hint.classList.add('show');
       } else {
-        hint.textContent = `drag a ${FOODS[state.currentFood].name.toLowerCase()} piece to your mouth`;
+        giftBox.classList.remove('spent');
+        hint.textContent = 'tap the gift box for a new food';
         hint.classList.add('show');
       }
       return;
     }
+
+    // Held food = tap to bite
+    if(state.heldFoodKey && state.heldFoodLeft > 0){
+      consumeFood(state.heldFoodKey);
+      return;
+    }
+
     playSound('poke');
     say(pick(['Hehe!','Boop!',"Don't poke me!",'Again?',':3',"I'm still hungry...",'hi :3']), 900);
   });
 
-  // ---------- BRAIN POKE ----------
   brain.addEventListener('click', ()=>{
     brain.classList.add('poked');
     setBrainPose('poked');
@@ -792,7 +799,6 @@
     setTimeout(()=>{ brain.classList.remove('poked'); updateBrainForReward(state.lastReward); }, 850);
   });
 
-  // ---------- FX ----------
   function fireBurst(x, y, reward, foodKey){
     const p = Math.max(3, Math.round(reward/100 * 28));
     const sizeBase = 3 + (reward/100)*8;
@@ -838,7 +844,6 @@
     requestAnimationFrame(()=>{ flash.style.transition = 'opacity .5s ease'; flash.style.opacity = 0; });
   }
 
-  // ---------- RECOVERY CLOCK ----------
   function updateClockAndBrain(hours){
     const deg = (hours/24)*360;
     clockHand.style.transform = `translate(-50%,0) rotate(${deg}deg)`;
@@ -862,7 +867,6 @@
     updateClockAndBrain(state.timeSince);
   }
 
-  // ---------- RESET ----------
   resetBtn.addEventListener('click', ()=>{
     if(!state.resetConfirm){
       state.resetConfirm = true;
@@ -898,9 +902,12 @@
     state.packetOpened = false;
     state.switchDiscovered = false;
     state.lastFoodEaten = null;
-    state.trays = {};
+    state.chocolateTrayEl = null;
+    state.chocolateRemaining = 10;
     state.giftFood = null;
     state.mapTouched = false;
+    state.heldFoodKey = null;
+    state.heldFoodLeft = 0;
 
     biteCountEl.textContent = '0';
     pleasureNowEl.textContent = '—';
@@ -920,6 +927,7 @@
     finalLine.textContent = "The food didn't change. Your brain's response did.";
     finalLine.classList.remove('visible');
     faceWrap.classList.remove('tremble');
+    hideHeldFood();
     currentPose = '';
     setPose('idle');
     updateBrainForReward(state.firstBite);
@@ -930,7 +938,6 @@
     giftBox.classList.remove('opened','untied','opening','spent');
     trayWrap.classList.remove('show');
     trayGrid.innerHTML = '';
-    trayTabs.innerHTML = '';
     trayTitle.textContent = '';
     plate.classList.remove('show');
     refreshBrainMap();
@@ -939,7 +946,6 @@
     applyPreset('you');
   }
 
-  // ---------- GENDER ----------
   $('girlBtn').addEventListener('click', function(){
     this.classList.add('active'); $('boyBtn').classList.remove('active');
     gender = 'girl'; faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
@@ -949,7 +955,6 @@
     gender = 'boy'; faceImg.src = `${gender}-${currentPose || 'idle'}.svg`;
   });
 
-  // ---------- SCIENCE PANEL ----------
   let sciIndex = 0;
   const sciLines = [
     {line:'Every bite sends the same signal: "food!"', glow:0.95, bar:95},
@@ -975,7 +980,6 @@
     scienceBtn.querySelector('.lbl').textContent = isOpen ? 'Hide the science' : 'The science behind it';
   });
 
-  // mini-demo
   sciMiniBtn.addEventListener('click', ()=>{
     if(sciMiniBtn.disabled) return;
     sciMiniBtn.disabled = true;
@@ -983,42 +987,32 @@
     miniDemo.style.display = 'flex';
     demoChocoBar.style.height = '0%'; demoChocoVal.textContent = '0';
     demoLemonBar.style.height = '0%'; demoLemonVal.textContent = '0';
-    let i = 0;
-    const chocoRewards = [];
-    let chocoSatiety = 0;
+    let i = 0, chocoSatiety = 0;
     const tick = setInterval(()=>{
       if(i < 5){
         chocoSatiety = Math.min(100, chocoSatiety + 20);
         const r = Math.round(100 * Math.max(0.03, 1 - chocoSatiety/100));
-        chocoRewards.push(r);
         demoChocoBar.style.height = r + '%';
         demoChocoVal.textContent = r;
         i++;
       } else {
-        // lemon bite — fresh channel
-        const rL = 92;
-        demoLemonBar.style.height = rL + '%';
-        demoLemonVal.textContent = rL;
+        demoLemonBar.style.height = '92%';
+        demoLemonVal.textContent = '92';
         clearInterval(tick);
-        setTimeout(()=>{
-          sciMiniBtn.disabled = false;
-          sciMiniBtn.textContent = '▶ Run mini-demo';
-        }, 2400);
+        setTimeout(()=>{ sciMiniBtn.disabled = false; sciMiniBtn.textContent = '▶ Run mini-demo'; }, 2400);
       }
     }, 420);
   });
   renderSci();
 
-  // ---------- BLINK ----------
   setInterval(()=>{
     if(state.isDragging || state.sick) return;
-    if(currentPose !== 'idle' && currentPose !== 'anticipating') return;
+    if(currentPose !== 'idle' && currentPose !== 'anticipating' && currentPose !== 'holding') return;
     const prev = currentPose;
     setPose('blink');
     setTimeout(()=>{ if(currentPose === 'blink') setPose(prev === 'blink' ? 'idle' : prev); }, 130);
   }, 4200);
 
-  // ---------- INIT ----------
   buildBrainMap();
   updateBrainForReward(100);
   setPose('idle');
